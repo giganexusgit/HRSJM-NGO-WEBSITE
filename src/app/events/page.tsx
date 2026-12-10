@@ -73,7 +73,7 @@ async function EventsDynamicContent() {
   try {
     // Parallelize requests to backend API instead of waterfalls
     const [upcomingData, completedData] = await Promise.all([
-      fetchUpcomingEvents({ status: "UPCOMING", limit: 20 }),
+      fetchUpcomingEvents({ status: "UPCOMING", limit: 50 }),
       fetchUpcomingEvents({ status: "COMPLETED", limit: 6 }),
     ]);
 
@@ -100,15 +100,7 @@ async function EventsDynamicContent() {
         };
       }
 
-      // Filter upcoming list so featured is not repeated if multiple exist
-      const displayItems =
-        featuredEvent && upcomingData.items.length > 1
-          ? upcomingData.items.filter(
-              (item: BackendEvent) => item.id !== featuredEvent?.id
-            )
-          : upcomingData.items;
-
-      upcomingEventItems = displayItems.map((event: BackendEvent) => ({
+      upcomingEventItems = upcomingData.items.map((event: BackendEvent) => ({
         id: event.id,
         title: event.title,
         description:
