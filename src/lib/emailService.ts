@@ -9,6 +9,19 @@ export interface EmailDispatchResult {
 }
 
 /**
+ * Safely escape HTML characters in untrusted user strings to prevent email HTML injection / XSS.
+ */
+export function escapeHtml(str: unknown): string {
+  if (str === null || str === undefined) return "";
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
+/**
  * Sends or simulates an application-received confirmation email.
  * Reuses environment variables (SMTP_HOST, RESEND_API_KEY) if configured.
  * If credentials are not yet provided by the client, securely logs the payload
@@ -24,7 +37,7 @@ export async function sendMembershipApplicationEmail(
   const emailContent = `
 Dear ${record.fullName},
 
-Thank you for completing your registration payment for membership with Human Rights & Social Justice Mission (HRSJM).
+Thank you for completing your registration payment for membership with Human Rights and Social Justice Mission (HRSJM).
 Your payment has been successfully confirmed and your application is now under review.
 
 APPLICATION & PAYMENT DETAILS:
@@ -47,7 +60,7 @@ For support or questions, quote your Reference Number (${applicationRef}) and co
 
 Warm regards,
 Membership Committee
-Human Rights & Social Justice Mission (HRSJM)
+Human Rights and Social Justice Mission (HRSJM)
 National Headquarters, New Delhi, India
 Website: https://hrsjm.org
 `.trim();
@@ -68,6 +81,14 @@ Website: https://hrsjm.org
     dateStyle: "medium",
     timeStyle: "short",
   });
+
+  const safeFullName = escapeHtml(record.fullName);
+  const safeApplicationRef = escapeHtml(applicationRef);
+  const safePhone = escapeHtml(record.phone);
+  const safePackageName = escapeHtml(record.packageName);
+  const safePackageFee = escapeHtml(record.packageFee);
+  const safePaymentMode = escapeHtml(record.paymentMode || "Online (Cashfree Gateway)");
+  const safeRecipient = escapeHtml(recipient);
 
   const emailHtml = `
 <!DOCTYPE html>
@@ -97,28 +118,28 @@ Website: https://hrsjm.org
       <div style="margin-bottom: 10px; text-align: center;">
         <img src="cid:hrsjm_logo" alt="HRSJM Crest" width="68" height="auto" style="display: block; margin: 0 auto; width: 68px; max-width: 68px; height: auto; border: 0;" />
       </div>
-      <h2 style="margin:0;font-size:18px;letter-spacing:0.5px;">HUMAN RIGHTS & SOCIAL JUSTICE MISSION</h2>
+      <h2 style="margin:0;font-size:18px;letter-spacing:0.5px;">Human Rights and Social Justice Mission</h2>
       <p style="margin:4px 0 0 0;font-size:12px;color:#cbd5e1;">National Governing Council · Membership Division</p>
     </div>
     <div class="content">
       <div style="text-align: center;">
         <span class="success-badge">✓ Payment Confirmed & Application Received</span>
       </div>
-      <h3 style="color:#0F2C59;margin-top:8px;">Dear ${record.fullName},</h3>
+      <h3 style="color:#0F2C59;margin-top:8px;">Dear ${safeFullName},</h3>
       <p style="font-size:14.5px;color:#334155;line-height:1.6;">
-        Thank you for completing your registration payment and joining the <strong>Human Rights & Social Justice Mission (HRSJM)</strong>. We are honored to welcome you as a member standing for dignity, constitutional rights, and community empowerment.
+        Thank you for completing your registration payment and joining the <strong>Human Rights and Social Justice Mission (HRSJM)</strong>. We are honored to welcome you as a member standing for dignity, constitutional rights, and community empowerment.
       </p>
 
       <div class="details-box">
         <div style="font-weight:700;color:#0F2C59;margin-bottom:10px;font-size:14px;border-bottom:1px solid #e2e8f0;padding-bottom:6px;">Application & Payment Summary:</div>
-        <div class="details-row"><span class="details-label">Application Reference:</span><span class="details-value"><strong>${applicationRef}</strong></span></div>
-        <div class="details-row"><span class="details-label">Applicant Name:</span><span class="details-value">${record.fullName}</span></div>
-        <div class="details-row"><span class="details-label">Membership Post:</span><span class="details-value"><strong>${record.packageName}</strong></span></div>
-        <div class="details-row"><span class="details-label">Registration Fee Paid:</span><span class="details-value"><strong style="color:#16a34a;">${record.packageFee}</strong></span></div>
-        <div class="details-row"><span class="details-label">Payment Mode:</span><span class="details-value">${record.paymentMode || "Online (Cashfree Gateway)"}</span></div>
+        <div class="details-row"><span class="details-label">Application Reference:</span><span class="details-value"><strong>${safeApplicationRef}</strong></span></div>
+        <div class="details-row"><span class="details-label">Applicant Name:</span><span class="details-value">${safeFullName}</span></div>
+        <div class="details-row"><span class="details-label">Membership Post:</span><span class="details-value"><strong>${safePackageName}</strong></span></div>
+        <div class="details-row"><span class="details-label">Registration Fee Paid:</span><span class="details-value"><strong style="color:#16a34a;">${safePackageFee}</strong></span></div>
+        <div class="details-row"><span class="details-label">Payment Mode:</span><span class="details-value">${safePaymentMode}</span></div>
         <div class="details-row"><span class="details-label">Payment Status:</span><span class="details-value"><span style="color:#16a34a;font-weight:700;">✓ Confirmed Paid</span></span></div>
-        <div class="details-row"><span class="details-label">Registered Phone:</span><span class="details-value">+91 ${record.phone}</span></div>
-        <div class="details-row"><span class="details-label">Registered Email:</span><span class="details-value">${recipient}</span></div>
+        <div class="details-row"><span class="details-label">Registered Phone:</span><span class="details-value">+91 ${safePhone}</span></div>
+        <div class="details-row"><span class="details-label">Registered Email:</span><span class="details-value">${safeRecipient}</span></div>
         <div class="details-row" style="border-bottom:none;"><span class="details-label">Date & Time:</span><span class="details-value">${submittedDateStr}</span></div>
       </div>
 
@@ -127,7 +148,7 @@ Website: https://hrsjm.org
         <ol style="margin:0;padding-left:18px;">
           <li style="margin-bottom:6px;"><strong>Administrative Review:</strong> Our verification committee reviews your uploaded documents and details against statutory NGO norms.</li>
           <li style="margin-bottom:6px;"><strong>Membership ID & Certificate:</strong> Once approved, your permanent Council Membership Number and Digital ID will be issued.</li>
-          <li><strong>Member Portal & App Access:</strong> You can log in using your registered mobile number (+91 ${record.phone}) and the password you created during registration.</li>
+          <li><strong>Member Portal & App Access:</strong> You can log in using your registered mobile number (+91 ${safePhone}) and the password you created during registration.</li>
         </ol>
       </div>
 
@@ -161,7 +182,7 @@ Website: https://hrsjm.org
       });
 
       const fromAddress = process.env.MAIL_FROM || smtpUser;
-      const formattedFrom = `"Human Rights & Social Justice Mission" <${fromAddress}>`;
+      const formattedFrom = `"Human Rights and Social Justice Mission" <${fromAddress}>`;
 
       const logoAttachment = {
         filename: "hrsjm-logo.png",
@@ -214,31 +235,31 @@ Website: https://hrsjm.org
         </div>
         <div class="section-title">Submission Details:</div>
         <table class="details-table">
-          <tr><td class="label-col">Full Name:</td><td class="value-col"><strong>${record.fullName}</strong></td></tr>
-          <tr><td class="label-col">Email Address:</td><td class="value-col"><a href="mailto:${recipient}" style="color:#0F2C59;font-weight:700;text-decoration:none;">${recipient}</a></td></tr>
-          <tr><td class="label-col">Phone Number:</td><td class="value-col">+91 ${record.phone}</td></tr>
-          <tr><td class="label-col">Subject:</td><td class="value-col"><strong>Paid Membership Application: ${record.packageName}</strong></td></tr>
+          <tr><td class="label-col">Full Name:</td><td class="value-col"><strong>${safeFullName}</strong></td></tr>
+          <tr><td class="label-col">Email Address:</td><td class="value-col"><a href="mailto:${safeRecipient}" style="color:#0F2C59;font-weight:700;text-decoration:none;">${safeRecipient}</a></td></tr>
+          <tr><td class="label-col">Phone Number:</td><td class="value-col">+91 ${safePhone}</td></tr>
+          <tr><td class="label-col">Subject:</td><td class="value-col"><strong>Paid Membership Application: ${safePackageName}</strong></td></tr>
           <tr><td class="label-col">Submission Date:</td><td class="value-col">${submittedDateStr} (IST)</td></tr>
-          <tr><td class="label-col">Submission Reference:</td><td class="value-col"><strong style="font-family:monospace;color:#0F2C59;font-size:14px;">${applicationRef}</strong></td></tr>
-          <tr><td class="label-col">Membership Post:</td><td class="value-col"><strong>${record.packageName}</strong></td></tr>
-          <tr><td class="label-col">Registration Fee Paid:</td><td class="value-col"><strong style="color:#16a34a;">${record.packageFee}</strong></td></tr>
-          <tr><td class="label-col">Payment Mode:</td><td class="value-col">${record.paymentMode || "Online (Cashfree Gateway)"}</td></tr>
+          <tr><td class="label-col">Submission Reference:</td><td class="value-col"><strong style="font-family:monospace;color:#0F2C59;font-size:14px;">${safeApplicationRef}</strong></td></tr>
+          <tr><td class="label-col">Membership Post:</td><td class="value-col"><strong>${safePackageName}</strong></td></tr>
+          <tr><td class="label-col">Registration Fee Paid:</td><td class="value-col"><strong style="color:#16a34a;">${safePackageFee}</strong></td></tr>
+          <tr><td class="label-col">Payment Mode:</td><td class="value-col">${safePaymentMode}</td></tr>
         </table>
       </div>
 
       <div style="font-weight:700;color:#0F2C59;font-size:14px;margin:20px 0 8px 0;text-transform:uppercase;">Application Summary:</div>
       <div class="message-card">
-Applicant ${record.fullName} has successfully registered and completed payment for membership post: "${record.packageName}".
-Fee Paid: ${record.packageFee}
+Applicant ${safeFullName} has successfully registered and completed payment for membership post: "${safePackageName}".
+Fee Paid: ${safePackageFee}
 Status: Confirmed Paid (Awaiting Document Verification)
       </div>
 
       <div class="reply-callout">
-        💡 <strong>Quick Direct Reply:</strong> Click "Reply" in your email client to respond directly to <strong>${record.fullName}</strong> at <code>${recipient}</code>.
+        💡 <strong>Quick Direct Reply:</strong> Click "Reply" in your email client to respond directly to <strong>${safeFullName}</strong> at <code>${safeRecipient}</code>.
       </div>
     </div>
     <div class="footer">
-      Human Rights & Social Justice Mission (HRSJM) • Centralized Intake Portal<br/>
+      Human Rights and Social Justice Mission (HRSJM) • Centralized Intake Portal<br/>
       Notification delivered to: <strong>${adminEmail}</strong>
     </div>
   </div>
@@ -444,6 +465,13 @@ export async function sendContactInquiryEmail(data: {
     timeStyle: "short",
   });
 
+  const safeName = escapeHtml(cleanName);
+  const safeSubject = escapeHtml(cleanSubject);
+  const safePhone = escapeHtml(cleanPhone);
+  const safeMessage = escapeHtml(data.message);
+  const safeInquiryRef = escapeHtml(inquiryRef);
+  const safeRecipient = escapeHtml(recipient);
+
   const adminEmail =
     process.env.ADMIN_NOTIFICATION_EMAIL ||
     process.env.ADMIN_EMAIL ||
@@ -451,7 +479,7 @@ export async function sendContactInquiryEmail(data: {
     "president.hrsjm@gmail.com";
 
   // 1. Citizen Confirmation Email
-  const citizenSubject = `Inquiry Received [${inquiryRef}] - Human Rights & Social Justice Mission`;
+  const citizenSubject = `Inquiry Received [${inquiryRef}] - Human Rights and Social Justice Mission`;
   const citizenHtml = `
 <!DOCTYPE html>
 <html lang="en">
@@ -478,23 +506,23 @@ export async function sendContactInquiryEmail(data: {
       <div style="margin-bottom: 10px; text-align: center;">
         <img src="cid:hrsjm_logo" alt="HRSJM Crest" width="68" height="auto" style="display: block; margin: 0 auto; width: 68px; max-width: 68px; height: auto; border: 0;" />
       </div>
-      <h2 style="margin:0;font-size:18px;letter-spacing:0.5px;">HUMAN RIGHTS & SOCIAL JUSTICE MISSION</h2>
+      <h2 style="margin:0;font-size:18px;letter-spacing:0.5px;">Human Rights and Social Justice Mission</h2>
       <p style="margin:4px 0 0 0;font-size:12px;color:#cbd5e1;">Citizen Information & Helpdesk</p>
     </div>
     <div class="content">
-      <h3 style="color:#0F2C59;margin-top:0;">Dear ${cleanName},</h3>
+      <h3 style="color:#0F2C59;margin-top:0;">Dear ${safeName},</h3>
       <p style="font-size:14px;color:#475569;line-height:1.6;">
-        Thank you for reaching out to the <strong>Human Rights & Social Justice Mission (HRSJM)</strong>. We have received your message regarding: <strong>${cleanSubject}</strong>.
+        Thank you for reaching out to the <strong>Human Rights and Social Justice Mission (HRSJM)</strong>. We have received your message regarding: <strong>${safeSubject}</strong>.
       </p>
       <div class="details-box">
         <div style="font-weight:700;color:#0F2C59;margin-bottom:8px;font-size:14px;">Your Submission Details:</div>
-        <div class="details-row"><span class="details-label">Reference ID:</span><span class="details-value"><strong>${inquiryRef}</strong></span></div>
-        <div class="details-row"><span class="details-label">Subject:</span><span class="details-value">${cleanSubject}</span></div>
-        <div class="details-row"><span class="details-label">Contact Phone:</span><span class="details-value">${cleanPhone}</span></div>
+        <div class="details-row"><span class="details-label">Reference ID:</span><span class="details-value"><strong>${safeInquiryRef}</strong></span></div>
+        <div class="details-row"><span class="details-label">Subject:</span><span class="details-value">${safeSubject}</span></div>
+        <div class="details-row"><span class="details-label">Contact Phone:</span><span class="details-value">${safePhone}</span></div>
         <div class="details-row"><span class="details-label">Submitted On:</span><span class="details-value">${submittedDateStr} (IST)</span></div>
         <div style="margin-top:12px;padding-top:10px;border-top:1px dashed #cbd5e1;">
           <div style="font-weight:600;color:#475569;margin-bottom:4px;">Your Message:</div>
-          <div style="color:#1e293b;line-height:1.5;white-space:pre-wrap;">${data.message}</div>
+          <div style="color:#1e293b;line-height:1.5;white-space:pre-wrap;">${safeMessage}</div>
         </div>
       </div>
       <p style="font-size:13.5px;color:#64748b;line-height:1.6;">
@@ -514,7 +542,7 @@ export async function sendContactInquiryEmail(data: {
   `.trim();
 
   const citizenText = `
-HUMAN RIGHTS & SOCIAL JUSTICE MISSION (HRSJM)
+Human Rights and Social Justice Mission (HRSJM)
 Inquiry Acknowledgment [${inquiryRef}]
 
 Dear ${cleanName},
@@ -560,7 +588,7 @@ Helpline: +91 7021057853 | Email: enquiry@hrsjm.org | Website: https://hrsjm.org
           .replace(/([A-Z])/g, " $1")
           .replace(/^./, (str) => str.toUpperCase())
           .trim();
-        metadataRows += `<tr><td class="label-col">${label}:</td><td class="value-col">${String(val)}</td></tr>`;
+        metadataRows += `<tr><td class="label-col">${escapeHtml(label)}:</td><td class="value-col">${escapeHtml(String(val))}</td></tr>`;
         metadataTextRows += `${label.padEnd(20)} : ${String(val)}\n`;
       }
     }
@@ -612,19 +640,19 @@ Helpline: +91 7021057853 | Email: enquiry@hrsjm.org | Website: https://hrsjm.org
         <table class="details-table">
           <tr>
             <td class="label-col">Full Name:</td>
-            <td class="value-col"><strong>${cleanName}</strong></td>
+            <td class="value-col"><strong>${safeName}</strong></td>
           </tr>
           <tr>
             <td class="label-col">Email Address:</td>
-            <td class="value-col"><a href="mailto:${recipient}" style="color:#0F2C59;font-weight:700;text-decoration:none;">${recipient}</a></td>
+            <td class="value-col"><a href="mailto:${safeRecipient}" style="color:#0F2C59;font-weight:700;text-decoration:none;">${safeRecipient}</a></td>
           </tr>
           <tr>
             <td class="label-col">Phone Number:</td>
-            <td class="value-col"><a href="tel:${cleanPhone}" style="color:#0F2C59;text-decoration:none;">${cleanPhone}</a></td>
+            <td class="value-col"><a href="tel:${safePhone}" style="color:#0F2C59;text-decoration:none;">${safePhone}</a></td>
           </tr>
           <tr>
             <td class="label-col">Subject:</td>
-            <td class="value-col"><strong>${cleanSubject}</strong></td>
+            <td class="value-col"><strong>${safeSubject}</strong></td>
           </tr>
           <tr>
             <td class="label-col">Submission Date:</td>
@@ -632,7 +660,7 @@ Helpline: +91 7021057853 | Email: enquiry@hrsjm.org | Website: https://hrsjm.org
           </tr>
           <tr>
             <td class="label-col">Submission Reference:</td>
-            <td class="value-col"><strong style="font-family:monospace;color:#0F2C59;font-size:14px;">${inquiryRef}</strong></td>
+            <td class="value-col"><strong style="font-family:monospace;color:#0F2C59;font-size:14px;">${safeInquiryRef}</strong></td>
           </tr>
           ${metadataRows}
         </table>
@@ -640,15 +668,15 @@ Helpline: +91 7021057853 | Email: enquiry@hrsjm.org | Website: https://hrsjm.org
 
       <div class="message-title">Message / Enquiry Details:</div>
       <div class="message-card">
-${data.message}
+${safeMessage}
       </div>
 
       <div class="reply-callout">
-        💡 <strong>Quick Direct Reply:</strong> Click "Reply" in your email client to respond directly to <strong>${cleanName}</strong> at <code>${recipient}</code>.
+        💡 <strong>Quick Direct Reply:</strong> Click "Reply" in your email client to respond directly to <strong>${safeName}</strong> at <code>${safeRecipient}</code>.
       </div>
     </div>
     <div class="footer">
-      Human Rights & Social Justice Mission (HRSJM) • Centralized Intake Portal<br/>
+      Human Rights and Social Justice Mission (HRSJM) • Centralized Intake Portal<br/>
       Notification delivered to: <strong>${adminEmail}</strong>
     </div>
   </div>
@@ -696,7 +724,7 @@ You can reply directly to this email to respond to ${recipient}.
       });
 
       const fromAddress = process.env.MAIL_FROM || smtpUser;
-      const formattedFrom = `"Human Rights & Social Justice Mission" <${fromAddress}>`;
+      const formattedFrom = `"Human Rights and Social Justice Mission" <${fromAddress}>`;
 
       const logoAttachment = {
         filename: "hrsjm-logo.png",
@@ -828,6 +856,17 @@ export async function sendComplaintConfirmationEmail(
     timeStyle: "short",
   });
 
+  const safeName = escapeHtml(cleanName);
+  const safePhone = escapeHtml(cleanPhone);
+  const safeState = escapeHtml(cleanState);
+  const safePoliceStation = escapeHtml(cleanPoliceStation);
+  const safeCategory = escapeHtml(cleanCategory);
+  const safeComplaintRef = escapeHtml(complaintRef);
+  const safeRecipient = escapeHtml(recipient);
+  const safeDetails = escapeHtml(data.details);
+  const safeAadhaarFileName = escapeHtml(data.aadhaarFileName || "Verified");
+  const safeHandwrittenFileName = escapeHtml(data.handwrittenFileName || "Verified");
+
   const emailSubject = `Grievance Docketed: HRSJM Complaint Acknowledgement Receipt [Ticket No: ${complaintRef}]`;
 
   const citizenHtml = `
@@ -862,8 +901,8 @@ export async function sendComplaintConfirmationEmail(
       <div style="margin-bottom: 10px; text-align: center;">
         <img src="cid:hrsjm_logo" alt="HRSJM Crest" width="68" height="auto" style="display: block; margin: 0 auto; width: 68px; max-width: 68px; height: auto; border: 0;" />
       </div>
-      <h2 style="margin:0;font-size:18px;letter-spacing:0.5px;">HUMAN RIGHTS & SOCIAL JUSTICE MISSION</h2>
-      <p style="margin:4px 0 0 0;font-size:12px;color:#cbd5e1;">राष्ट्रीय मानवाधिकार एवं सामाजिक न्याय मिशन • Grievance Intake Cell</p>
+      <h2 style="margin:0;font-size:18px;letter-spacing:0.5px;">Human Rights and Social Justice Mission</h2>
+      <p style="margin:4px 0 0 0;font-size:12px;color:#cbd5e1;">मानव अधिकार एवं सामाजिक न्याय मिशन • Grievance Intake Cell</p>
     </div>
     <div class="content">
       <div style="text-align: center;">
@@ -872,31 +911,31 @@ export async function sendComplaintConfirmationEmail(
 
       <div class="ticket-bar">
         <div class="ticket-label">Official Docket Ticket Number</div>
-        <div class="ticket-code">${complaintRef}</div>
+        <div class="ticket-code">${safeComplaintRef}</div>
       </div>
 
-      <h3 style="color:#0F2C59;margin-top:0;">Dear ${cleanName},</h3>
+      <h3 style="color:#0F2C59;margin-top:0;">Dear ${safeName},</h3>
       <p style="font-size:14px;color:#334155;line-height:1.6;">
-        Your grievance regarding <strong>${cleanCategory}</strong> has been successfully registered in the central intake docket of the <strong>Human Rights & Social Justice Mission (HRSJM)</strong>.
+        Your grievance regarding <strong>${safeCategory}</strong> has been successfully registered in the central intake docket of the <strong>Human Rights and Social Justice Mission (HRSJM)</strong>.
       </p>
 
       <div class="details-box">
         <div style="font-weight:700;color:#0F2C59;margin-bottom:10px;font-size:14px;border-bottom:1px solid #e2e8f0;padding-bottom:6px;">Official Docket Summary:</div>
-        <div class="details-row"><span class="details-label">Ticket No:</span><span class="details-value"><strong>${complaintRef}</strong></span></div>
-        <div class="details-row"><span class="details-label">Complainant Name:</span><span class="details-value">${cleanName}</span></div>
-        <div class="details-row"><span class="details-label">Contact Phone:</span><span class="details-value">+91 ${cleanPhone}</span></div>
-        <div class="details-row"><span class="details-label">Contact Email:</span><span class="details-value">${recipient}</span></div>
-        <div class="details-row"><span class="details-label">State / Jurisdiction:</span><span class="details-value">${cleanState}</span></div>
-        <div class="details-row"><span class="details-label">Nearby Police Station:</span><span class="details-value">${cleanPoliceStation}</span></div>
-        <div class="details-row"><span class="details-label">Complaint Category:</span><span class="details-value"><strong>${cleanCategory}</strong></span></div>
-        <div class="details-row"><span class="details-label">Aadhaar Attached:</span><span class="details-value">${data.aadhaarFileName || "Verified"}</span></div>
-        <div class="details-row"><span class="details-label">Complaint Letter:</span><span class="details-value">${data.handwrittenFileName || "Verified"}</span></div>
+        <div class="details-row"><span class="details-label">Ticket No:</span><span class="details-value"><strong>${safeComplaintRef}</strong></span></div>
+        <div class="details-row"><span class="details-label">Complainant Name:</span><span class="details-value">${safeName}</span></div>
+        <div class="details-row"><span class="details-label">Contact Phone:</span><span class="details-value">+91 ${safePhone}</span></div>
+        <div class="details-row"><span class="details-label">Contact Email:</span><span class="details-value">${safeRecipient}</span></div>
+        <div class="details-row"><span class="details-label">State / Jurisdiction:</span><span class="details-value">${safeState}</span></div>
+        <div class="details-row"><span class="details-label">Nearby Police Station:</span><span class="details-value">${safePoliceStation}</span></div>
+        <div class="details-row"><span class="details-label">Complaint Category:</span><span class="details-value"><strong>${safeCategory}</strong></span></div>
+        <div class="details-row"><span class="details-label">Aadhaar Attached:</span><span class="details-value">${safeAadhaarFileName}</span></div>
+        <div class="details-row"><span class="details-label">Complaint Letter:</span><span class="details-value">${safeHandwrittenFileName}</span></div>
         <div class="details-row" style="border-bottom:none;"><span class="details-label">Filing Date & Time:</span><span class="details-value">${submittedDateStr} (IST)</span></div>
       </div>
 
       <div style="font-weight:700;color:#0F2C59;margin:16px 0 6px 0;font-size:14px;">Summary of Grievance:</div>
       <div class="message-card">
-        ${data.details}
+        ${safeDetails}
       </div>
 
       <div class="next-steps">
@@ -920,12 +959,12 @@ export async function sendComplaintConfirmationEmail(
   `.trim();
 
   const citizenText = `
-HUMAN RIGHTS & SOCIAL JUSTICE MISSION (HRSJM)
+Human Rights and Social Justice Mission (HRSJM)
 Grievance Acknowledgement Receipt [Ticket No: ${complaintRef}]
 
 Dear ${cleanName},
 
-Your grievance regarding "${cleanCategory}" has been successfully registered in the central intake docket of the Human Rights & Social Justice Mission (HRSJM).
+Your grievance regarding "${cleanCategory}" has been successfully registered in the central intake docket of the Human Rights and Social Justice Mission (HRSJM).
 
 OFFICIAL DOCKET SUMMARY:
 - Ticket No              : ${complaintRef}
@@ -999,31 +1038,31 @@ Helpline: +91 7021057853 | Email: enquiry@hrsjm.org | Website: https://hrsjm.org
         </div>
         <div class="section-title">Submission Details:</div>
         <table class="details-table">
-          <tr><td class="label-col">Full Name:</td><td class="value-col"><strong>${cleanName}</strong></td></tr>
-          <tr><td class="label-col">Email Address:</td><td class="value-col"><a href="mailto:${recipient}" style="color:#0F2C59;font-weight:700;text-decoration:none;">${recipient}</a></td></tr>
-          <tr><td class="label-col">Phone Number:</td><td class="value-col">+91 ${cleanPhone}</td></tr>
-          <tr><td class="label-col">Subject:</td><td class="value-col"><strong>Public Complaint: ${cleanCategory}</strong></td></tr>
+          <tr><td class="label-col">Full Name:</td><td class="value-col"><strong>${safeName}</strong></td></tr>
+          <tr><td class="label-col">Email Address:</td><td class="value-col"><a href="mailto:${safeRecipient}" style="color:#0F2C59;font-weight:700;text-decoration:none;">${safeRecipient}</a></td></tr>
+          <tr><td class="label-col">Phone Number:</td><td class="value-col">+91 ${safePhone}</td></tr>
+          <tr><td class="label-col">Subject:</td><td class="value-col"><strong>Public Complaint: ${safeCategory}</strong></td></tr>
           <tr><td class="label-col">Submission Date:</td><td class="value-col">${submittedDateStr} (IST)</td></tr>
-          <tr><td class="label-col">Submission Reference:</td><td class="value-col"><strong style="font-family:monospace;color:#0F2C59;font-size:14px;">${complaintRef}</strong></td></tr>
-          <tr><td class="label-col">Complaint Category:</td><td class="value-col"><strong>${cleanCategory}</strong></td></tr>
-          <tr><td class="label-col">State / Jurisdiction:</td><td class="value-col">${cleanState}</td></tr>
-          <tr><td class="label-col">Nearby Police Station:</td><td class="value-col">${cleanPoliceStation}</td></tr>
-          <tr><td class="label-col">Aadhaar Document:</td><td class="value-col">${data.aadhaarFileName || "Attached"}</td></tr>
-          <tr><td class="label-col">Complaint Letter:</td><td class="value-col">${data.handwrittenFileName || "Attached"}</td></tr>
+          <tr><td class="label-col">Submission Reference:</td><td class="value-col"><strong style="font-family:monospace;color:#0F2C59;font-size:14px;">${safeComplaintRef}</strong></td></tr>
+          <tr><td class="label-col">Complaint Category:</td><td class="value-col"><strong>${safeCategory}</strong></td></tr>
+          <tr><td class="label-col">State / Jurisdiction:</td><td class="value-col">${safeState}</td></tr>
+          <tr><td class="label-col">Nearby Police Station:</td><td class="value-col">${safePoliceStation}</td></tr>
+          <tr><td class="label-col">Aadhaar Document:</td><td class="value-col">${safeAadhaarFileName}</td></tr>
+          <tr><td class="label-col">Complaint Letter:</td><td class="value-col">${safeHandwrittenFileName}</td></tr>
         </table>
       </div>
 
       <div style="font-weight:700;color:#0F2C59;font-size:14px;margin:20px 0 8px 0;text-transform:uppercase;">Grievance Summary:</div>
       <div class="message-card">
-${data.details}
+${safeDetails}
       </div>
 
       <div class="reply-callout">
-        💡 <strong>Quick Direct Reply:</strong> Click "Reply" in your email client to respond directly to <strong>${cleanName}</strong> at <code>${recipient}</code>.
+        💡 <strong>Quick Direct Reply:</strong> Click "Reply" in your email client to respond directly to <strong>${safeName}</strong> at <code>${safeRecipient}</code>.
       </div>
     </div>
     <div class="footer">
-      Human Rights & Social Justice Mission (HRSJM) • Centralized Intake Portal<br/>
+      Human Rights and Social Justice Mission (HRSJM) • Centralized Intake Portal<br/>
       Notification delivered to: <strong>${adminEmail}</strong>
     </div>
   </div>
@@ -1073,7 +1112,7 @@ You can reply directly to this email to respond to ${recipient}.
       });
 
       const fromAddress = process.env.MAIL_FROM || smtpUser;
-      const formattedFrom = `"Human Rights & Social Justice Mission" <${fromAddress}>`;
+      const formattedFrom = `"Human Rights and Social Justice Mission" <${fromAddress}>`;
 
       const logoAttachment = {
         filename: "hrsjm-logo.png",
@@ -1192,7 +1231,7 @@ export async function sendDonationReceiptEmail(
   const recipient = data.donorEmail?.trim();
   const donorName = data.donorName?.trim() || "Generous Supporter";
   const amountStr = typeof data.amount === "number" ? `₹${data.amount.toLocaleString("en-IN")}` : `₹${data.amount}`;
-  const cause = data.cause || "Human Rights & Social Justice Mission";
+  const cause = data.cause || "Human Rights and Social Justice Mission";
   const orderId = data.orderId || "CONFIRMED";
   const paymentId = data.paymentId || orderId;
   const paymentType = data.isRecurring ? "Monthly AutoPay Contribution" : "One-Time Donation";
@@ -1210,10 +1249,18 @@ export async function sendDonationReceiptEmail(
   const emailSubject = `Official Donation Receipt: ${amountStr} received with gratitude — HRSJM`;
   const adminEmail = process.env.ADMIN_NOTIFY_EMAIL || process.env.MAIL_FROM || "thefarooquicollection@gmail.com";
 
+  const safeDonorName = escapeHtml(donorName);
+  const safeCause = escapeHtml(cause);
+  const safeOrderId = escapeHtml(orderId);
+  const safePaymentId = escapeHtml(paymentId);
+  const safePaymentType = escapeHtml(paymentType);
+  const safeAmountStr = escapeHtml(amountStr);
+  const safeDateStr = escapeHtml(dateStr);
+
   const emailText = `
 Dear ${donorName},
 
-Thank you for your generous contribution to Human Rights & Social Justice Mission (HRSJM).
+Thank you for your generous contribution to Human Rights and Social Justice Mission (HRSJM).
 Your payment has been successfully confirmed.
 
 DONATION RECEIPT SUMMARY:
@@ -1224,7 +1271,7 @@ Contribution Type   : ${paymentType}
 Amount Received     : ${amountStr}
 Purpose / Cause     : ${cause}
 Date & Time         : ${dateStr}
-Organization        : Human Rights & Social Justice Mission (HRSJM)
+Organization        : Human Rights and Social Justice Mission (HRSJM)
 Tax Exemption       : Eligible for 80G Tax Benefits under Indian Income Tax Act.
 ----------------------------------------
 
@@ -1234,7 +1281,7 @@ For any queries regarding this receipt or 80G tax certificates, please contact u
 
 Warm regards,
 Trustees & Finance Committee
-Human Rights & Social Justice Mission (HRSJM)
+Human Rights and Social Justice Mission (HRSJM)
 Website: https://hrsjm.org
 `.trim();
 
@@ -1249,7 +1296,7 @@ Website: https://hrsjm.org
   <table width="100%" border="0" cellspacing="0" cellpadding="0" style="max-width:600px;margin:0 auto;background:#FFFFFF;border-radius:12px;border:1px solid #E2E8F0;box-shadow:0 4px 12px rgba(0,0,0,0.05);overflow:hidden;">
     <tr>
       <td style="background:#0F2C59;padding:28px 24px;text-align:center;">
-        <h1 style="color:#F8FAFC;margin:0;font-size:22px;letter-spacing:0.5px;">HUMAN RIGHTS & SOCIAL JUSTICE MISSION</h1>
+        <h1 style="color:#F8FAFC;margin:0;font-size:22px;letter-spacing:0.5px;">Human Rights and Social Justice Mission</h1>
         <p style="color:#F59E0B;margin:6px 0 0 0;font-size:14px;font-weight:600;">OFFICIAL DONATION RECEIPT & ACKNOWLEDGEMENT</p>
       </td>
     </tr>
@@ -1259,19 +1306,19 @@ Website: https://hrsjm.org
           <div style="display:inline-block;background:#ECFDF5;color:#059669;padding:6px 16px;border-radius:20px;font-weight:700;font-size:14px;border:1px solid #A7F3D0;">
             ✓ Payment Successfully Received
           </div>
-          <h2 style="font-size:28px;color:#0F2C59;margin:12px 0 4px 0;">${amountStr}</h2>
-          <p style="color:#64748B;margin:0;font-size:14px;">${paymentType}</p>
+          <h2 style="font-size:28px;color:#0F2C59;margin:12px 0 4px 0;">${safeAmountStr}</h2>
+          <p style="color:#64748B;margin:0;font-size:14px;">${safePaymentType}</p>
         </div>
 
         <p style="font-size:15px;line-height:1.6;margin-bottom:20px;">
-          Dear <strong>${donorName}</strong>,<br/><br/>
-          On behalf of the <strong>Human Rights & Social Justice Mission (HRSJM)</strong>, we express our heartfelt gratitude for your generous support. Your contribution powers essential legal aid, child education, and constitutional rights defense across the country.
+          Dear <strong>${safeDonorName}</strong>,<br/><br/>
+          On behalf of the <strong>Human Rights and Social Justice Mission (HRSJM)</strong>, we express our heartfelt gratitude for your generous support. Your contribution powers essential legal aid, child education, and constitutional rights defense across the country.
         </p>
 
         <table width="100%" border="0" cellspacing="0" cellpadding="10" style="background:#F1F5F9;border-radius:8px;font-size:14px;margin-bottom:24px;">
           <tr>
             <td style="color:#64748B;width:40%;">Receipt Reference:</td>
-            <td style="color:#0F2C59;font-weight:700;font-family:monospace;">${orderId}</td>
+            <td style="color:#0F2C59;font-weight:700;font-family:monospace;">${safeOrderId}</td>
           </tr>
           <tr>
             <td style="color:#64748B;">Payment Mode:</td>
@@ -1279,20 +1326,20 @@ Website: https://hrsjm.org
           </tr>
           <tr>
             <td style="color:#64748B;">Transaction ID:</td>
-            <td style="color:#0F2C59;font-weight:600;font-family:monospace;">${paymentId}</td>
+            <td style="color:#0F2C59;font-weight:600;font-family:monospace;">${safePaymentId}</td>
           </tr>
           <tr>
             <td style="color:#64748B;">Dedicated Cause:</td>
-            <td style="color:#0F2C59;font-weight:600;">${cause}</td>
+            <td style="color:#0F2C59;font-weight:600;">${safeCause}</td>
           </tr>
           <tr>
             <td style="color:#64748B;">Date & Time:</td>
-            <td style="color:#0F2C59;font-weight:600;">${dateStr}</td>
+            <td style="color:#0F2C59;font-weight:600;">${safeDateStr}</td>
           </tr>
         </table>
 
         <div style="background:#FEF3C7;border-left:4px solid #F59E0B;padding:12px 16px;border-radius:4px;font-size:13px;line-height:1.5;color:#92400E;margin-bottom:24px;">
-          <strong>Tax Exemption Notice:</strong> Donations to Human Rights & Social Justice Mission are eligible for tax deduction benefits under Section 80G of the Indian Income Tax Act. Please retain this email and reference number for tax filing purposes.
+          <strong>Tax Exemption Notice:</strong> Donations to Human Rights and Social Justice Mission are eligible for tax deduction benefits under Section 80G of the Indian Income Tax Act. Please retain this email and reference number for tax filing purposes.
         </div>
 
         <p style="font-size:13px;color:#64748B;line-height:1.5;text-align:center;margin:0;">
@@ -1302,7 +1349,7 @@ Website: https://hrsjm.org
     </tr>
     <tr>
       <td style="background:#F8FAFC;padding:16px 24px;text-align:center;border-top:1px solid #E2E8F0;font-size:12px;color:#94A3B8;">
-        © ${new Date().getFullYear()} Human Rights & Social Justice Mission. Registered NGO in India. All rights reserved.
+        © ${new Date().getFullYear()} Human Rights and Social Justice Mission. Registered NGO in India. All rights reserved.
       </td>
     </tr>
   </table>
@@ -1333,7 +1380,7 @@ Website: https://hrsjm.org
       });
 
       const fromAddress = process.env.MAIL_FROM || smtpUser;
-      const formattedFrom = `"Human Rights & Social Justice Mission" <${fromAddress}>`;
+      const formattedFrom = `"Human Rights and Social Justice Mission" <${fromAddress}>`;
 
       await Promise.all([
         transporter.sendMail({

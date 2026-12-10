@@ -64,7 +64,7 @@ export default function AllEventsListing() {
                 : isOngoing
                   ? "open"
                   : "completed",
-              image: resolveEventCoverImage(event.cover_image_url, event.category),
+              image: resolveEventCoverImage(event.cover_image_url, event.category, event.id),
               action: {
                 label: "Event Details",
                 type: "link",

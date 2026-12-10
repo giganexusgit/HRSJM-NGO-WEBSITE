@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { Check, Download, Home, Loader2, Printer } from "lucide-react";
 import { downloadMembershipReceiptPdf } from "@/lib/membershipReceiptPdf";
@@ -36,6 +36,17 @@ export default function ApplicationSuccessModal({
 }: SuccessModalProps) {
   const [showReceipt, setShowReceipt] = useState(false);
   const [downloading, setDownloading] = useState(false);
+
+  useEffect(() => {
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
+    };
+  }, []);
 
   const handlePrint = () => {
     setShowReceipt(true);
@@ -87,7 +98,7 @@ export default function ApplicationSuccessModal({
             Application Submitted!
           </h3>
           <p className={styles.successSubtitle}>
-            Thank you for applying to Human Rights &amp; Social Justice Mission.
+            Thank you for applying to Human Rights And Social Justice Mission.
             Your payment has been confirmed and a thank-you receipt has been sent to{" "}
             {applicantEmail ? <strong>{applicantEmail}</strong> : "your registered email"}.
           </p>

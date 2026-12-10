@@ -15,9 +15,11 @@
   justify-content: flex-start;
   padding: 20px 16px;
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .receiptToolbar {
+  flex-shrink: 0;
   width: 100%;
   max-width: 780px;
   display: flex;
@@ -92,8 +94,10 @@
 
 .receiptPaper {
   position: relative;
+  flex-shrink: 0;
   width: 100%;
   max-width: 780px;
+  height: auto;
   background: #ffffff;
   color: #0f172a;
   border-radius: 4px;

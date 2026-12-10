@@ -216,7 +216,11 @@ export default async function EventDetailPage({
         location: rawDbEvent.location || rawDbEvent.address || "India",
         status: rawDbEvent.status === "UPCOMING" ? "Upcoming" : "Completed",
         statusType: rawDbEvent.status === "UPCOMING" ? "open" : "completed",
-        image: resolveEventCoverImage(rawDbEvent.cover_image_url, rawDbEvent.category),
+        image: resolveEventCoverImage(
+          rawDbEvent.cover_image_url,
+          rawDbEvent.category,
+          rawDbEvent.id
+        ),
         action: { label: "Event Details", type: "link" },
         href: `/events/${rawDbEvent.id}`,
       };
@@ -279,7 +283,10 @@ export default async function EventDetailPage({
               alt={matchedEvent.title}
               fill
               sizes="(min-width: 768px) 48vw, 100vw"
-              unoptimized={matchedEvent.image?.startsWith("data:")}
+              unoptimized={
+                matchedEvent.image?.startsWith("data:") ||
+                matchedEvent.image?.startsWith("/api/")
+              }
               style={{ objectFit: "cover" }}
             />
             {isDonationEnabled && (

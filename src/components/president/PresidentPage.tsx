@@ -225,7 +225,7 @@ export default function PresidentPage() {
               </h2>
               <div className={styles.goldUnderline} aria-hidden="true" />
               <p className={styles.introBody}>
-                The Human Rights & Social Justice Mission (HRSJM) invites
+                The Human Rights and Social Justice Mission (HRSJM) invites
                 dedicated, responsible, and socially committed individuals to
                 take leadership roles as District President or State President
                 and strengthen the organisation&apos;s mission of promoting human

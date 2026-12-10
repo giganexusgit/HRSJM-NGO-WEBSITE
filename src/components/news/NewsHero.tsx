@@ -52,10 +52,10 @@ export default function NewsHero() {
           </h1>
           <p className={styles.description} data-reveal style={revealDelay(3)}>
             Latest updates, community stories, human rights insights and
-            awareness resources from Human Rights &amp; Social Justice Mission.
+            awareness resources from Human Rights And Social Justice Mission.
           </p>
           <div className={styles.actions} data-reveal style={revealDelay(4)}>
-            <Link href="#featured-article" className={styles.btnGold}>
+            <Link href="#blogs-section" className={styles.btnGold}>
               Browse Articles
               <ArrowRight size={16} strokeWidth={2.2} aria-hidden="true" />
             </Link>

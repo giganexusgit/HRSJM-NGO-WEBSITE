@@ -38,7 +38,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       canonical: `/rights/${slug}`,
     },
     openGraph: {
-      title: `${data.title} | Human Rights & Social Justice Mission`,
+      title: `${data.title} | Human Rights and Social Justice Mission`,
       description: desc,
       images: [data.heroImage],
     },

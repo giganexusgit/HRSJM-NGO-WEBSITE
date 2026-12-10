@@ -39,6 +39,9 @@ export default function PastActivities({
 
   // Fetch real completed events from database on mount if not provided via SSR
   useEffect(() => {
+    if (initialActivities && initialActivities.length > 0) {
+      return;
+    }
     let isMounted = true;
     async function loadPastEvents() {
       try {
@@ -55,7 +58,7 @@ export default function PastActivities({
             date: formatEventDate(event.start_at),
             location: event.location || event.address || "India",
             category: event.category || "Community",
-            image: resolveEventCoverImage(event.cover_image_url, event.category),
+            image: resolveEventCoverImage(event.cover_image_url, event.category, event.id),
             href: `/events/${event.id}`,
             isDonationEnabled: Boolean(event.is_donation_enabled),
           }));

@@ -1,6 +1,6 @@
 # HRSJM --- NGO Website
 
-## Human Rights & Social Justice Mission
+## Human Rights and Social Justice Mission
 
 > Premium, dignified, human-centered and institutional website system
 > for HRSJM.
@@ -13,7 +13,7 @@ and the website structure shown in the provided design references.
 
 ## 1. Project Overview
 
-**Organization:** Human Rights & Social Justice Mission (HRSJM)
+**Organization:** Human Rights and Social Justice Mission (HRSJM)
 
 **Product Scope:** - Public Website - Web App - Mobile App
 

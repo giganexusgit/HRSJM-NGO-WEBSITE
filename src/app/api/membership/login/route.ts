@@ -1,8 +1,42 @@
 import { NextResponse } from "next/server";
 import { findMembershipRecord } from "@/lib/membershipStorage";
+import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 
 export async function POST(request: Request) {
   try {
+    const clientIp = getClientIp(request);
+    const rateCheck = checkRateLimit(`login:${clientIp}`, { limit: 5, windowMs: 60000 });
+    if (!rateCheck.allowed) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: `Too many login attempts. Please wait ${rateCheck.resetInSeconds} seconds before trying again.`,
+        },
+        {
+          status: 429,
+          headers: {
+            "Retry-After": String(rateCheck.resetInSeconds),
+          },
+        }
+      );
+    }
+
+    const isProduction =
+      process.env.NODE_ENV === "production" ||
+      process.env.NEXT_PUBLIC_APP_ENV === "production";
+
+    if (isProduction) {
+      return NextResponse.json(
+        {
+          success: false,
+          error:
+            "Member login is hosted securely on the official HRSJM Member Portal. Please visit https://app.hrsjm.org to access your member dashboard.",
+          redirectUrl: "https://app.hrsjm.org",
+        },
+        { status: 403 }
+      );
+    }
+
     const { membershipId, verificationMethod, mobile, otp, password } =
       await request.json();
 

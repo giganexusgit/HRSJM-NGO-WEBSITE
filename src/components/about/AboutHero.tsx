@@ -57,7 +57,7 @@ export default function AboutHero() {
 
             <h1 className={styles.heroTitle}>
               A Fairer Society <br />
-              <span className={styles.heroTitleAccent}>for Every One</span>
+              <span className={styles.heroTitleAccent}>for Everyone</span>
             </h1>
 
             <p className={styles.heroCopy}>

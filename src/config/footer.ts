@@ -24,8 +24,8 @@ export const quickLinks: FooterLink[] = [
   { label: "Membership", href: "/membership" },
   { label: "Donation", href: "/donation" },
   { label: "Complaint / Get Help", href: "/complaint" },
-  { label: "Events & Activities", href: "/events" },
-  { label: "News / Blog", href: "/news" },
+  { label: "Event", href: "/events" },
+  { label: "News / Blog", href: "/blog" },
   { label: "Contact", href: "/contact" },
 ];
 

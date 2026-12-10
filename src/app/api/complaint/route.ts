@@ -2,9 +2,27 @@ import { NextResponse } from "next/server";
 import { createBackendComplaint } from "@/lib/backendApi";
 import { saveComplaintDocuments } from "@/lib/db";
 import { sendComplaintConfirmationEmail } from "@/lib/emailService";
+import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 
 export async function POST(request: Request) {
   try {
+    const clientIp = getClientIp(request);
+    const rateCheck = checkRateLimit(`complaint:${clientIp}`, { limit: 5, windowMs: 60000 });
+    if (!rateCheck.allowed) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: `Too many submissions from this connection. Please wait ${rateCheck.resetInSeconds} seconds before submitting another complaint.`,
+        },
+        {
+          status: 429,
+          headers: {
+            "Retry-After": String(rateCheck.resetInSeconds),
+          },
+        }
+      );
+    }
+
     const body = await request.json();
     const {
       fullName,
@@ -170,7 +188,7 @@ export async function POST(request: Request) {
       otherDeptName: otherDeptName?.trim() || null,
       otherDeptFileName: otherDeptFileName || null,
       message:
-        "Your complaint has been formally registered with Human Rights & Social Justice Mission (HRSJM). Our grievance verification and legal advocacy cell has recorded your case for statutory review.",
+        "Your complaint has been formally registered with Human Rights and Social Justice Mission (HRSJM). Our grievance verification and legal advocacy cell has recorded your case for statutory review.",
       submittedAt: new Date().toISOString(),
     });
   } catch (error: any) {

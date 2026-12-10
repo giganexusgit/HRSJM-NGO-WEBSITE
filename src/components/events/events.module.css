@@ -311,10 +311,19 @@
 @media (max-width: 700px) {
   .scriptNote {
     position: static;
-    align-self: flex-end;
-    margin: 2px 0 10px;
-    font-size: 21px;
+    top: auto;
+    right: auto;
+    align-self: center;
+    width: 100%;
+    text-align: center;
+    margin: 22px 0 24px;
+    font-size: clamp(16px, 4.6vw, 20px);
+    white-space: nowrap;
     text-shadow: none;
+  }
+
+  .scriptNote br {
+    display: none;
   }
 }
 
@@ -1817,10 +1826,17 @@
   }
 
   .ctaScriptNote {
-    align-self: flex-end;
-    margin-top: 4px;
-    font-size: 22px;
+    align-self: center;
+    width: 100%;
+    text-align: center;
+    margin: 22px 0 6px;
+    font-size: clamp(16px, 4.6vw, 20px);
+    white-space: nowrap;
     text-shadow: none;
+  }
+
+  .ctaScriptNote br {
+    display: none;
   }
 }
 

@@ -2,7 +2,7 @@
 
 ## 1. Project Overview
 
-This repository contains the website for **HRSJM - Human Rights & Social Justice Mission**.
+This repository contains the website for **HRSJM - Human Rights and Social Justice Mission**.
 
 The website must communicate:
 

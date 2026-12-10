@@ -4,8 +4,17 @@ let globalPool: Pool | null = null;
 
 export function getDbPool(): Pool {
   if (!globalPool) {
+    const isProd =
+      (process.env.NEXT_PUBLIC_APP_ENV || process.env.APP_ENV || '').toLowerCase() === 'production';
+    const defaultHost = isProd ? '187.126.121.157' : '194.164.151.17';
+    const rawHost =
+      (isProd ? process.env.DB_HOST_PROD : process.env.DB_HOST_LOCAL) ||
+      process.env.DB_HOST ||
+      defaultHost;
+    const cleanHost = rawHost.replace(/^https?:\/\//, '').replace(/\/.*$/, '').trim();
+
     globalPool = new Pool({
-      host: process.env.DB_HOST || 'http://187.126.121.157/',
+      host: cleanHost || defaultHost,
       port: Number(process.env.DB_PORT) || 5432,
       user: process.env.DB_USER || 'postgres',
       password: process.env.DB_PASSWORD || 'postgres',

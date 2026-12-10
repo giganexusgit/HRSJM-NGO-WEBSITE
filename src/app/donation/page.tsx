@@ -13,7 +13,7 @@ import DonationCTA from "@/components/donation/DonationCTA";
 export const metadata: Metadata = {
   title: "Donate to HRSJM | Support Human Rights & Legal Aid",
   description:
-    "Make an 80G tax-exempt donation to the Human Rights & Social Justice Mission (HRSJM). Fund free legal aid, emergency survivor relief, and human rights advocacy.",
+    "Make an 80G tax-exempt donation to the Human Rights and Social Justice Mission (HRSJM). Fund free legal aid, emergency survivor relief, and human rights advocacy.",
   keywords: [
     "Donate to Human Rights NGO India",
     "80G Tax Exemption Donation NGO",

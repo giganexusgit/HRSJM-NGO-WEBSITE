@@ -167,6 +167,19 @@
   margin-bottom: 6px;
 }
 
+@media (max-width: 639px) {
+  .heroScriptCallout {
+    font-size: clamp(16px, 4.6vw, 20px);
+    white-space: nowrap;
+    text-align: center;
+    margin: 16px 0 6px;
+  }
+
+  .heroScriptCallout br {
+    display: none;
+  }
+}
+
 .heroScriptLine {
   width: 44px;
   height: 2px;
@@ -484,6 +497,19 @@
   text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
 }
 
+@media (max-width: 639px) {
+  .inActionScriptText {
+    font-size: clamp(16px, 4.6vw, 20px);
+    white-space: nowrap;
+    text-align: center;
+    margin: 16px 0;
+  }
+
+  .inActionScriptText br {
+    display: none;
+  }
+}
+
 .inActionScriptLine {
   width: 44px;
   height: 2.5px;
@@ -728,6 +754,19 @@
   color: #062a4f;
   font-style: italic;
   font-weight: 600;
+}
+
+@media (max-width: 639px) {
+  .healQuoteText {
+    font-size: clamp(16px, 4.6vw, 20px);
+    white-space: nowrap;
+    text-align: center;
+    margin: 16px 0;
+  }
+
+  .healQuoteText br {
+    display: none;
+  }
 }
 
 .healScriptLine {

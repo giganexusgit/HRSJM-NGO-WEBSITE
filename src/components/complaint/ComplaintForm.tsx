@@ -876,7 +876,7 @@ export default function ComplaintForm() {
             {/* Ask whether reported to another department */}
             <div className={styles.deptSection}>
               <label className={styles.formLabel} style={{ marginBottom: "2px" }}>
-                Was this same issue reported to another department / authority?
+                Have you reported this issue to any other department or authority?
               </label>
               <p style={{ margin: "0 0 10px", fontSize: "12.5px", color: "#64748b" }}>
                 Let us know if you have previously filed this grievance with the Police, Court, or another commission.
@@ -1205,9 +1205,9 @@ export default function ComplaintForm() {
                     priority
                   />
                   <div className={styles.ackOrgInfo}>
-                    <div className={styles.ackOrgName}>HUMAN RIGHTS &amp; SOCIAL JUSTICE MISSION</div>
+                    <div className={styles.ackOrgName}>Human Rights And Social Justice Mission</div>
                     <div className={styles.ackOrgSubtitle}>
-                      <span>मानवाधिकार एवं सामाजिक न्याय मिशन</span>
+                      <span>मानव अधिकार एवं सामाजिक न्याय मिशन</span>
                       <span className={styles.ackOrgDivider}>•</span>
                       <span>HRSJM Grievance Cell</span>
                     </div>
@@ -1271,7 +1271,7 @@ export default function ComplaintForm() {
                   Dear {ackData.fullName},
                 </p>
                 <p className={styles.ackDocketParagraph}>
-                  Your grievance regarding <strong>{ackData.complaintType}</strong> has been successfully registered in the central intake docket of the <strong>Human Rights &amp; Social Justice Mission (HRSJM)</strong>.
+                  Your grievance regarding <strong>{ackData.complaintType}</strong> has been successfully registered in the central intake docket of the <strong>Human Rights And Social Justice Mission (HRSJM)</strong>.
                 </p>
                 <p className={styles.ackDocketParagraph}>
                   All attached citizen identification and signed complaint letters have been logged under Ticket No <strong>{ackData.complaintRef}</strong>. Our designated legal and human rights officer will examine the case and contact you within <strong>2 to 3 business days</strong>. An official confirmation email has been sent to <strong>{ackData.email}</strong>. Please keep this ticket number safe for all future updates.

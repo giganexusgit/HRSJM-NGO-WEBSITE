@@ -11,12 +11,12 @@ const locationCards: LocationCard[] = [
   {
     icon: TrainFront,
     title: "Nearest Railway Station",
-    lines: ["Andheri (E) - 2.5 km", "Approximately 10 mins by car"],
+    lines: ["Andheri Railway Station (East) – approximately 2.5 km away, or 10 minutes by car."],
   },
   {
     icon: MapPinned,
     title: "Nearest Landmark",
-    lines: ["Marol Naka, Andheri East", "Mumbai, Maharashtra - 400059"],
+    lines: ["Marol Naka, Andheri East, Mumbai, Maharashtra – 400059."],
   },
 ];
 

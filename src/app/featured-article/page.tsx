@@ -10,5 +10,5 @@ export default async function FeaturedArticleRoute() {
       redirect(`/news/${data.items[0].slug || data.items[0].id}`);
     }
   } catch {}
-  redirect("/news");
+  redirect("/blog");
 }

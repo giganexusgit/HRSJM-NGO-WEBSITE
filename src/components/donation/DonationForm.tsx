@@ -262,10 +262,23 @@ export default function DonationForm() {
             type: "info",
             text: "Opening Cashfree secure payment gateway...",
           });
-          await launchCashfreeCheckout({
+          const subResult = await launchCashfreeCheckout({
             paymentSessionId: sessionId,
-            redirectTarget: "_self",
+            redirectTarget: "_modal",
           });
+
+          if (subResult?.error) {
+            setMessage({
+              type: "error",
+              text: subResult.error.message || "Payment cancelled. Please try again.",
+            });
+            setSubmitting(false);
+            return;
+          }
+
+          if (data.subscription?.subscription_id) {
+            window.location.href = `/payments/callback?sub_id=${encodeURIComponent(data.subscription.subscription_id)}`;
+          }
         } else {
           setMessage({
             type: "error",
@@ -309,12 +322,31 @@ export default function DonationForm() {
       if (data.cashfreeOrder?.payment_session_id) {
         setMessage({
           type: "info",
-          text: "Redirecting to Cashfree secure payment gateway...",
+          text: "Opening Cashfree secure payment gateway...",
         });
-        await launchCashfreeCheckout({
+        const checkoutResult = await launchCashfreeCheckout({
           paymentSessionId: data.cashfreeOrder.payment_session_id,
-          redirectTarget: "_self",
+          redirectTarget: "_modal",
         });
+
+        if (checkoutResult?.error) {
+          console.warn("Cashfree checkout interaction:", checkoutResult.error);
+          setMessage({
+            type: "error",
+            text: checkoutResult.error.message || "Payment cancelled. Please try again.",
+          });
+          setSubmitting(false);
+          return;
+        }
+
+        if (checkoutResult?.redirect) {
+          return;
+        }
+
+        // On successful completion, redirect to callback verification receipt page
+        if (data.cashfreeOrder?.order_id) {
+          window.location.href = `/payments/callback?order_id=${encodeURIComponent(data.cashfreeOrder.order_id)}`;
+        }
       } else {
         setMessage({
           type: "error",

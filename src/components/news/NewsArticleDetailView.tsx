@@ -137,7 +137,7 @@ export default function NewsArticleDetailView({ data }: Props) {
           <span className={styles.breadcrumbSeparator} aria-hidden="true">
             <ChevronRight size={12} />
           </span>
-          <Link href="/news" className={styles.breadcrumbLink}>
+          <Link href="/blog" className={styles.breadcrumbLink}>
             News &amp; Blog
           </Link>
           <span className={styles.breadcrumbSeparator} aria-hidden="true">
@@ -452,7 +452,7 @@ export default function NewsArticleDetailView({ data }: Props) {
             <h2 id="related-heading" className={styles.relatedHeading}>
               Related Articles
             </h2>
-            <Link href="/news" className={styles.viewAllLink}>
+            <Link href="/blog" className={styles.viewAllLink}>
               View All Articles
               <ArrowRight size={15} />
             </Link>

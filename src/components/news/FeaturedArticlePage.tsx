@@ -34,7 +34,7 @@ export default function FeaturedArticlePage() {
           <span className={styles.breadcrumbSeparator} aria-hidden="true">
             /
           </span>
-          <Link href="/news" className={styles.breadcrumbLink}>
+          <Link href="/blog" className={styles.breadcrumbLink}>
             News &amp; Blog
           </Link>
           <span className={styles.breadcrumbSeparator} aria-hidden="true">
@@ -133,7 +133,7 @@ export default function FeaturedArticlePage() {
 
             <div className={styles.articleEnd}>
               <span className={styles.endStroke} aria-hidden="true" />
-              <Link href="/news" className={styles.backLink}>
+              <Link href="/blog" className={styles.backLink}>
                 <ArrowLeft size={15} strokeWidth={2.2} aria-hidden="true" />
                 Back to News &amp; Blog
               </Link>

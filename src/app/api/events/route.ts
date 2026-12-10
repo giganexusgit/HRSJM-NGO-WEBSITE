@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { fetchUpcomingEvents } from "@/lib/backendApi";
+import { fetchUpcomingEvents, resolveEventCoverImage } from "@/lib/backendApi";
 
 export async function GET(request: NextRequest) {
   try {
@@ -19,9 +19,15 @@ export async function GET(request: NextRequest) {
       limit,
     });
 
+    // Strip inline base64 payloads so response stays well below Vercel's 4.5MB serverless limit
+    const sanitizedItems = (data.items || []).map((item) => ({
+      ...item,
+      cover_image_url: resolveEventCoverImage(item.cover_image_url, item.category, item.id),
+    }));
+
     return NextResponse.json({
       success: true,
-      items: data.items,
+      items: sanitizedItems,
       stats: data.stats,
       totalCount: data.totalCount,
       page: data.page,

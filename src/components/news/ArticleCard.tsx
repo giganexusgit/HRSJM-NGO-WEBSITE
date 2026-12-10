@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
@@ -5,10 +8,10 @@ import type { Article } from "@/data/articles";
 import { revealStagger } from "@/hooks/useScrollReveal";
 import styles from "./news.module.css";
 
-/* Editorial article card shared by the Latest News grid, the All Articles
-   page and the category listings. Cards with an `href` (or a `slug`, which
-   maps to its /articles/[slug] detail page) link through; the rest render
-   as previews until their detail pages exist. */
+const FALLBACK_ARTICLE_IMAGE = "/images/news-featured-supreme-court.png";
+
+/* Editorial article card shared by the Blogs grid, Latest News grid, the All Articles
+   page and the category listings. */
 export default function ArticleCard({
   article,
   index = 0,
@@ -18,14 +21,17 @@ export default function ArticleCard({
 }) {
   const { image, imagePosition, alt, category, title, description, date, readTime } = article;
   const href = article.href ?? (article.slug ? `/articles/${article.slug}` : undefined);
+  const [imgFailed, setImgFailed] = useState(false);
+  const resolvedSrc = !imgFailed && image ? image : FALLBACK_ARTICLE_IMAGE;
 
   const media = (
     <Image
-      src={image}
+      src={resolvedSrc}
       alt={alt}
       fill
       sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 340px"
-      unoptimized={image?.startsWith("data:")}
+      unoptimized={resolvedSrc.startsWith("data:") || resolvedSrc.startsWith("http")}
+      onError={() => setImgFailed(true)}
       style={{
         objectFit: "cover",
         ...(imagePosition ? { objectPosition: imagePosition } : {}),

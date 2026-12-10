@@ -1,5 +1,27 @@
 import type { NextConfig } from "next";
 
+const isDev = process.env.NODE_ENV !== "production";
+
+const cspDirectives = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://va.vercel-scripts.com https://sdk.cashfree.com https://*.cashfree.com",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "img-src 'self' data: blob: https: http:",
+  "font-src 'self' data: https://fonts.gstatic.com",
+  "connect-src 'self' https: http: ws: wss: https://*.cashfree.com",
+  "frame-src 'self' https://www.google.com https://maps.google.com https://*.google.com https://www.youtube.com https://youtube.com https://www.youtube-nocookie.com https://*.cashfree.com https://payments.cashfree.com https://payments-test.cashfree.com",
+  "frame-ancestors 'self'",
+  "base-uri 'self'",
+  "form-action 'self' https://*.cashfree.com https://payments.cashfree.com https://payments-test.cashfree.com",
+];
+
+// Note: Trusted Types requires all dynamic script/HTML injection to use registered policies.
+// In development, Turbopack HMR and React DevTools dynamically inject scripts & styles,
+// so Trusted Types must only be enabled in production to prevent breaking local development.
+if (!isDev) {
+  cspDirectives.push("trusted-types default nextjs#bundler 'allow-duplicates'");
+}
+
 const securityHeaders = [
   // 1. Prevent Clickjacking: Page Can Be Embedded in Other Sites
   {
@@ -35,20 +57,10 @@ const securityHeaders = [
     key: "Cross-Origin-Resource-Policy",
     value: "cross-origin",
   },
-  // 7. Missing Content Security Policy (CSP) & frame-ancestors
+  // 7. Content Security Policy (CSP)
   {
     key: "Content-Security-Policy",
-    value: [
-      "default-src 'self'",
-      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://va.vercel-scripts.com",
-      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-      "img-src 'self' data: blob: https: http:",
-      "font-src 'self' data: https://fonts.gstatic.com",
-      "connect-src 'self' https: http: ws: wss:",
-      "frame-ancestors 'self'",
-      "base-uri 'self'",
-      "form-action 'self'",
-    ].join("; "),
+    value: cspDirectives.join("; "),
   },
 ];
 
@@ -61,6 +73,7 @@ const nextConfig: NextConfig = {
   },
   images: {
     formats: ["image/avif", "image/webp"],
+    qualities: [75, 96],
     deviceSizes: [640, 750, 828, 1080, 1200, 1920],
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
     remotePatterns: [
@@ -130,7 +143,7 @@ const nextConfig: NextConfig = {
       },
       {
         source: "/login",
-        destination: "https://webapp.hrsjm.org/",
+        destination: "https://app.hrsjm.org/",
         permanent: false,
       },
     ];

@@ -176,7 +176,7 @@ export default function Step1PersonalInfo({
               <Camera size={22} strokeWidth={2} />
             </div>
             <div className={styles.photoUploadText}>
-              <span className={styles.photoUploadTitle}>Add Profile Photo</span>
+              <span className={styles.photoUploadTitle}>Add a Profile Photo</span>
               <span className={styles.photoUploadSub}>JPG, PNG (Max 2MB)</span>
             </div>
           </div>
@@ -405,9 +405,6 @@ export default function Step1PersonalInfo({
             Have you ever been convicted, arrested, or penalised by any court of
             law or judicial authority? <span className={styles.fieldRequired}>*</span>
           </label>
-          <span className={styles.fieldHelper} style={{ marginBottom: 10 }}>
-            <em>(Note: Exact question wording and eligibility guidelines subject to confirmation by HRSJM legal / administrative committee)</em>
-          </span>
 
           <div style={{ display: "flex", gap: 20, alignItems: "center" }}>
             <label style={{ display: "inline-flex", alignItems: "center", gap: 6, cursor: "pointer", fontSize: 14 }}>

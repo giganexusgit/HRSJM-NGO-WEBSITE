@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     canonical: "/rights",
   },
   openGraph: createOpenGraph({
-    title: "Know Your Rights - Human Rights & Social Justice Mission",
+    title: "Know Your Rights - Human Rights and Social Justice Mission",
     description:
       "Empowering citizens with legal literacy and practical knowledge to defend their constitutional and fundamental human rights.",
     urlPath: "/rights",
@@ -33,7 +33,7 @@ export const metadata: Metadata = {
     imageAlt: "Know Your Rights - Legal Guide by HRSJM",
   }),
   twitter: createTwitter({
-    title: "Know Your Rights - Human Rights & Social Justice Mission",
+    title: "Know Your Rights - Human Rights and Social Justice Mission",
     description: "Empowering citizens with legal literacy and practical knowledge to defend their constitutional and fundamental human rights.",
     image: "/rights-hero-bg.png",
   }),

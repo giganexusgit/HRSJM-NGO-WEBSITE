@@ -12,7 +12,7 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://hrsjm.org";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "HRSJM - Human Rights & Social Justice Mission India",
+    default: "HRSJM - Human Rights and Social Justice Mission India",
     template: "%s | HRSJM",
   },
   description:
@@ -28,8 +28,8 @@ export const metadata: Metadata = {
     "मानव अधिकार संगठन",
     "मानव अधिकार एवं सामाजिक न्याय मिशन",
   ],
-  authors: [{ name: "Human Rights & Social Justice Mission", url: siteUrl }],
-  creator: "Human Rights & Social Justice Mission",
+  authors: [{ name: "Human Rights and Social Justice Mission", url: siteUrl }],
+  creator: "Human Rights and Social Justice Mission",
   publisher: "HRSJM",
   formatDetection: {
     email: false,
@@ -43,8 +43,8 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_IN",
     url: siteUrl,
-    siteName: "HRSJM - Human Rights & Social Justice Mission",
-    title: "HRSJM - Human Rights & Social Justice Mission India",
+    siteName: "HRSJM - Human Rights and Social Justice Mission",
+    title: "HRSJM - Human Rights and Social Justice Mission India",
     description:
       "Join HRSJM, India's leading human rights NGO. Defending constitutional rights, free legal justice, women empowerment and social justice.",
     images: [
@@ -62,7 +62,7 @@ export const metadata: Metadata = {
     card: "summary",
     site: "@hrsjm_president",
     creator: "@hrsjm_president",
-    title: "HRSJM - Human Rights & Social Justice Mission India",
+    title: "HRSJM - Human Rights and Social Justice Mission India",
     description:
       "Join HRSJM, India's leading human rights NGO. Defending constitutional rights, free legal justice, women empowerment and social justice.",
     images: [`${siteUrl}/logo.png`],
@@ -91,7 +91,7 @@ export const metadata: Metadata = {
 const organizationSchema = {
   "@context": "https://schema.org",
   "@type": "NGO",
-  name: "Human Rights & Social Justice Mission",
+  name: "Human Rights and Social Justice Mission",
   alternateName: ["HRSJM", "मानव अधिकार एवं सामाजिक न्याय मिशन"],
   url: siteUrl,
   logo: `${siteUrl}/logo.png`,
@@ -103,7 +103,7 @@ const organizationSchema = {
     "https://www.youtube.com/@humanrightssocialjustice",
   ],
   description:
-    "Human Rights & Social Justice Mission is a nationwide organization working for human rights, dignity, equality, legal awareness, and social justice across India.",
+    "Human Rights and Social Justice Mission is a nationwide organization working for human rights, dignity, equality, legal awareness, and social justice across India.",
   address: {
     "@type": "PostalAddress",
     streetAddress: "Sir Mathuradas Vasanji Rd, Chimatpada, Marol Naka, Andheri East",
@@ -123,7 +123,7 @@ const organizationSchema = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en">
+    <html lang="en" data-scroll-behavior="smooth">
       <head>
         {/* Preload critical LCP Hero image & preconnect fonts to accelerate rendering */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />

@@ -26,7 +26,7 @@ export default function ArticleDetailPage({ article }: { article: Article }) {
           <span className={styles.breadcrumbSeparator} aria-hidden="true">
             /
           </span>
-          <Link href="/news" className={styles.breadcrumbLink}>
+          <Link href="/blog" className={styles.breadcrumbLink}>
             News &amp; Blog
           </Link>
           <span className={styles.breadcrumbSeparator} aria-hidden="true">

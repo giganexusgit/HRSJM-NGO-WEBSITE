@@ -107,7 +107,7 @@ export default function Header({ className }: HeaderProps) {
             </nav>
 
             <div className={styles.headerActions}>
-              <Link className={styles.loginButton} href="https://webapp.hrsjm.org/">
+              <Link className={styles.loginButton} href="https://app.hrsjm.org/">
                 <span>LOGIN</span>
               </Link>
               <Link className={styles.donateButton} href="/donation">
@@ -177,7 +177,7 @@ export default function Header({ className }: HeaderProps) {
 
           <div className={styles.mobileActionsGroup}>
             <div className={styles.mobileMainActions}>
-              <Link className={styles.mobileLoginButton} href="https://webapp.hrsjm.org/" onClick={closeMenu}>
+              <Link className={styles.mobileLoginButton} href="https://app.hrsjm.org/" onClick={closeMenu}>
                 LOGIN
               </Link>
               <Link className={styles.mobileDonateButton} href="/donation" onClick={closeMenu}>

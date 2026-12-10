@@ -1,9 +1,27 @@
 import { NextResponse } from "next/server";
 import { backendFetch } from "@/lib/backendApi";
 import { sendContactInquiryEmail } from "@/lib/emailService";
+import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 
 export async function POST(request: Request) {
   try {
+    const clientIp = getClientIp(request);
+    const rateCheck = checkRateLimit(`contact:${clientIp}`, { limit: 5, windowMs: 60000 });
+    if (!rateCheck.allowed) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: `Too many submissions from this connection. Please wait ${rateCheck.resetInSeconds} seconds before trying again.`,
+        },
+        {
+          status: 429,
+          headers: {
+            "Retry-After": String(rateCheck.resetInSeconds),
+          },
+        }
+      );
+    }
+
     const body = await request.json();
 
     // Spam protection / honeypot trap

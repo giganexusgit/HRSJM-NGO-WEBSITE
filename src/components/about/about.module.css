@@ -364,6 +364,42 @@
   }
 }
 
+@media (max-width: 639px) {
+  .heroQuoteCol {
+    justify-content: center;
+    width: 100%;
+    margin: 20px 0 8px;
+  }
+
+  .heroQuote {
+    text-align: center;
+    max-width: 100%;
+    padding: 0 4px;
+  }
+
+  .heroQuoteMark {
+    position: static;
+    display: inline;
+    font-size: 20px;
+    margin-right: 3px;
+  }
+
+  .heroQuoteText {
+    display: inline;
+    font-size: clamp(13.5px, 3.8vw, 18px);
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+
+  .heroQuoteText br {
+    display: none;
+  }
+
+  .heroQuoteUnderline {
+    margin: 6px auto 0;
+  }
+}
+
 /* ---------- 2. Who We Are ---------- */
 
 .whoWeAre {
@@ -739,6 +775,17 @@
 @media (min-width: 640px) {
   .whoQuoteUnderline {
     width: 144px;
+  }
+}
+
+@media (max-width: 639px) {
+  .whoQuoteText {
+    font-size: clamp(16px, 4.4vw, 20px);
+    white-space: nowrap;
+  }
+
+  .whoQuoteText br {
+    display: none;
   }
 }
 

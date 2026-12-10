@@ -129,8 +129,8 @@ export default function WhoWeAre({ onOpenStory }: WhoWeAreProps) {
             <div className={styles.whoCopy}>
               <p>
                 Human Rights and Social Justice Mission (HRSJM) is a democratic regional network with broad
-                memebership base of individual commited to addressing human right issues and promoting
-                social justice act regional,national, and community levels.
+                membership-based network of individuals committed to addressing human rights issues and promoting
+                social justice at the national and community levels.
               </p>
               <p>
                 HRSJM strives to uphold the principles of Peace, Democracy, Secularism, Equality, Human

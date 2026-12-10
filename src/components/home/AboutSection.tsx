@@ -77,7 +77,7 @@ export default function AboutSection() {
               style={revealDelay(2)}
               data-reveal=""
             >
-              Human Rights &amp; Social Justice Mission (HRSJM) is a democratic
+              Human Rights And Social Justice Mission (HRSJM) is a democratic
               regional network committed to human rights at national and
               regional levels. We work for democracy, peace, secularism, human
               security, social justice, dignity and equality.

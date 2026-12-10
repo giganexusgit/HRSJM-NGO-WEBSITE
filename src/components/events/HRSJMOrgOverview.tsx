@@ -61,21 +61,21 @@ const RECENT_POSTS: RecentPostItem[] = [
   },
   {
     id: "world-food-day",
-    title: "World Food Day – Human Rights & Social Justice Mission (HRSJM)",
+    title: "World Food Day – Human Rights and Social Justice Mission (HRSJM)",
     date: "October 16, 2026",
     thumb: "/images/activities/world-food-day.jpg",
     href: "/events/world-food-day-human-rights-and-social-justice-mission",
   },
   {
     id: "history-vision",
-    title: "Human Rights & Social Justice Mission: History, Vision and Social Contribution",
+    title: "Human Rights and Social Justice Mission: History, Vision and Social Contribution",
     date: "October 14, 2026",
     thumb: "/images/activities/hrsjm-history-vision-social-contribution.jpg",
     href: "/events/human-rights-social-justice-mission-history-vision-social-contribution",
   },
   {
     id: "14-years-journey",
-    title: "HUMAN RIGHTS & SOCIAL JUSTICE MISSION – 14 Years Journey",
+    title: "Human Rights and Social Justice Mission – 14 Years Journey",
     date: "October 12, 2026",
     thumb: "/images/activities/hrsjm-14-years-journey.jpg",
     href: "/events/human-rights-social-justice-mission-14-years-journey",
@@ -221,7 +221,7 @@ export default function HRSJMOrgOverview({ activity }: HRSJMOrgOverviewProps) {
             {/* A. Organization Heading */}
             <header className={styles.headerBlock}>
               <h2 className={styles.orgTitle}>
-                HUMAN RIGHTS & SOCIAL JUSTICE MISSION (HRSJM)
+                Human Rights and Social Justice Mission (HRSJM)
               </h2>
               <div className={styles.orgSubtitle}>
                 <span>JUSTICE</span>
@@ -351,7 +351,7 @@ export default function HRSJMOrgOverview({ activity }: HRSJMOrgOverviewProps) {
             <div className={styles.descQuoteRow}>
               <div className={styles.descTextCol}>
                 <p>
-                  Human Rights & Social Justice Mission (HRSJM) is committed to promoting human rights, social justice, equality, dignity and access to justice for all.
+                  Human Rights and Social Justice Mission (HRSJM) is committed to promoting human rights, social justice, equality, dignity and access to justice for all.
                 </p>
                 <p>
                   Since 2012, HRSJM has been working to create awareness, support vulnerable communities and encourage citizens to contribute towards a more just, peaceful and inclusive society.
@@ -501,7 +501,7 @@ export default function HRSJMOrgOverview({ activity }: HRSJMOrgOverviewProps) {
             {/* K. Membership Information Section */}
             <div className={styles.sidebarCard}>
               <h3 className={styles.sidebarCardTitle}>
-                Membership of Human Rights & Social Justice Mission
+                Membership of Human Rights and Social Justice Mission
               </h3>
               <div className={styles.membershipSteps}>
                 {/* Step 1 */}

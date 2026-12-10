@@ -44,21 +44,21 @@ const RECENT_POSTS = [
   },
   {
     id: "world-food-day",
-    title: "World Food Day – Human Rights & Social Justice Mission (HRSJM)",
+    title: "World Food Day – Human Rights and Social Justice Mission (HRSJM)",
     date: "October 16, 2026",
     href: "/events/world-food-day-human-rights-and-social-justice-mission",
     thumb: "/images/activities/world-food-day.jpg",
   },
   {
     id: "hrsjm-mission",
-    title: "HUMAN RIGHTS & SOCIAL JUSTICE MISSION (HRSJM)",
+    title: "Human Rights and Social Justice Mission (HRSJM)",
     date: "October 15, 2026",
     href: "/events/human-rights-social-justice-mission",
     thumb: "/images/activities/hrsjm-org-banner-card.jpg",
   },
   {
     id: "14-years-journey",
-    title: "HUMAN RIGHTS & SOCIAL JUSTICE MISSION – 14 Years Journey",
+    title: "Human Rights and Social Justice Mission – 14 Years Journey",
     date: "October 12, 2026",
     href: "/events/human-rights-social-justice-mission-14-years-journey",
     thumb: "/images/activities/hrsjm-14-years-journey.jpg",
@@ -133,7 +133,7 @@ export default function HRSJMHistoryVision({ activity }: HRSJMHistoryVisionProps
             </li>
             <li className={styles.breadcrumbSep} aria-hidden="true">/</li>
             <li className={`${styles.breadcrumbItem} ${styles.breadcrumbActive}`} aria-current="page">
-              {activity?.title || "Human Rights & Social Justice Mission: History, Vision and Social Contribution"}
+              {activity?.title || "Human Rights and Social Justice Mission: History, Vision and Social Contribution"}
             </li>
           </ol>
         </nav>
@@ -148,7 +148,7 @@ export default function HRSJMHistoryVision({ activity }: HRSJMHistoryVisionProps
             {/* Header Block */}
             <header className={styles.headerBlock}>
               <h2 className={styles.orgTitle}>
-                Human Rights &amp; Social Justice Mission: History, Vision and Social Contribution
+                Human Rights And Social Justice Mission: History, Vision and Social Contribution
               </h2>
               <div className={styles.metaBar}>
                 <span className={styles.metaItem}>
@@ -172,7 +172,7 @@ export default function HRSJMHistoryVision({ activity }: HRSJMHistoryVisionProps
               onClick={() =>
                 openImageModal(
                   "/images/history-vision/hrsjm-better-tomorrow-banner.jpg",
-                  "Human Rights & Social Justice Mission – and a Better Tomorrow"
+                  "Human Rights and Social Justice Mission – and a Better Tomorrow"
                 )
               }
               role="button"
@@ -181,7 +181,7 @@ export default function HRSJMHistoryVision({ activity }: HRSJMHistoryVisionProps
                 if (e.key === "Enter" || e.key === " ") {
                   openImageModal(
                     "/images/history-vision/hrsjm-better-tomorrow-banner.jpg",
-                    "Human Rights & Social Justice Mission – and a Better Tomorrow"
+                    "Human Rights and Social Justice Mission – and a Better Tomorrow"
                   );
                 }
               }}
@@ -189,7 +189,7 @@ export default function HRSJMHistoryVision({ activity }: HRSJMHistoryVisionProps
             >
               <Image
                 src="/images/history-vision/hrsjm-better-tomorrow-banner.jpg"
-                alt="Human Rights & Social Justice Mission – and a Better Tomorrow Banner"
+                alt="Human Rights and Social Justice Mission – and a Better Tomorrow Banner"
                 width={1024}
                 height={640}
                 priority
@@ -205,7 +205,7 @@ export default function HRSJMHistoryVision({ activity }: HRSJMHistoryVisionProps
             {/* Introductory Editorial Paragraph */}
             <div className={styles.editorialLead}>
               <p>
-                <strong>Human Rights &amp; Social Justice Mission (HRSJM)</strong> is an organization dedicated
+                <strong>Human Rights And Social Justice Mission (HRSJM)</strong> is an organization dedicated
                 to promoting awareness of human equality, dignity, fraternity and peaceful coexistence. Through
                 public awareness, social initiatives and community participation, the Mission seeks to encourage
                 citizens to understand their rights and responsibilities and contribute positively to society.
@@ -235,7 +235,7 @@ export default function HRSJMHistoryVision({ activity }: HRSJMHistoryVisionProps
             >
               <Image
                 src="/images/history-vision/hrsjm-nuclear-tests-banner.jpg"
-                alt="29 August Human Rights & Social Justice Mission - Say No to Nuclear Tests, Say Yes to Peace - International Day Against Nuclear Tests"
+                alt="29 August Human Rights and Social Justice Mission - Say No to Nuclear Tests, Say Yes to Peace - International Day Against Nuclear Tests"
                 width={1024}
                 height={819}
                 className={styles.bannerImg}
@@ -256,7 +256,7 @@ export default function HRSJMHistoryVision({ activity }: HRSJMHistoryVisionProps
                 <h3 className={styles.sectionCalloutTitle}>Our History and Journey</h3>
               </div>
               <p className={styles.sectionCalloutText}>
-                The journey of Human Rights &amp; Social Justice Mission has been shaped by the belief that every
+                The journey of Human Rights And Social Justice Mission has been shaped by the belief that every
                 person deserves dignity, equality and fair treatment, irrespective of social, economic, cultural
                 or other differences. Over the years, the Mission has focused on creating awareness about human rights
                 and social justice at the grassroots level. Its approach emphasizes awareness, guidance, responsible

@@ -47,21 +47,21 @@ const RECENT_POSTS = [
   },
   {
     id: "hrsjm-mission",
-    title: "HUMAN RIGHTS & SOCIAL JUSTICE MISSION (HRSJM)",
+    title: "Human Rights and Social Justice Mission (HRSJM)",
     date: "October 15, 2026",
     href: "/events/human-rights-social-justice-mission",
     thumb: "/images/activities/hrsjm-org-banner-card.jpg",
   },
   {
     id: "history-vision",
-    title: "Human Rights & Social Justice Mission: History, Vision and Social Contribution",
+    title: "Human Rights and Social Justice Mission: History, Vision and Social Contribution",
     date: "October 14, 2026",
     href: "/events/human-rights-social-justice-mission-history-vision-social-contribution",
     thumb: "/images/activities/hrsjm-history-vision-social-contribution.jpg",
   },
   {
     id: "14-years-journey",
-    title: "HUMAN RIGHTS & SOCIAL JUSTICE MISSION – 14 Years Journey",
+    title: "Human Rights and Social Justice Mission – 14 Years Journey",
     date: "October 12, 2026",
     href: "/events/human-rights-social-justice-mission-14-years-journey",
     thumb: "/images/activities/hrsjm-14-years-journey.jpg",
@@ -266,7 +266,7 @@ export default function HRSJMWorldFoodDay({ activity }: HRSJMWorldFoodDayProps) 
             </li>
             <li className={styles.breadcrumbSep} aria-hidden="true">/</li>
             <li className={`${styles.breadcrumbItem} ${styles.breadcrumbActive}`} aria-current="page">
-              World Food Day – Human Rights &amp; Social Justice Mission (HRSJM)
+              World Food Day – Human Rights And Social Justice Mission (HRSJM)
             </li>
           </ol>
         </nav>
@@ -281,7 +281,7 @@ export default function HRSJMWorldFoodDay({ activity }: HRSJMWorldFoodDayProps) 
             {/* Header Block */}
             <header className={styles.headerBlock}>
               <h2 className={styles.orgTitle}>
-                World Food Day – Human Rights &amp; Social Justice Mission (HRSJM)
+                World Food Day – Human Rights And Social Justice Mission (HRSJM)
               </h2>
               <div className={styles.metaBar}>
                 <span className={styles.metaItem}>
@@ -352,7 +352,7 @@ export default function HRSJMWorldFoodDay({ activity }: HRSJMWorldFoodDayProps) 
                 nutritious food, dignity, equality, and a life free from hunger.
               </p>
               <p className={styles.cardBodyText} style={{ marginTop: 2 }}>
-                On World Food Day – <strong>16 October</strong>, Human Rights &amp; Social Justice Mission (HRSJM)
+                On World Food Day – <strong>16 October</strong>, Human Rights And Social Justice Mission (HRSJM)
                 calls on citizens, social workers, youth, volunteers, and responsible members of society to unite
                 against hunger, malnutrition, and food insecurity.
               </p>
@@ -455,7 +455,7 @@ export default function HRSJMWorldFoodDay({ activity }: HRSJMWorldFoodDayProps) 
                   </div>
                 </div>
                 <p className={styles.cardBodyText} style={{ fontWeight: 700, color: "var(--color-navy, #062a4f)" }}>
-                  Human Rights &amp; Social Justice Mission (HRSJM)
+                  Human Rights And Social Justice Mission (HRSJM)
                 </p>
                 <p className={styles.cardBodyText} style={{ fontStyle: "italic", marginTop: -6 }}>
                   We Are Human – And Serve for Humanity.

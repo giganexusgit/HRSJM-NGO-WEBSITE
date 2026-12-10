@@ -9,29 +9,35 @@ import {
 } from "@/lib/backendApi";
 import styles from "./events.module.css";
 
-export default async function FeaturedEvent() {
-  let featuredEvent: BackendEvent | null = null;
+export default async function FeaturedEvent({
+  initialEvent,
+}: {
+  initialEvent?: BackendEvent | null;
+} = {}) {
+  let featuredEvent: BackendEvent | null = initialEvent !== undefined ? initialEvent : null;
 
-  try {
-    const data = await fetchUpcomingEvents({ limit: 50 });
-    if (data.items && data.items.length > 0) {
-      // Prioritize the event specifically tagged as Featured in Admin WebApp
-      const explicitlyFeatured = data.items.find((item: BackendEvent) =>
-        item.tags && Array.isArray(item.tags) && item.tags.some((t: string) => {
-          const clean = t.trim().toLowerCase();
-          return clean === "featured" || clean === "featured event";
-        })
-      );
+  if (initialEvent === undefined) {
+    try {
+      const data = await fetchUpcomingEvents({ limit: 50 });
+      if (data.items && data.items.length > 0) {
+        // Prioritize the event specifically tagged as Featured in Admin WebApp
+        const explicitlyFeatured = data.items.find((item: BackendEvent) =>
+          item.tags && Array.isArray(item.tags) && item.tags.some((t: string) => {
+            const clean = t.trim().toLowerCase();
+            return clean === "featured" || clean === "featured event";
+          })
+        );
 
-      if (explicitlyFeatured) {
-        featuredEvent = explicitlyFeatured;
-      } else {
-        // Fallback to first upcoming event if none explicitly tagged
-        featuredEvent = data.items.find((i: BackendEvent) => i.status === "UPCOMING") || data.items[0];
+        if (explicitlyFeatured) {
+          featuredEvent = explicitlyFeatured;
+        } else {
+          // Fallback to first upcoming event if none explicitly tagged
+          featuredEvent = data.items.find((i: BackendEvent) => i.status === "UPCOMING") || data.items[0];
+        }
       }
+    } catch (err) {
+      console.warn("Could not fetch featured event from database:", err);
     }
-  } catch (err) {
-    console.warn("Could not fetch featured event from database:", err);
   }
 
   if (!featuredEvent) {
@@ -62,7 +68,11 @@ export default async function FeaturedEvent() {
     featuredEvent.short_information ||
     featuredEvent.description ||
     "Join our community initiative for human rights and public welfare.";
-  const imageSrc = resolveEventCoverImage(featuredEvent.cover_image_url, featuredEvent.category);
+  const imageSrc = resolveEventCoverImage(
+    featuredEvent.cover_image_url,
+    featuredEvent.category,
+    featuredEvent.id
+  );
   const detailHref = `/events/${featuredEvent.id}`;
   const donateHref = `/donation?event_id=${featuredEvent.id}&cause=${encodeURIComponent("Event: " + featuredEvent.title)}`;
 
@@ -124,7 +134,7 @@ export default async function FeaturedEvent() {
               alt={title}
               fill
               sizes="(min-width: 1024px) 55vw, (min-width: 640px) 58vw, 100vw"
-              unoptimized={imageSrc.startsWith("data:")}
+              unoptimized={imageSrc.startsWith("data:") || imageSrc.startsWith("/api/")}
               style={{ objectFit: "cover", borderRadius: "12px" }}
             />
             {Boolean(featuredEvent.is_donation_enabled) && (

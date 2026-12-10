@@ -1,25 +1,49 @@
-const LOCAL_BACKEND_URL = process.env.BACKEND_API_URL || "http://127.0.0.1:3000/api/v1";
-const PROD_BACKEND_URL = process.env.BACKEND_API_URL || "https://hrsjm.org/api/v1";
+const DEFAULT_LOCAL_URL = "http://194.164.151.17:3000/api/v1";
+const DEFAULT_PROD_URL = "https://hrsjm.org/api/v1";
 
 export function getBackendApiUrl(): string {
-  // 1. Check explicit URL from environment
+  const envMode = (
+    process.env.NEXT_PUBLIC_APP_ENV ||
+    process.env.APP_ENV ||
+    ""
+  ).toLowerCase().trim();
+
+  // 1. Explicit local mode
+  if (envMode === "local" || envMode === "development" || envMode === "dev") {
+    const localUrl =
+      process.env.LOCAL_BACKEND_URL ||
+      process.env.LOCAL_BACKEND_API_URL ||
+      DEFAULT_LOCAL_URL;
+    return localUrl.trim().replace(/\/+$/, "");
+  }
+
+  // 2. Explicit production mode
+  if (envMode === "production" || envMode === "prod") {
+    const prodUrl =
+      process.env.PROD_BACKEND_URL ||
+      process.env.PROD_BACKEND_API_URL ||
+      process.env.BACKEND_API_URL ||
+      DEFAULT_PROD_URL;
+    return prodUrl.trim().replace(/\/+$/, "");
+  }
+
+  // 3. Fallback: check explicit URL from environment
   const envUrl =
     typeof window === "undefined"
       ? process.env.BACKEND_API_URL || process.env.NEXT_PUBLIC_API_URL
-      : process.env.NEXT_PUBLIC_API_URL || "https://hrsjm.org/api/v1";
+      : process.env.NEXT_PUBLIC_API_URL;
 
   if (envUrl && envUrl.trim().length > 0) {
     return envUrl.trim().replace(/\/+$/, "");
   }
 
-  // 2. Check if running on production mode
+  // 4. Fallback based on NODE_ENV
   const isProd =
     process.env.NODE_ENV === "production" ||
     Boolean(process.env.VERCEL) ||
-    Boolean(process.env.NEXT_PUBLIC_VERCEL_ENV) ||
-    (process.env.NEXT_PUBLIC_APP_ENV || process.env.APP_ENV || "").toLowerCase() === "production";
+    Boolean(process.env.NEXT_PUBLIC_VERCEL_ENV);
 
-  return isProd ? PROD_BACKEND_URL : LOCAL_BACKEND_URL;
+  return isProd ? DEFAULT_PROD_URL : DEFAULT_LOCAL_URL;
 }
 
 /**
@@ -53,7 +77,12 @@ export async function backendFetch(
     if (timeoutId) clearTimeout(timeoutId);
     // If primary was localhost and connection failed (e.g. local backend offline), fallback to live VPS
     if (primaryBase.includes("localhost") || primaryBase.includes("127.0.0.1")) {
-      const fallbackUrl = `${PROD_BACKEND_URL}${cleanEndpoint}`;
+      const prodUrl =
+        process.env.PROD_BACKEND_URL ||
+        process.env.PROD_BACKEND_API_URL ||
+        process.env.BACKEND_API_URL ||
+        DEFAULT_PROD_URL;
+      const fallbackUrl = `${prodUrl.trim().replace(/\/+$/, "")}${cleanEndpoint}`;
       console.warn(
         `[backendApi] Primary local endpoint (${primaryUrl}) unreachable (${err.message}). Retrying via live backend: ${fallbackUrl}`
       );
@@ -321,6 +350,25 @@ export async function createBackendMembership(payload: {
 }
 
 /**
+ * Helper to get Cashfree PG credentials based on environment (SANDBOX vs PRODUCTION)
+ */
+function getCashfreeConfig() {
+  const isProd =
+    (process.env.CASHFREE_ENV || process.env.NEXT_PUBLIC_CASHFREE_MODE || "").toLowerCase() ===
+    "production";
+  const appId = isProd
+    ? (process.env.CASHFREE_APP_ID || "242204473d3adfc0752f9e7d0e402242")
+    : (process.env.Test_CASHFREE_APP_ID || process.env.TEST_CASHFREE_APP_ID || process.env.CASHFREE_TEST_APP_ID || process.env.CASHFREE_APP_ID || "193832513e297cea762ab341be238391");
+  const secretKey = isProd
+    ? (process.env.CASHFREE_SECRET_KEY || "4f4c882e7166c4af44bbf7a7cf6d14b6e6524b98")
+    : (process.env.Test_CASHFREE_SECRET_KEY || process.env.TEST_CASHFREE_SECRET_KEY || process.env.CASHFREE_TEST_SECRET_KEY || process.env.CASHFREE_SECRET_KEY || "41be1cddd6263a8190c19bef1651a0f0febeb200");
+  const apiVersion = process.env.CASHFREE_API_VERSION || "2023-08-01";
+  const baseUrl = isProd ? "https://api.cashfree.com/pg" : "https://sandbox.cashfree.com/pg";
+
+  return { isProd, appId, secretKey, apiVersion, baseUrl };
+}
+
+/**
  * Direct Cashfree PG Order Creation - creates order directly on Cashfree authoritative Gateway
  */
 export async function createDirectCashfreeOrder(payload: {
@@ -333,13 +381,7 @@ export async function createDirectCashfreeOrder(payload: {
   returnUrl?: string;
   referenceId?: string;
 }): Promise<CashfreeOrderResponse> {
-  const appId = process.env.CASHFREE_APP_ID || "193832513e297cea762ab341be238391";
-  const secretKey = process.env.CASHFREE_SECRET_KEY || "41be1cddd6263a8190c19bef1651a0f0febeb200";
-  const apiVersion = process.env.CASHFREE_API_VERSION || "2023-08-01";
-  const isProd =
-    (process.env.CASHFREE_ENV || process.env.NEXT_PUBLIC_CASHFREE_MODE || "").toLowerCase() ===
-    "production";
-  const baseUrl = isProd ? "https://api.cashfree.com/pg" : "https://sandbox.cashfree.com/pg";
+  const { isProd, appId, secretKey, apiVersion, baseUrl } = getCashfreeConfig();
 
   const orderPrefix = payload.purpose === "donation" ? "hrsjm_don" : "hrsjm_mbr";
   const cleanRef = (payload.referenceId || Date.now().toString(36)).replace(/[^a-zA-Z0-9]/g, "").slice(0, 14);
@@ -461,13 +503,7 @@ export async function createCashfreeOrder(payload: {
  * Direct Cashfree PG Verification - queries Cashfree Gateway authoritative API directly
  */
 export async function verifyDirectlyWithCashfree(orderId: string): Promise<any> {
-  const appId = process.env.CASHFREE_APP_ID || "193832513e297cea762ab341be238391";
-  const secretKey = process.env.CASHFREE_SECRET_KEY || "41be1cddd6263a8190c19bef1651a0f0febeb200";
-  const apiVersion = process.env.CASHFREE_API_VERSION || "2023-08-01";
-  const isProd =
-    (process.env.CASHFREE_ENV || process.env.NEXT_PUBLIC_CASHFREE_MODE || "").toLowerCase() ===
-    "production";
-  const baseUrl = isProd ? "https://api.cashfree.com/pg" : "https://sandbox.cashfree.com/pg";
+  const { isProd, appId, secretKey, apiVersion, baseUrl } = getCashfreeConfig();
 
   const headers = {
     "x-client-id": appId,
@@ -626,13 +662,7 @@ export async function createDirectCashfreeSubscription(payload: {
   eventId?: string;
   panNumber?: string;
 }): Promise<CashfreeSubscriptionResponse> {
-  const appId = process.env.CASHFREE_APP_ID || "193832513e297cea762ab341be238391";
-  const secretKey = process.env.CASHFREE_SECRET_KEY || "41be1cddd6263a8190c19bef1651a0f0febeb200";
-  const apiVersion = process.env.CASHFREE_API_VERSION || "2023-08-01";
-  const isProd =
-    (process.env.CASHFREE_ENV || process.env.NEXT_PUBLIC_CASHFREE_MODE || "").toLowerCase() ===
-    "production";
-  const baseUrl = isProd ? "https://api.cashfree.com/pg" : "https://sandbox.cashfree.com/pg";
+  const { isProd, appId, secretKey, apiVersion, baseUrl } = getCashfreeConfig();
 
   const subId = `sub_hrsjm_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
   const cleanPhone = (payload.customerPhone || "").replace(/\D/g, "").slice(-10);
@@ -744,13 +774,7 @@ export async function createDirectCashfreeSubscription(payload: {
  * Direct Cashfree Subscription verification fallback
  */
 export async function verifyDirectlyWithCashfreeSubscription(subscriptionId: string): Promise<any> {
-  const appId = process.env.CASHFREE_APP_ID || "193832513e297cea762ab341be238391";
-  const secretKey = process.env.CASHFREE_SECRET_KEY || "41be1cddd6263a8190c19bef1651a0f0febeb200";
-  const apiVersion = process.env.CASHFREE_API_VERSION || "2023-08-01";
-  const isProd =
-    (process.env.CASHFREE_ENV || process.env.NEXT_PUBLIC_CASHFREE_MODE || "").toLowerCase() ===
-    "production";
-  const baseUrl = isProd ? "https://api.cashfree.com/pg" : "https://sandbox.cashfree.com/pg";
+  const { isProd, appId, secretKey, apiVersion, baseUrl } = getCashfreeConfig();
 
   try {
     const res = await fetch(`${baseUrl}/subscriptions/${encodeURIComponent(subscriptionId)}`, {
@@ -1173,18 +1197,28 @@ export function formatEventTime(
 
 export function resolveEventCoverImage(
   coverImageUrl?: string | null,
-  category?: string
+  category?: string,
+  eventId?: string | null
 ): string {
   if (
     coverImageUrl &&
     typeof coverImageUrl === "string" &&
-    coverImageUrl.trim().length > 0 &&
-    (coverImageUrl.startsWith("http://") ||
-      coverImageUrl.startsWith("https://") ||
-      coverImageUrl.startsWith("/") ||
-      coverImageUrl.startsWith("data:"))
+    coverImageUrl.trim().length > 0
   ) {
-    return coverImageUrl.trim();
+    const trimmed = coverImageUrl.trim();
+    if (trimmed.startsWith("data:")) {
+      if (eventId && eventId.trim().length > 0) {
+        return `/api/events/${encodeURIComponent(eventId.trim())}/image`;
+      }
+      return trimmed;
+    }
+    if (
+      trimmed.startsWith("http://") ||
+      trimmed.startsWith("https://") ||
+      trimmed.startsWith("/")
+    ) {
+      return trimmed;
+    }
   }
 
   const cat = (category || "").toLowerCase();
@@ -1227,7 +1261,7 @@ export async function fetchUpcomingEvents(params?: {
     const res = await backendFetch(`/events?${query.toString()}`, {
       method: "GET",
       headers: { "Content-Type": "application/json" },
-      cache: "no-store",
+      next: { revalidate: 30 },
     });
 
     if (res.ok) {
@@ -1262,12 +1296,17 @@ export async function fetchUpcomingEvents(params?: {
 /**
  * Fetch single event by ID directly from central database
  */
-export async function fetchEventById(id: string): Promise<BackendEvent | null> {
+export async function fetchEventById(
+  id: string,
+  init?: RequestInit
+): Promise<BackendEvent | null> {
   try {
+    const hasCustomCache = init?.cache !== undefined || init?.next !== undefined;
     const res = await backendFetch(`/events/${encodeURIComponent(id)}`, {
       method: "GET",
       headers: { "Content-Type": "application/json" },
-      cache: "no-store",
+      ...(hasCustomCache ? {} : { next: { revalidate: 30 } }),
+      ...init,
     });
 
     if (res.ok) {
@@ -1355,12 +1394,15 @@ export function resolveNewsThumbnail(
     return "/images/news-featured-supreme-court.png";
   }
   if (cat.includes("relief") || cat.includes("aid") || cat.includes("flood")) {
-    return "/images/events-community-tree-drive.jpg";
+    return "/images/story-2.png";
   }
   if (cat.includes("health") || cat.includes("blood") || cat.includes("camp")) {
     return "/images/events-featured-legal-camp.jpg";
   }
-  return "/images/events-child-rights-workshop.jpg";
+  if (cat.includes("social") || cat.includes("justice") || cat.includes("right")) {
+    return "/images/news-knowledge-bg.png";
+  }
+  return "/images/news-featured-supreme-court.png";
 }
 
 /**
@@ -1395,7 +1437,7 @@ export async function fetchNews(params?: {
     const res = await backendFetch(`/news?${query.toString()}`, {
       method: "GET",
       headers: { "Content-Type": "application/json" },
-      cache: "no-store",
+      next: { revalidate: 30 },
     });
 
     if (res.ok) {
@@ -1464,4 +1506,131 @@ export async function fetchNewsByIdOrSlug(idOrSlug: string): Promise<BackendNews
 
   return null;
 }
+
+export interface BackendBlog {
+  id: string;
+  title: string;
+  slug: string;
+  excerpt?: string | null;
+  content: string;
+  category: string;
+  status: string;
+  published_at?: string | null;
+  views?: number;
+  thumbnail_url?: string | null;
+  author?: string | null;
+  tags?: string[] | null;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface BlogsListApiResponse {
+  items: BackendBlog[];
+  totalCount: number;
+  page: number;
+  limit: number;
+}
+
+/**
+ * Fetch published blogs directly from the central database API (/blogs).
+ */
+export async function fetchBlogs(params?: {
+  status?: string;
+  category?: string;
+  search?: string;
+  page?: number;
+  limit?: number;
+}): Promise<BlogsListApiResponse> {
+  const query = new URLSearchParams();
+  query.append("status", params?.status || "PUBLISHED");
+  if (
+    params?.category &&
+    params.category !== "All" &&
+    params.category !== "All Articles" &&
+    params.category !== "All Posts"
+  ) {
+    query.append("category", params.category);
+  }
+  if (params?.search && params.search.trim()) {
+    query.append("search", params.search.trim());
+  }
+  if (params?.page) {
+    query.append("page", String(params.page));
+  }
+  query.append("limit", String(params?.limit || 50));
+
+  try {
+    const res = await backendFetch(`/blogs?${query.toString()}`, {
+      method: "GET",
+      headers: { "Content-Type": "application/json" },
+      next: { revalidate: 30 },
+    });
+
+    if (res.ok) {
+      const json = await res.json();
+      const data = json?.data || json;
+      const items: BackendBlog[] = Array.isArray(data?.items)
+        ? data.items
+        : Array.isArray(data)
+          ? data
+          : [];
+      return {
+        items,
+        totalCount: data?.meta?.total ?? items.length,
+        page: data?.meta?.page ?? (params?.page || 1),
+        limit: data?.meta?.limit ?? (params?.limit || 50),
+      };
+    }
+  } catch (err: any) {
+    console.warn("fetchBlogs warning:", err.message);
+  }
+
+  return {
+    items: [],
+    totalCount: 0,
+    page: 1,
+    limit: 50,
+  };
+}
+
+/**
+ * Fetch single blog by UUID or slug.
+ */
+export async function fetchBlogByIdOrSlug(idOrSlug: string): Promise<BackendBlog | null> {
+  const clean = (idOrSlug || "").trim();
+  if (!clean) return null;
+
+  const isUuid =
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(clean);
+
+  if (isUuid) {
+    try {
+      const res = await backendFetch(`/blogs/${clean}`, {
+        method: "GET",
+        headers: { "Content-Type": "application/json" },
+        cache: "no-store",
+      });
+      if (res.ok) {
+        const json = await res.json();
+        const data = json?.data || json;
+        if (data?.id) return data;
+      }
+    } catch (err: any) {
+      console.warn("fetchBlogByIdOrSlug direct lookup warning:", err.message);
+    }
+  }
+
+  try {
+    const listRes = await fetchBlogs({ limit: 100 });
+    const match = listRes.items.find(
+      (item) => item.slug === clean || item.id === clean
+    );
+    if (match) return match;
+  } catch (err: any) {
+    console.warn("fetchBlogByIdOrSlug search warning:", err.message);
+  }
+
+  return null;
+}
+
 

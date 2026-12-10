@@ -51,28 +51,28 @@ const RECENT_POSTS = [
   },
   {
     id: "world-food-day",
-    title: "World Food Day – Human Rights & Social Justice Mission (HRSJM)",
+    title: "World Food Day – Human Rights and Social Justice Mission (HRSJM)",
     date: "October 16, 2026",
     href: "/events/world-food-day-human-rights-and-social-justice-mission",
     thumb: "/images/activities/world-food-day.jpg",
   },
   {
     id: "hrsjm-mission",
-    title: "HUMAN RIGHTS & SOCIAL JUSTICE MISSION (HRSJM)",
+    title: "Human Rights and Social Justice Mission (HRSJM)",
     date: "October 15, 2026",
     href: "/events/human-rights-social-justice-mission",
     thumb: "/images/activities/hrsjm-org-banner-card.jpg",
   },
   {
     id: "history-vision",
-    title: "Human Rights & Social Justice Mission: History, Vision and Social Contribution",
+    title: "Human Rights and Social Justice Mission: History, Vision and Social Contribution",
     date: "October 14, 2026",
     href: "/events/human-rights-social-justice-mission-history-vision-social-contribution",
     thumb: "/images/activities/hrsjm-history-vision-social-contribution.jpg",
   },
   {
     id: "14-years-journey",
-    title: "HUMAN RIGHTS & SOCIAL JUSTICE MISSION – 14 Years Journey",
+    title: "Human Rights and Social Justice Mission – 14 Years Journey",
     date: "October 12, 2026",
     href: "/events/human-rights-social-justice-mission-14-years-journey",
     thumb: "/images/activities/hrsjm-14-years-journey.jpg",
@@ -250,7 +250,7 @@ export default function HRSJMAdvancingRights({ activity }: HRSJMAdvancingRightsP
               onClick={() =>
                 openImageModal(
                   "/images/advancing-rights/hrsjm-advancing-rights-artwork.jpg",
-                  "Human Rights & Social Justice Mission – Artwork"
+                  "Human Rights and Social Justice Mission – Artwork"
                 )
               }
               role="button"
@@ -259,7 +259,7 @@ export default function HRSJMAdvancingRights({ activity }: HRSJMAdvancingRightsP
                 if (e.key === "Enter" || e.key === " ") {
                   openImageModal(
                     "/images/advancing-rights/hrsjm-advancing-rights-artwork.jpg",
-                    "Human Rights & Social Justice Mission – Artwork"
+                    "Human Rights and Social Justice Mission – Artwork"
                   );
                 }
               }}
@@ -267,7 +267,7 @@ export default function HRSJMAdvancingRights({ activity }: HRSJMAdvancingRightsP
             >
               <Image
                 src="/images/advancing-rights/hrsjm-advancing-rights-artwork.jpg"
-                alt="Human Rights & Social Justice Mission – Girls Education, Discrimination, Poverty, Human Trafficking, Women Empowerment Artwork"
+                alt="Human Rights and Social Justice Mission – Girls Education, Discrimination, Poverty, Human Trafficking, Women Empowerment Artwork"
                 width={1024}
                 height={800}
                 className={styles.bannerImg}

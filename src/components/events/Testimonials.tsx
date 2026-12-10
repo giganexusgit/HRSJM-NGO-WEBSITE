@@ -1,4 +1,7 @@
-import { ArrowRight, Plus } from "lucide-react";
+"use client";
+
+import { useState } from "react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import testimonialsData from "@/data/testimonials.json";
 import TestimonialCard, { type TestimonialItem } from "./TestimonialCard";
 import styles from "./events.module.css";
@@ -6,6 +9,20 @@ import styles from "./events.module.css";
 const testimonials: TestimonialItem[] = testimonialsData;
 
 export default function Testimonials() {
+  const [startIndex, setStartIndex] = useState(0);
+
+  const handlePrev = () => {
+    setStartIndex((prev) => (prev - 1 + testimonials.length) % testimonials.length);
+  };
+
+  const handleNext = () => {
+    setStartIndex((prev) => (prev + 1) % testimonials.length);
+  };
+
+  const orderedTestimonials = testimonials.map(
+    (_, idx) => testimonials[(startIndex + idx) % testimonials.length]
+  );
+
   return (
     <section className={styles.testimonials} aria-labelledby="testimonials-heading">
       <div className={styles.sectionInner}>
@@ -21,17 +38,29 @@ export default function Testimonials() {
           </div>
 
           <div className={styles.upcomingControls}>
-            <span className={styles.controlCircle} aria-hidden="true">
-              <Plus size={15} strokeWidth={2} />
-            </span>
-            <span className={styles.controlCircle} aria-hidden="true">
+            <button
+              type="button"
+              onClick={handlePrev}
+              className={styles.controlCircle}
+              aria-label="Previous testimonial"
+              style={{ cursor: "pointer" }}
+            >
+              <ArrowLeft size={15} strokeWidth={2} />
+            </button>
+            <button
+              type="button"
+              onClick={handleNext}
+              className={styles.controlCircle}
+              aria-label="Next testimonial"
+              style={{ cursor: "pointer" }}
+            >
               <ArrowRight size={15} strokeWidth={2} />
-            </span>
+            </button>
           </div>
         </div>
 
         <div className={styles.testimonialsGrid}>
-          {testimonials.map((testimonial) => (
+          {orderedTestimonials.map((testimonial) => (
             <TestimonialCard key={testimonial.id} testimonial={testimonial} />
           ))}
         </div>

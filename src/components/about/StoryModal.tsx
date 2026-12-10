@@ -66,7 +66,7 @@ export default function StoryModal({
           <div className={styles.storySection}>
             <h4 className={styles.storySectionTitle}>1. Grassroots Origins</h4>
             <p>
-              HRSJM (Human Rights &amp; Social Justice Mission) was founded by
+              HRSJM (Human Rights And Social Justice Mission) was founded by
               legal advocates, grassroots educators, and civil rights workers
               in response to widespread gaps in access to legal justice.
               Recognizing that fundamental rights enshrined in the
@@ -117,7 +117,7 @@ export default function StoryModal({
         {/* Footer actions */}
         <div className={styles.storyFooter}>
           <span className={styles.storyFooterNote}>
-            Human Rights &amp; Social Justice Mission · Registered Non-Profit
+            Human Rights And Social Justice Mission · Registered Non-Profit
           </span>
           <button
             onClick={() => {

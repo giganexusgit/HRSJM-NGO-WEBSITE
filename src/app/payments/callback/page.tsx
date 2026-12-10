@@ -106,8 +106,8 @@ function PaymentCallbackContent() {
       setResult(latestData);
       setError(
         (lastError as Error)?.message ||
-          latestData?.message ||
-          "Could not verify payment with Cashfree. Please click Re-check Transaction Status below."
+        latestData?.message ||
+        "Could not verify payment with Cashfree. Please click Re-check Transaction Status below."
       );
     }
     setIsLoading(false);
@@ -345,16 +345,16 @@ function PaymentCallbackContent() {
           {isSubscription
             ? "Monthly Contribution Mandate Confirmed!"
             : isDonation
-            ? "Donation Successfully Received!"
-            : "Membership Application Verified!"}
+              ? "Donation Successfully Received!"
+              : "Membership Application Verified!"}
         </h1>
 
         <p style={{ fontSize: 13.5, color: "#64748b", margin: "0 0 24px 0", lineHeight: 1.5 }}>
           {isSubscription
             ? "Thank you for joining our mission with a recurring monthly contribution. Your support provides predictable, lasting impact for human dignity and legal aid."
             : isDonation
-            ? "Thank you for your generous support towards human dignity and justice. Your official donation receipt has been recorded."
-            : "Your membership application payment has been confirmed. Welcome to Human Rights & Social Justice Mission."}
+              ? "Thank you for your generous support towards human dignity and justice. Your official donation receipt has been recorded."
+              : "Your membership application payment has been confirmed. Welcome to Human Rights and Social Justice Mission."}
         </p>
 
         {/* Receipt / Order Details Box */}

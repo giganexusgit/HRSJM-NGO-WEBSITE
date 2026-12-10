@@ -56,7 +56,7 @@ export const membershipCategorySections: MembershipCategorySection[] = [
       {
         srNo: 1,
         post: "District Active Member",
-        qualification: "Minimum 8th Class",
+        qualification: "Minimum Educational Qualification: Class 8",
         fees: "₹ 800",
         validity: "1 Year",
         duration: "1 Year",
@@ -68,7 +68,7 @@ export const membershipCategorySections: MembershipCategorySection[] = [
       {
         srNo: 2,
         post: "State Active Member",
-        qualification: "Minimum 8th Class",
+        qualification: "Minimum Educational Qualification: Class 8",
         fees: "₹ 900",
         validity: "1 Year",
         duration: "1 Year",

@@ -11,7 +11,7 @@ import MaintenancePage from "@/components/maintenance/MaintenancePage";
 import { createOpenGraph, createTwitter } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "HRSJM - Human Rights & Social Justice Mission India",
+  title: "HRSJM - Human Rights and Social Justice Mission India",
   description:
     "Join HRSJM, India's leading human rights NGO. Defending constitutional rights, free legal justice, women empowerment and social justice.",
   keywords: [
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     canonical: "/",
   },
   openGraph: createOpenGraph({
-    title: "HRSJM - Human Rights & Social Justice Mission India",
+    title: "HRSJM - Human Rights and Social Justice Mission India",
     description:
       "Join HRSJM, India's leading human rights NGO. Defending constitutional rights, free legal justice, women empowerment and social justice.",
     urlPath: "/",
@@ -37,7 +37,7 @@ export const metadata: Metadata = {
     imageAlt: "HRSJM Official Logo",
   }),
   twitter: createTwitter({
-    title: "HRSJM - Human Rights & Social Justice Mission India",
+    title: "HRSJM - Human Rights and Social Justice Mission India",
     description:
       "Join HRSJM, India's leading human rights NGO. Defending constitutional rights, free legal justice, women empowerment and social justice.",
     image: "/logo.png",

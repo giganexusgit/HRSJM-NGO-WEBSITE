@@ -18,7 +18,7 @@ export default function OurVisionCards() {
             <div className={styles.cardGoldBar} />
 
             <p className={styles.cardText}>
-              The vision of the <strong>Human Rights &amp; Social Justice Mission</strong> (HRSJM)
+              The vision of the <strong>Human Rights And Social Justice Mission</strong> (HRSJM)
               is to transform hatred into <strong>love</strong>, conflict into{" "}
               <strong>understanding</strong>, discrimination into <strong>equality</strong>, and
               division into <strong>unity</strong>. We aspire to build a society and a world where

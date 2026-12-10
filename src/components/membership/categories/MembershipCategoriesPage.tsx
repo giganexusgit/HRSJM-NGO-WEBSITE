@@ -82,7 +82,7 @@ export default function MembershipCategoriesPage() {
     const siteOrigin = "https://hrsjm.org";
     const shareUrl = `${siteOrigin}/membership/categories?cat=${item.srNo}&share=1`;
     const shareTitle = `${item.post} - HRSJM Membership`;
-    const shareText = `Join Human Rights & Social Justice Mission (HRSJM) as "${item.post}" (${item.fees} / ${item.duration || item.validity}). Qualification: ${item.qualification}.\n\nApply online:`;
+    const shareText = `Join Human Rights and Social Justice Mission (HRSJM) as "${item.post}" (${item.fees} / ${item.duration || item.validity}). Qualification: ${item.qualification}.\n\nApply online:`;
 
     if (typeof navigator !== "undefined" && navigator.share) {
       try {
@@ -202,9 +202,8 @@ export default function MembershipCategoriesPage() {
                       <div className={styles.itemTopRow}>
                         <div className={styles.itemIdentity}>
                           <div
-                            className={`${styles.itemIconWrap} ${
-                              isGreenTheme ? styles.iconGreen : styles.iconBlue
-                            }`}
+                            className={`${styles.itemIconWrap} ${isGreenTheme ? styles.iconGreen : styles.iconBlue
+                              }`}
                             aria-hidden="true"
                           >
                             <ItemIcon size={19} strokeWidth={2.2} />
@@ -230,9 +229,8 @@ export default function MembershipCategoriesPage() {
                           <button
                             type="button"
                             onClick={() => handleShare(item)}
-                            className={`${styles.pillShareBtn} ${
-                              copiedId === item.srNo ? styles.pillShareBtnCopied : ""
-                            }`}
+                            className={`${styles.pillShareBtn} ${copiedId === item.srNo ? styles.pillShareBtnCopied : ""
+                              }`}
                             title={`Share ${item.post}`}
                             aria-label={`Share ${item.post}`}
                           >

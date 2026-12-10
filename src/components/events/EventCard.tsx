@@ -34,7 +34,7 @@ export default function EventCard({ event }: { event: EventItem }) {
           alt={event.title}
           fill
           sizes="(min-width: 1024px) 432px, (min-width: 640px) 50vw, 100vw"
-          unoptimized={event.image?.startsWith("data:")}
+          unoptimized={event.image?.startsWith("data:") || event.image?.startsWith("/api/")}
           style={{ objectFit: "cover" }}
         />
         {event.isDonationEnabled && (

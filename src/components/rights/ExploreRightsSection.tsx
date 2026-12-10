@@ -53,13 +53,13 @@ const rights: RightArea[] = [
   {
     icon: "userRoundCheck",
     title: "Senior Citizen Rights",
-    description: "Dignity, maintenance, priority healthcare and legal care for our elders.",
+    description: "Dignity, maintenance support, priority healthcare and access to legal assistance for senior citizens.",
     href: "/rights/senior-citizen-rights",
   },
   {
     icon: "usersRound",
     title: "Minority Rights",
-    description: "Protection of culture, language, religious freedom and educational autonomy.",
+    description: "Protection of cultural identity, religious freedom and educational rights.",
     href: "/rights/minority-rights",
   },
   {

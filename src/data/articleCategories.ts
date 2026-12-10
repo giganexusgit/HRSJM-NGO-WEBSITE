@@ -23,10 +23,10 @@ export const articleCategories: ArticleCategory[] = [
   {
     slug: "all-posts",
     label: "All Posts",
-    href: "/news",
+    href: "/blog",
     icon: Newspaper,
     description:
-      "Every update, story, insight and announcement from Human Rights & Social Justice Mission in one place.",
+      "Every update, story, insight and announcement from Human Rights and Social Justice Mission in one place.",
   },
   {
     slug: "announcements",

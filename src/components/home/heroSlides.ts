@@ -16,7 +16,7 @@ export const heroSlides: HeroSlideData[] = [
   {
     id: 1,
     image: "/home-hero-bg.png",
-    eyebrow: "Human Rights & Social Justice Mission",
+    eyebrow: "Human Rights and Social Justice Mission",
     titleLine1: "Justice Should Never",
     titleLine2: "Depend on",
     highlightedText: "Who You Are.",
