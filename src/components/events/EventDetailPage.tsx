@@ -281,13 +281,15 @@ export default async function EventDetailPage({
             <Image
               src={matchedEvent.image}
               alt={matchedEvent.title}
-              fill
-              sizes="(min-width: 768px) 48vw, 100vw"
+              width={1200}
+              height={800}
+              sizes="(min-width: 1024px) 1100px, 100vw"
+              className={styles.mediaImage}
               unoptimized={
                 matchedEvent.image?.startsWith("data:") ||
                 matchedEvent.image?.startsWith("/api/")
               }
-              style={{ objectFit: "cover" }}
+              priority
             />
             {isDonationEnabled && (
               <span className={styles.donationBadgeOverMedia}>
