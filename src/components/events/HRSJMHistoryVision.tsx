@@ -125,7 +125,7 @@ export default function HRSJMHistoryVision({ activity }: HRSJMHistoryVisionProps
             </li>
             <li className={styles.breadcrumbSep} aria-hidden="true">/</li>
             <li className={styles.breadcrumbItem}>
-              <Link href="/events">Events &amp; Activities</Link>
+              <Link href="/events">Events</Link>
             </li>
             <li className={styles.breadcrumbSep} aria-hidden="true">/</li>
             <li className={styles.breadcrumbItem}>

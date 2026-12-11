@@ -115,14 +115,18 @@ export default function DonationForm() {
       if (paramAmount) {
         const parsed = parseInt(paramAmount, 10);
         if (!isNaN(parsed) && parsed > 0) {
-          setSelectedAmount(parsed);
-          setCustomValue(String(parsed));
+          queueMicrotask(() => {
+            setSelectedAmount(parsed);
+            setCustomValue(String(parsed));
+          });
         }
       }
-      if (paramName) setDonorName(paramName);
-      if (paramPhone) setDonorPhone(paramPhone);
-      if (paramEmail) setDonorEmail(paramEmail);
-      if (paramCause) setSelectedCause(paramCause);
+      queueMicrotask(() => {
+        if (paramName) setDonorName(paramName);
+        if (paramPhone) setDonorPhone(paramPhone);
+        if (paramEmail) setDonorEmail(paramEmail);
+        if (paramCause) setSelectedCause(paramCause);
+      });
       if (paramEventId) {
         // Look up event details and verify donation availability
         fetch(`/api/events/${encodeURIComponent(paramEventId)}`)

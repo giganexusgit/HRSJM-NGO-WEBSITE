@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { fetchBlogs } from "@/lib/backendApi";
+import { fetchBlogs, resolveNewsThumbnail } from "@/lib/backendApi";
 
 export const dynamic = "force-dynamic";
 
@@ -20,9 +20,14 @@ export async function GET(request: NextRequest) {
       limit,
     });
 
+    const sanitizedItems = (data.items || []).map((item) => ({
+      ...item,
+      thumbnail_url: resolveNewsThumbnail(item.thumbnail_url, item.category, item.id, "blog"),
+    }));
+
     return NextResponse.json({
       success: true,
-      items: data.items,
+      items: sanitizedItems,
       totalCount: data.totalCount,
       page: data.page,
       limit: data.limit,

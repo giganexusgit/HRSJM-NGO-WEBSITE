@@ -71,7 +71,7 @@ export default function FeaturedNews({
   const dateStr = formatNewsDate(article.published_at);
   const authorStr = article.author || "HRSJM Team";
   const categoryStr = article.category || "News";
-  const imageSrc = resolveNewsThumbnail(article.thumbnail_url, article.category);
+  const imageSrc = resolveNewsThumbnail(article.thumbnail_url, article.category, article.id, "news");
   const articleHref = `/news/${article.slug || article.id}`;
   const readTimeStr = `${Math.max(
     1,
@@ -100,7 +100,7 @@ export default function FeaturedNews({
                 alt={title}
                 fill
                 sizes="(max-width: 700px) 100vw, (max-width: 1023px) 55vw, 480px"
-                unoptimized={imageSrc.startsWith("data:")}
+                unoptimized={imageSrc.startsWith("data:") || imageSrc.startsWith("/api/")}
                 style={{ objectFit: "cover" }}
               />
             </div>

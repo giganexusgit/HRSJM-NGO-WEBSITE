@@ -1,3 +1,5 @@
+import { UI_LABELS } from "./labels";
+
 export interface FooterLink {
   label: string;
   href: string;
@@ -16,17 +18,17 @@ export interface ContactItem {
 }
 
 export const quickLinks: FooterLink[] = [
-  { label: "Home", href: "/" },
-  { label: "About HRSJM", href: "/about" },
+  { label: UI_LABELS.navigation.home, href: "/" },
+  { label: UI_LABELS.navigation.about, href: "/about" },
   { label: "Aims & Objectives", href: "/aims-and-objectives" },
-  { label: "Know Your Rights", href: "/rights" },
-  { label: "What We Do", href: "/what-hrsjm-does" },
-  { label: "Membership", href: "/membership" },
-  { label: "Donation", href: "/donation" },
-  { label: "Complaint / Get Help", href: "/complaint" },
-  { label: "Event", href: "/events" },
-  { label: "News / Blog", href: "/blog" },
-  { label: "Contact", href: "/contact" },
+  { label: UI_LABELS.navigation.rights, href: "/rights" },
+  { label: UI_LABELS.navigation.whatHrsjmDoes, href: "/what-hrsjm-does" },
+  { label: UI_LABELS.navigation.membership, href: "/membership" },
+  { label: UI_LABELS.navigation.donations, href: "/donation" },
+  { label: UI_LABELS.navigation.complaints, href: "/complaint" },
+  { label: UI_LABELS.navigation.events, href: "/events" },
+  { label: UI_LABELS.navigation.newsBlog, href: "/blog" },
+  { label: UI_LABELS.navigation.contact, href: "/contact" },
 ];
 
 export const usefulLinks: FooterLink[] = [

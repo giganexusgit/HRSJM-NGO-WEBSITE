@@ -24,5 +24,5 @@ export const testingNoticeConfig: TestingNoticeConfig = {
     "We are celebrating 15 years of commitment with an exciting new digital experience!\n\nDiscover our New Website with Members Login, Upcoming Mobile App, New Logo, and New Membership ID & Kit.\n\nThe journey continues with new possibilities!",
   continueButtonText: "Explore What's New",
   footerText: "Thank you for your understanding and support.",
-  displayFrequency: "always",
+  displayFrequency: "session",
 };

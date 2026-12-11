@@ -11,7 +11,7 @@ function mapBlogToArticle(item: BackendBlog): Article {
   return {
     slug: item.slug || item.id,
     href: `/blog/${item.slug || item.id}`,
-    image: resolveNewsThumbnail(item.thumbnail_url, item.category),
+    image: resolveNewsThumbnail(item.thumbnail_url, item.category, item.id, "blog"),
     alt: item.title,
     category: item.category || "Blog",
     title: item.title,

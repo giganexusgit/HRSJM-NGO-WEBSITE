@@ -33,7 +33,7 @@ export default async function UpcomingEvents({
           statusType: "open",
           image: resolveEventCoverImage(event.cover_image_url, event.category, event.id),
           action: {
-            label: "Event Details",
+            label: "View Details",
             type: "link",
           },
           href: `/events/${event.id}`,
