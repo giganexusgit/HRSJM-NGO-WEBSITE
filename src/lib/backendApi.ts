@@ -1158,6 +1158,7 @@ export function formatEventDate(dateStr: string): string {
       day: "numeric",
       month: "short",
       year: "numeric",
+      timeZone: "Asia/Kolkata",
     });
   } catch {
     return dateStr;
@@ -1174,13 +1175,13 @@ export function formatEventTime(
     const start = new Date(startStr);
     if (isNaN(start.getTime())) return "10:00 AM onwards";
 
-    const formatClock = (d: Date) => {
-      let hours = d.getHours();
-      const minutes = String(d.getMinutes()).padStart(2, "0");
-      const ampm = hours >= 12 ? "PM" : "AM";
-      hours = hours % 12 || 12;
-      return `${hours}:${minutes} ${ampm}`;
-    };
+    const formatClock = (d: Date) =>
+      d.toLocaleTimeString("en-US", {
+        hour: "numeric",
+        minute: "2-digit",
+        hour12: true,
+        timeZone: "Asia/Kolkata",
+      });
 
     const startTime = formatClock(start);
     if (endStr) {
