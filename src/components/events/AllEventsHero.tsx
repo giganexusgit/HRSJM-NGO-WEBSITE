@@ -32,7 +32,7 @@ export default function AllEventsHero() {
             aria-hidden="true"
           />
           <Link href="/events" className={styles.breadcrumbLink}>
-            Events &amp; Activities
+            Events
           </Link>
           <ChevronRight
             size={13}
@@ -48,7 +48,7 @@ export default function AllEventsHero() {
         <div className={styles.heroMain}>
           <p className={styles.eyebrow}>
             <span className={styles.eyebrowDot} aria-hidden="true" />
-            Events &amp; Activities Calendar
+            Events Calendar
           </p>
 
           <h1 id="all-events-heading" className={styles.heading}>

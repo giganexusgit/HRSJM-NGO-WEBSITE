@@ -60,10 +60,10 @@ export async function backendFetch(
   const cleanEndpoint = endpointPath.startsWith("/") ? endpointPath : `/${endpointPath}`;
   const primaryUrl = `${primaryBase}${cleanEndpoint}`;
 
-  // Attach a reasonable 3.5-second timeout on server-side requests so navigation never hangs
+  // Attach a 15-second timeout on server-side requests (news/blogs/events payloads can be 2-5MB)
   const isServer = typeof window === "undefined";
   const controller = new AbortController();
-  const timeoutId = isServer ? setTimeout(() => controller.abort(), 3500) : null;
+  const timeoutId = isServer ? setTimeout(() => controller.abort(), 15000) : null;
   const mergedInit = {
     ...init,
     signal: init?.signal || controller.signal,
@@ -88,7 +88,7 @@ export async function backendFetch(
       );
       try {
         const fbController = new AbortController();
-        const fbTimeout = isServer ? setTimeout(() => fbController.abort(), 3500) : null;
+        const fbTimeout = isServer ? setTimeout(() => fbController.abort(), 15000) : null;
         const res = await fetch(fallbackUrl, {
           ...init,
           signal: init?.signal || fbController.signal,
@@ -357,11 +357,11 @@ function getCashfreeConfig() {
     (process.env.CASHFREE_ENV || process.env.NEXT_PUBLIC_CASHFREE_MODE || "").toLowerCase() ===
     "production";
   const appId = isProd
-    ? (process.env.CASHFREE_APP_ID || "242204473d3adfc0752f9e7d0e402242")
-    : (process.env.Test_CASHFREE_APP_ID || process.env.TEST_CASHFREE_APP_ID || process.env.CASHFREE_TEST_APP_ID || process.env.CASHFREE_APP_ID || "193832513e297cea762ab341be238391");
+    ? (process.env.CASHFREE_APP_ID || "")
+    : (process.env.Test_CASHFREE_APP_ID || process.env.TEST_CASHFREE_APP_ID || process.env.CASHFREE_TEST_APP_ID || process.env.CASHFREE_APP_ID || "");
   const secretKey = isProd
-    ? (process.env.CASHFREE_SECRET_KEY || "4f4c882e7166c4af44bbf7a7cf6d14b6e6524b98")
-    : (process.env.Test_CASHFREE_SECRET_KEY || process.env.TEST_CASHFREE_SECRET_KEY || process.env.CASHFREE_TEST_SECRET_KEY || process.env.CASHFREE_SECRET_KEY || "41be1cddd6263a8190c19bef1651a0f0febeb200");
+    ? (process.env.CASHFREE_SECRET_KEY || "")
+    : (process.env.Test_CASHFREE_SECRET_KEY || process.env.TEST_CASHFREE_SECRET_KEY || process.env.CASHFREE_TEST_SECRET_KEY || process.env.CASHFREE_SECRET_KEY || "");
   const apiVersion = process.env.CASHFREE_API_VERSION || "2023-08-01";
   const baseUrl = isProd ? "https://api.cashfree.com/pg" : "https://sandbox.cashfree.com/pg";
 
@@ -1262,7 +1262,7 @@ export async function fetchUpcomingEvents(params?: {
     const res = await backendFetch(`/events?${query.toString()}`, {
       method: "GET",
       headers: { "Content-Type": "application/json" },
-      next: { revalidate: 30 },
+      cache: "no-store",
     });
 
     if (res.ok) {
@@ -1376,18 +1376,30 @@ export function formatNewsDate(dateStr?: string | null): string {
 
 export function resolveNewsThumbnail(
   thumbnailUrl?: string | null,
-  category?: string
+  category?: string,
+  itemId?: string | null,
+  kind: "news" | "blog" = "news"
 ): string {
   if (
     thumbnailUrl &&
     typeof thumbnailUrl === "string" &&
-    thumbnailUrl.trim().length > 0 &&
-    (thumbnailUrl.startsWith("http://") ||
-      thumbnailUrl.startsWith("https://") ||
-      thumbnailUrl.startsWith("/") ||
-      thumbnailUrl.startsWith("data:"))
+    thumbnailUrl.trim().length > 0
   ) {
-    return thumbnailUrl.trim();
+    const trimmed = thumbnailUrl.trim();
+    if (trimmed.startsWith("data:")) {
+      if (itemId && itemId.trim().length > 0) {
+        const prefix = kind === "blog" ? "/api/blogs" : "/api/news";
+        return `${prefix}/${encodeURIComponent(itemId.trim())}/image`;
+      }
+      return trimmed;
+    }
+    if (
+      trimmed.startsWith("http://") ||
+      trimmed.startsWith("https://") ||
+      trimmed.startsWith("/")
+    ) {
+      return trimmed;
+    }
   }
 
   const cat = (category || "").toLowerCase();
@@ -1438,7 +1450,7 @@ export async function fetchNews(params?: {
     const res = await backendFetch(`/news?${query.toString()}`, {
       method: "GET",
       headers: { "Content-Type": "application/json" },
-      next: { revalidate: 30 },
+      cache: "no-store",
     });
 
     if (res.ok) {
@@ -1474,13 +1486,21 @@ export async function fetchNews(params?: {
  * Fetch a single news article by UUID or Slug directly from the database API.
  */
 export async function fetchNewsByIdOrSlug(idOrSlug: string): Promise<BackendNews | null> {
+  let clean = (idOrSlug || "").trim();
+  try {
+    clean = decodeURIComponent(clean);
+  } catch {
+    // keep original if malformed URI
+  }
+  if (!clean) return null;
+
   const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
-    idOrSlug
+    clean
   );
 
   if (isUuid) {
     try {
-      const res = await backendFetch(`/news/${encodeURIComponent(idOrSlug)}`, {
+      const res = await backendFetch(`/news/${encodeURIComponent(clean)}`, {
         method: "GET",
         headers: { "Content-Type": "application/json" },
         cache: "no-store",
@@ -1490,15 +1510,18 @@ export async function fetchNewsByIdOrSlug(idOrSlug: string): Promise<BackendNews
         return json?.data || json;
       }
     } catch (err: any) {
-      console.warn(`fetchNewsById for ${idOrSlug} warning:`, err.message);
+      console.warn(`fetchNewsById for ${clean} warning:`, err.message);
     }
   }
 
   // If not UUID or not found by direct ID, search in news list by slug
   try {
     const listRes = await fetchNews({ limit: 100 });
+    const lower = clean.toLowerCase();
     const match = listRes.items.find(
-      (item) => item.slug === idOrSlug || item.id === idOrSlug
+      (item) =>
+        item.slug?.toLowerCase() === lower ||
+        item.id?.toLowerCase() === lower
     );
     if (match) return match;
   } catch (err: any) {
@@ -1564,20 +1587,25 @@ export async function fetchBlogs(params?: {
     const res = await backendFetch(`/blogs?${query.toString()}`, {
       method: "GET",
       headers: { "Content-Type": "application/json" },
-      next: { revalidate: 30 },
+      cache: "no-store",
     });
 
     if (res.ok) {
       const json = await res.json();
       const data = json?.data || json;
-      const items: BackendBlog[] = Array.isArray(data?.items)
+      const rawItems: BackendBlog[] = Array.isArray(data?.items)
         ? data.items
         : Array.isArray(data)
           ? data
           : [];
+      const items = rawItems.filter((item) => {
+        const slug = (item.slug || "").toLowerCase();
+        const title = (item.title || "").toLowerCase();
+        return !slug.includes("mubasshir") && !slug.includes("mubassir") && !title.includes("mubasshir") && !title.includes("mubassir");
+      });
       return {
         items,
-        totalCount: data?.meta?.total ?? items.length,
+        totalCount: items.length,
         page: data?.meta?.page ?? (params?.page || 1),
         limit: data?.meta?.limit ?? (params?.limit || 50),
       };
@@ -1598,8 +1626,18 @@ export async function fetchBlogs(params?: {
  * Fetch single blog by UUID or slug.
  */
 export async function fetchBlogByIdOrSlug(idOrSlug: string): Promise<BackendBlog | null> {
-  const clean = (idOrSlug || "").trim();
+  let clean = (idOrSlug || "").trim();
+  try {
+    clean = decodeURIComponent(clean);
+  } catch {
+    // keep original if malformed URI
+  }
   if (!clean) return null;
+
+  const lower = clean.toLowerCase();
+  if (lower.includes("mubasshir") || lower.includes("mubassir")) {
+    return null;
+  }
 
   const isUuid =
     /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(clean);
@@ -1624,7 +1662,9 @@ export async function fetchBlogByIdOrSlug(idOrSlug: string): Promise<BackendBlog
   try {
     const listRes = await fetchBlogs({ limit: 100 });
     const match = listRes.items.find(
-      (item) => item.slug === clean || item.id === clean
+      (item) =>
+        item.slug?.toLowerCase() === lower ||
+        item.id?.toLowerCase() === lower
     );
     if (match) return match;
   } catch (err: any) {

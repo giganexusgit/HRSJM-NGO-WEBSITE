@@ -35,14 +35,14 @@ export default function EventsHero() {
           </Link>
           <ChevronRight size={13} strokeWidth={2} className={styles.breadcrumbSeparator} aria-hidden="true" />
           <span className={styles.breadcrumbCurrent} aria-current="page">
-            Events &amp; Activities
+            Events
           </span>
         </nav>
 
         <div className={styles.heroMain}>
           <p className={styles.eyebrow} data-reveal style={revealDelay(1)}>
             <span className={styles.eyebrowDot} aria-hidden="true" />
-            Events &amp; Activities
+            Events
           </p>
           <h1 id="events-hero-heading" className={styles.heading} data-reveal style={revealDelay(2)}>
             <span className={styles.headingLine}>People. Actions.</span>

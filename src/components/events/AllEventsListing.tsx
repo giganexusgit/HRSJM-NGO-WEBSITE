@@ -66,7 +66,7 @@ export default function AllEventsListing() {
                   : "completed",
               image: resolveEventCoverImage(event.cover_image_url, event.category, event.id),
               action: {
-                label: "Event Details",
+                label: "View Details",
                 type: "link",
               },
               href: `/events/${event.id}`,
@@ -273,7 +273,7 @@ export default function AllEventsListing() {
                 className={styles.resetBtn}
               >
                 <RotateCcw size={16} strokeWidth={2.2} />
-                Reset All Filters
+                Clear Filters
               </button>
             </div>
           </div>

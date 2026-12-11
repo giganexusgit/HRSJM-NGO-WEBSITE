@@ -221,7 +221,7 @@ export default async function EventDetailPage({
           rawDbEvent.category,
           rawDbEvent.id
         ),
-        action: { label: "Event Details", type: "link" },
+        action: { label: "View Details", type: "link" },
         href: `/events/${rawDbEvent.id}`,
       };
     }
@@ -266,7 +266,7 @@ export default async function EventDetailPage({
           </Link>
           <ChevronRight size={13} strokeWidth={2} className={styles.breadcrumbSeparator} aria-hidden="true" />
           <Link href="/events" className={styles.breadcrumbLink}>
-            Events &amp; Activities
+            Events
           </Link>
           <ChevronRight size={13} strokeWidth={2} className={styles.breadcrumbSeparator} aria-hidden="true" />
           <Link href="/events/all" className={styles.breadcrumbLink}>

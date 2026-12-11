@@ -114,14 +114,16 @@ function PaymentCallbackContent() {
   };
 
   useEffect(() => {
-    if (subId) {
-      verifySubscription(subId);
-    } else if (orderId) {
-      verifyPayment(orderId);
-    } else {
-      setIsLoading(false);
-      setError("No Cashfree order or subscription reference provided in callback URL.");
-    }
+    queueMicrotask(() => {
+      if (subId) {
+        verifySubscription(subId);
+      } else if (orderId) {
+        verifyPayment(orderId);
+      } else {
+        setIsLoading(false);
+        setError("No Cashfree order or subscription reference provided in callback URL.");
+      }
+    });
   }, [orderId, subId]);
 
   if (isLoading) {

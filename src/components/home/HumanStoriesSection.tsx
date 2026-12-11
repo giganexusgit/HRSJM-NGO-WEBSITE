@@ -301,7 +301,7 @@ export default function HumanStoriesSection() {
             <div className={styles.eventsHead} data-reveal>
               <h3 className={styles.eventsHeading}>
                 <Link href="/events" className={styles.eventsHeadingLink}>
-                  Events &amp; Activities
+                  Events
                 </Link>
               </h3>
               <Link href="/events" className={styles.eventsLink}>

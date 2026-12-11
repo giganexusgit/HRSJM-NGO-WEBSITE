@@ -183,8 +183,10 @@ export default function MembershipForm() {
       const params = new URLSearchParams(window.location.search);
       const postParam = params.get("post");
       if (postParam && allMembershipTypes.includes(postParam)) {
-        setValues((current) => ({ ...current, membershipType: postParam }));
-        setErrors((current) => ({ ...current, membershipType: undefined }));
+        queueMicrotask(() => {
+          setValues((current) => ({ ...current, membershipType: postParam }));
+          setErrors((current) => ({ ...current, membershipType: undefined }));
+        });
       }
     }
 

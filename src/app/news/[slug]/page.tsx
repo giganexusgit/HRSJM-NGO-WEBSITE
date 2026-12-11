@@ -62,10 +62,10 @@ function mapBackendNewsToDetail(
       title: r.title,
       date: formatNewsDate(r.published_at),
       readTime: `${Math.max(1, Math.ceil((r.content?.split(/\s+/).length || 100) / 200))} min read`,
-      image: resolveNewsThumbnail(r.thumbnail_url, r.category),
+      image: resolveNewsThumbnail(r.thumbnail_url, r.category, r.id, "news"),
     }));
 
-  const thumbnail = resolveNewsThumbnail(item.thumbnail_url, item.category);
+  const thumbnail = resolveNewsThumbnail(item.thumbnail_url, item.category, item.id, "news");
 
   return {
     slug: item.slug || item.id,

@@ -21,7 +21,7 @@ export default function LatestNews({
       return initialArticles.map((item) => ({
         slug: item.slug || item.id,
         href: `/news/${item.slug || item.id}`,
-        image: resolveNewsThumbnail(item.thumbnail_url, item.category),
+        image: resolveNewsThumbnail(item.thumbnail_url, item.category, item.id, "news"),
         alt: item.title,
         category: item.category || "General News",
         title: item.title,
@@ -48,7 +48,7 @@ export default function LatestNews({
           const mapped: Article[] = list.map((item: BackendNews) => ({
             slug: item.slug || item.id,
             href: `/news/${item.slug || item.id}`,
-            image: resolveNewsThumbnail(item.thumbnail_url, item.category),
+            image: resolveNewsThumbnail(item.thumbnail_url, item.category, item.id, "news"),
             alt: item.title,
             category: item.category || "General News",
             title: item.title,

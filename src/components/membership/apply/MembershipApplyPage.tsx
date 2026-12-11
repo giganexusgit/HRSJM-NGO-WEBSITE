@@ -32,17 +32,6 @@ function MembershipApplyContent() {
     () => findMembershipPackage(postParam)
   );
 
-  useEffect(() => {
-    if (postParam) {
-      const pkg = findMembershipPackage(postParam);
-      setSelectedPackage(pkg);
-      setStep4Data((prev) => ({
-        ...prev,
-        validity: pkg.item.validity,
-      }));
-    }
-  }, [postParam]);
-
   // Synchronize category fees & validity dynamically with live database
   useEffect(() => {
     let isMounted = true;
@@ -90,16 +79,6 @@ function MembershipApplyContent() {
     };
   }, []);
 
-  // Always keep step4Data validity synced with selected package
-  useEffect(() => {
-    if (selectedPackage?.item?.validity) {
-      setStep4Data((prev) => ({
-        ...prev,
-        validity: selectedPackage.item.validity,
-      }));
-    }
-  }, [selectedPackage]);
-
   // Current Step (1, 2, 3, or 4)
   const [currentStep, setCurrentStep] = useState<1 | 2 | 3 | 4>(1);
 
@@ -146,6 +125,32 @@ function MembershipApplyContent() {
     paymentReference: "",
     validity: selectedPackage.item.validity || "1 Year",
   });
+
+  useEffect(() => {
+    if (postParam) {
+      const pkg = findMembershipPackage(postParam);
+      queueMicrotask(() => {
+        setSelectedPackage(pkg);
+        setStep4Data((prev) => ({
+          ...prev,
+          validity: pkg.item.validity,
+        }));
+      });
+    }
+  }, [postParam]);
+
+  // Always keep step4Data validity synced with selected package
+  useEffect(() => {
+    const validity = selectedPackage?.item?.validity;
+    if (validity) {
+      queueMicrotask(() => {
+        setStep4Data((prev) => ({
+          ...prev,
+          validity,
+        }));
+      });
+    }
+  }, [selectedPackage]);
 
   // Validation Errors
   const [step1Errors, setStep1Errors] = useState<Record<string, string>>({});

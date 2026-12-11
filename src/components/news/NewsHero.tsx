@@ -19,7 +19,7 @@ const categories = [
   { icon: Megaphone, title: "Announcements", sub: "Official updates" },
   { icon: Scale, title: "Legal Insights", sub: "Understand your rights" },
   { icon: HeartHandshake, title: "Success Stories", sub: "Real people, real impact" },
-  { icon: CalendarDays, title: "Events & Activities", sub: "Programs and campaigns" },
+  { icon: CalendarDays, title: "Events", sub: "Programs and campaigns" },
   { icon: Tv, title: "Media Coverage", sub: "In the news" },
 ];
 

@@ -117,7 +117,7 @@ async function EventsDynamicContent() {
           event.id
         ),
         action: {
-          label: "Event Details",
+          label: "View Details",
           type: "link",
         },
         href: `/events/${event.id}`,
