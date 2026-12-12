@@ -40,6 +40,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/constitution", priority: 0.75, changeFrequency: "monthly" as const },
     { path: "/contact", priority: 0.8, changeFrequency: "monthly" as const },
     { path: "/privacy", priority: 0.4, changeFrequency: "yearly" as const },
+    { path: "/delete-account", priority: 0.4, changeFrequency: "yearly" as const },
     { path: "/terms", priority: 0.4, changeFrequency: "yearly" as const },
     { path: "/refund-and-cancellation-policy", priority: 0.4, changeFrequency: "yearly" as const },
   ];
