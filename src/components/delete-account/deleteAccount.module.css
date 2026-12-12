@@ -1,0 +1,390 @@
+/* ==========================================================================
+   HRSJM Delete Account & Data Page Styles
+   Theme: Deep Navy (#031d38, #062a4f), Gold (#fad25c, #d9a928), Cream (#faf8f2), White
+   ========================================================================== */
+
+.page {
+  width: 100%;
+  background: #ffffff;
+  color: #1e293b;
+  overflow-x: hidden;
+}
+
+/* --------------------------------------------------------------------------
+   1. Hero Banner
+   -------------------------------------------------------------------------- */
+
+.hero {
+  position: relative;
+  width: 100%;
+  min-height: 270px;
+  background: linear-gradient(135deg, #031d38 0%, #062a4f 65%, #0c3b6a 100%);
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+
+.heroContainer {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding: 44px clamp(20px, 4vw, 40px);
+}
+
+.heroContent {
+  max-width: 680px;
+}
+
+.heroEyebrowGroup {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-bottom: 12px;
+}
+
+.heroEyebrow {
+  font-family: var(--font-body), Manrope, sans-serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: #fad25c;
+  line-height: 1;
+}
+
+.heroEyebrowUnderline {
+  width: 32px;
+  height: 2.5px;
+  background: #fad25c;
+  border-radius: 9999px;
+  margin-top: 6px;
+}
+
+.heroHeading {
+  font-family: var(--font-display), Cormorant Garamond, Georgia, serif;
+  font-size: clamp(34px, 4.2vw, 50px);
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  margin: 0 0 14px 0;
+}
+
+.heroGold {
+  color: #fad25c;
+}
+
+.heroText {
+  font-family: var(--font-body), Manrope, sans-serif;
+  font-size: clamp(14px, 1.15vw, 16px);
+  color: #cbd5e1;
+  line-height: 1.65;
+  margin: 0;
+  max-width: 600px;
+}
+
+/* --------------------------------------------------------------------------
+   2. Sections & Container
+   -------------------------------------------------------------------------- */
+
+.section {
+  width: 100%;
+  padding-block: clamp(40px, 5vw, 64px);
+}
+
+.sectionCream {
+  background: #faf8f2;
+}
+
+.sectionWhite {
+  background: #ffffff;
+}
+
+.container {
+  width: 100%;
+  max-width: 1120px;
+  margin-inline: auto;
+  padding-inline: clamp(20px, 4vw, 40px);
+}
+
+.sectionHeading {
+  font-family: var(--font-display), Cormorant Garamond, Georgia, serif;
+  font-size: clamp(24px, 2.8vw, 34px);
+  font-weight: 700;
+  color: #062a4f;
+  line-height: 1.2;
+  margin: 0;
+}
+
+.sectionUnderline {
+  width: 44px;
+  height: 3.5px;
+  background: #d9a928;
+  border-radius: 9999px;
+  margin-top: 10px;
+  margin-bottom: 18px;
+}
+
+/* --------------------------------------------------------------------------
+   3. Info Cards Grid
+   -------------------------------------------------------------------------- */
+
+.infoGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+}
+
+@media (min-width: 768px) {
+  .infoGrid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.card {
+  background: #ffffff;
+  border: 1px solid #e5e0d5;
+  border-radius: 16px;
+  padding: clamp(22px, 3vw, 30px);
+  box-shadow: 0 6px 20px rgba(6, 42, 79, 0.05);
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.iconBadge {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: #f1f5f9;
+  color: #062a4f;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.cardTitle {
+  font-family: var(--font-display), Cormorant Garamond, Georgia, serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: #062a4f;
+  margin: 0;
+}
+
+.stepsList {
+  margin: 0;
+  padding-left: 20px;
+  font-family: var(--font-body), Manrope, sans-serif;
+  font-size: 14.5px;
+  line-height: 1.7;
+  color: #475569;
+}
+
+.stepsList li + li {
+  margin-top: 8px;
+}
+
+.retentionList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-body), Manrope, sans-serif;
+  font-size: 14.5px;
+  line-height: 1.7;
+  color: #475569;
+}
+
+.retentionList li + li {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #f1f5f9;
+}
+
+/* --------------------------------------------------------------------------
+   4. Self-Service Form Card
+   -------------------------------------------------------------------------- */
+
+.formWrap {
+  max-width: 720px;
+  margin-inline: auto;
+}
+
+.formCard {
+  background: #ffffff;
+  border: 1px solid #dce4ec;
+  border-radius: 18px;
+  padding: clamp(24px, 3.5vw, 36px);
+  box-shadow: 0 10px 30px rgba(6, 42, 79, 0.06);
+}
+
+.formSubtext {
+  font-family: var(--font-body), Manrope, sans-serif;
+  font-size: 14.5px;
+  color: #64748b;
+  margin: 0 0 24px 0;
+  line-height: 1.6;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.fieldGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.label {
+  font-family: var(--font-body), Manrope, sans-serif;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #062a4f;
+}
+
+.input {
+  width: 100%;
+  box-sizing: border-box;
+  font-family: var(--font-body), Manrope, sans-serif;
+  font-size: 14.5px;
+  color: #0f172a;
+  background: #ffffff;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 12px 14px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.input:focus {
+  outline: none;
+  border-color: #062a4f;
+  box-shadow: 0 0 0 3px rgba(6, 42, 79, 0.12);
+}
+
+.checkboxRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-family: var(--font-body), Manrope, sans-serif;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #334155;
+  cursor: pointer;
+  margin-top: 2px;
+}
+
+.checkbox {
+  width: 17px;
+  height: 17px;
+  margin-top: 2px;
+  accent-color: #b91c1c;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.submitBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  align-self: flex-start;
+  background: #b91c1c;
+  color: #ffffff;
+  font-family: var(--font-body), Manrope, sans-serif;
+  font-size: 14.5px;
+  font-weight: 700;
+  border: none;
+  border-radius: 10px;
+  padding: 13px 24px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, opacity 0.2s ease;
+}
+
+.submitBtn:hover:not(:disabled) {
+  background: #991b1b;
+}
+
+.submitBtn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.alertError {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-family: var(--font-body), Manrope, sans-serif;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.alertSuccess {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #065f46;
+  border-radius: 12px;
+  padding: 16px;
+  font-family: var(--font-body), Manrope, sans-serif;
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+
+.alertSuccessTitle {
+  font-weight: 700;
+  margin: 0 0 4px 0;
+}
+
+.alertSuccessBody {
+  margin: 0;
+}
+
+/* --------------------------------------------------------------------------
+   5. Support Contact Box
+   -------------------------------------------------------------------------- */
+
+.supportCard {
+  max-width: 720px;
+  margin: 24px auto 0;
+  background: #faf8f2;
+  border: 1px solid #e5e0d5;
+  border-radius: 14px;
+  padding: 18px 22px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  font-family: var(--font-body), Manrope, sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #475569;
+}
+
+.supportTitle {
+  font-weight: 700;
+  color: #062a4f;
+  margin: 0 0 4px 0;
+}
+
+.supportBody {
+  margin: 0;
+}
+
+.supportLink {
+  color: #062a4f;
+  font-weight: 700;
+  text-decoration: underline;
+}
