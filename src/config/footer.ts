@@ -95,5 +95,6 @@ export const legalLinks: FooterLink[] = [
   { label: "Privacy Policy", href: "/privacy" },
   { label: "Terms & Conditions", href: "/terms" },
   { label: "Refund & Cancellation Policy", href: "/refund-and-cancellation-policy/" },
+  { label: "Delete Account", href: "/delete-account" },
 ];
 
