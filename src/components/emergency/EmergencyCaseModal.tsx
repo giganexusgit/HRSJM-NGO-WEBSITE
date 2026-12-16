@@ -136,10 +136,24 @@ export default function EmergencyCaseModal({
       }
 
       if (data.cashfreeOrder?.payment_session_id) {
-        await launchCashfreeCheckout({
+        const checkoutResult = await launchCashfreeCheckout({
           paymentSessionId: data.cashfreeOrder.payment_session_id,
-          redirectTarget: "_self",
+          redirectTarget: "_modal",
         });
+
+        if (checkoutResult?.error) {
+          setErrorMessage(checkoutResult.error.message || "Payment cancelled. Please try again.");
+          setIsSubmitting(false);
+          return;
+        }
+
+        if (checkoutResult?.redirect) {
+          return;
+        }
+
+        if (data.cashfreeOrder?.order_id) {
+          window.location.href = `/payments/callback?order_id=${encodeURIComponent(data.cashfreeOrder.order_id)}`;
+        }
       } else {
         setErrorMessage("Payment session could not be established. Please retry.");
         setIsSubmitting(false);

@@ -60,7 +60,7 @@ export default function MembershipOptions() {
             >
               Choose Your Membership
               <br />
-              Tier &amp; Post
+              Tier &amp; Position
             </h2>
           </div>
           <p className={styles.sectionDescription}>
@@ -96,7 +96,7 @@ export default function MembershipOptions() {
             href="/membership/categories"
             className={styles.btnGold}
           >
-            Explore All 12 Membership Posts &amp; Qualifications Table
+            Explore All 12 Membership Positions &amp; Qualification Details
             <ArrowRight size={16} strokeWidth={2.2} aria-hidden="true" />
           </Link>
         </div>

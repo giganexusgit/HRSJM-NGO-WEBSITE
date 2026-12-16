@@ -8,11 +8,12 @@ import HumanStoriesSection from "@/components/home/HumanStoriesSection";
 import TakeActionSection from "@/components/home/TakeActionSection";
 import { maintenanceConfig } from "@/config/maintenance";
 import MaintenancePage from "@/components/maintenance/MaintenancePage";
+import { createOpenGraph, createTwitter } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "HRSJM | Human Rights & Social Justice Mission - Justice, Equality & Dignity for All",
+  title: "HRSJM - Human Rights and Social Justice Mission India",
   description:
-    "Join the Human Rights & Social Justice Mission (HRSJM). We fight for constitutional rights, legal justice, public welfare, women empowerment, and human dignity across India.",
+    "Join HRSJM, India's leading human rights NGO. Defending constitutional rights, free legal justice, women empowerment and social justice.",
   keywords: [
     "Human Rights NGO India",
     "Human Rights and Social Justice Mission",
@@ -27,20 +28,21 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/",
   },
-  openGraph: {
-    title: "HRSJM - Human Rights & Social Justice Mission",
+  openGraph: createOpenGraph({
+    title: "HRSJM - Human Rights and Social Justice Mission India",
     description:
-      "A nationwide human rights movement dedicated to constitutional values, free legal guidance, citizen empowerment, and public welfare.",
-    url: "https://hrsjm.org",
-    images: [
-      {
-        url: "/home-hero-bg.png",
-        width: 1200,
-        height: 630,
-        alt: "Human Rights & Social Justice Mission Banner",
-      },
-    ],
-  },
+      "Join HRSJM, India's leading human rights NGO. Defending constitutional rights, free legal justice, women empowerment and social justice.",
+    urlPath: "/",
+    image: "/logo.png",
+    imageAlt: "HRSJM Official Logo",
+  }),
+  twitter: createTwitter({
+    title: "HRSJM - Human Rights and Social Justice Mission India",
+    description:
+      "Join HRSJM, India's leading human rights NGO. Defending constitutional rights, free legal justice, women empowerment and social justice.",
+    image: "/logo.png",
+    card: "summary",
+  }),
 };
 
 export default function Home() {

@@ -1,3 +1,4 @@
+import { createOpenGraph, createTwitter } from "@/lib/seo";
 import type { Metadata } from "next";
 import SuccessStoriesHero from "@/components/success-stories/SuccessStoriesHero";
 import SuccessStoriesGrid from "@/components/success-stories/SuccessStoriesGrid";
@@ -7,7 +8,7 @@ import SuccessStoriesCTA from "@/components/success-stories/SuccessStoriesCTA";
 export const metadata: Metadata = {
   title: "Success Stories & Human Impact Case Studies | HRSJM",
   description:
-    "Real impact stories of justice, dignity, and life transformation. Read verified case studies of citizens and families empowered through HRSJM legal and community interventions.",
+    "Read real impact stories and case studies of citizens and families who secured justice and restored dignity through HRSJM legal and social support.",
   keywords: [
     "HRSJM Success Stories",
     "Human Rights Impact Case Studies",
@@ -18,12 +19,18 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/success-stories",
   },
-  openGraph: {
-    title: "Success Stories - Real Impact with HRSJM",
-    description:
-      "Explore inspiring case studies of citizens who claimed their rights and found justice through HRSJM.",
-    url: "https://hrsjm.org/success-stories",
-  },
+  openGraph: createOpenGraph({
+    title: "Success Stories & Human Impact Case Studies | HRSJM",
+    description: "Read real impact stories and case studies of citizens and families who secured justice and restored dignity through HRSJM legal and social support.",
+    urlPath: "/success-stories",
+    image: "/logo.png",
+    imageAlt: "Success Stories & Human Impact Case Studies | HRSJM",
+  }),
+  twitter: createTwitter({
+    title: "Success Stories & Human Impact Case Studies | HRSJM",
+    description: "Read real impact stories and case studies of citizens and families who secured justice and restored dignity through HRSJM legal and social support.",
+    image: "/logo.png",
+  }),
 };
 
 export default function SuccessStoriesPage() {

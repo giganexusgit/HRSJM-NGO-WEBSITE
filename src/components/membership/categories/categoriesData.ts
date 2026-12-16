@@ -56,7 +56,7 @@ export const membershipCategorySections: MembershipCategorySection[] = [
       {
         srNo: 1,
         post: "District Active Member",
-        qualification: "Minimum 8th Class",
+        qualification: "Minimum Educational Qualification: Class 8",
         fees: "₹ 800",
         validity: "1 Year",
         duration: "1 Year",
@@ -68,7 +68,7 @@ export const membershipCategorySections: MembershipCategorySection[] = [
       {
         srNo: 2,
         post: "State Active Member",
-        qualification: "Minimum 8th Class",
+        qualification: "Minimum Educational Qualification: Class 8",
         fees: "₹ 900",
         validity: "1 Year",
         duration: "1 Year",
@@ -164,7 +164,7 @@ export const membershipCategorySections: MembershipCategorySection[] = [
         qualification: "Minimum 12th Pass",
         fees: "₹ 5,000",
         validity: "5 Years",
-        duration: "2 Years",
+        duration: "5 Years",
         kit: [
           "Appointment Letter",
           "Certificate",
@@ -226,7 +226,7 @@ export const membershipCategorySections: MembershipCategorySection[] = [
       },
       {
         srNo: 10,
-        post: "National Minority Council Call",
+        post: "National Minority Council Cell",
         qualification:
           "Graduate / Degree (Muslim, Christian, Buddhist, Parsi, Jain & Sikh)",
         fees: "₹ 10,000",
@@ -244,7 +244,7 @@ export const membershipCategorySections: MembershipCategorySection[] = [
       },
       {
         srNo: 11,
-        post: "National Women Council Call",
+        post: "National Women Council Cell",
         qualification: "Graduate / Degree (Only for Women)",
         fees: "₹ 10,000",
         validity: "10 Years",
@@ -261,8 +261,8 @@ export const membershipCategorySections: MembershipCategorySection[] = [
       },
       {
         srNo: 12,
-        post: "National Political Council Call",
-        qualification: "Graduate / Degree (For Politicians)",
+        post: "National Political Council Cell",
+        qualification: "Graduate / Degree (For Politicians Public Social Works)",
         fees: "₹ 10,000",
         validity: "10 Years",
         duration: "10 Years",

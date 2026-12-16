@@ -26,7 +26,7 @@ export interface Step3Data {
   idProof: DocumentUploadItem;
   addressProof: DocumentUploadItem;
   qualification: DocumentUploadItem;
-  photograph: DocumentUploadItem;
+  photograph?: DocumentUploadItem;
   agreePrivacy: boolean;
   agreeTerms: boolean;
   agreePledge: boolean;
@@ -50,10 +50,9 @@ export default function Step3DocumentUpload({
   const browseIdRef = useRef<HTMLInputElement>(null);
   const browseAddrRef = useRef<HTMLInputElement>(null);
   const browseQualRef = useRef<HTMLInputElement>(null);
-  const browsePhotoRef = useRef<HTMLInputElement>(null);
 
   const handleFile = async (
-    field: "idProof" | "addressProof" | "qualification" | "photograph",
+    field: "idProof" | "addressProof" | "qualification",
     e: ChangeEvent<HTMLInputElement>
   ) => {
     const file = e.target.files?.[0];
@@ -87,11 +86,9 @@ export default function Step3DocumentUpload({
     }
 
     try {
-      const maxDim = field === "photograph" ? 600 : 1200;
-      const quality = field === "photograph" ? 0.8 : 0.75;
       const { dataUrl, size } = await compressImageToDataUrl(file, {
-        maxDimension: maxDim,
-        quality,
+        maxDimension: 1200,
+        quality: 0.75,
       });
 
       onChange(field, {
@@ -114,7 +111,7 @@ export default function Step3DocumentUpload({
     }
   };
 
-  const handleRemove = (field: "idProof" | "addressProof" | "qualification" | "photograph") => {
+  const handleRemove = (field: "idProof" | "addressProof" | "qualification") => {
     onChange(field, {
       file: null,
       name: "",
@@ -151,9 +148,8 @@ export default function Step3DocumentUpload({
       <div className={styles.docCardsList}>
         {/* Document 1: Identity Proof */}
         <div
-          className={`${styles.docCard} ${
-            errors.idProof ? styles.docCardError : ""
-          }`}
+          className={`${styles.docCard} ${errors.idProof ? styles.docCardError : ""
+            }`}
         >
           <div className={styles.docCardMeta}>
             <span className={styles.docNumberBadge} aria-hidden="true">
@@ -161,7 +157,7 @@ export default function Step3DocumentUpload({
             </span>
             <div className={styles.docMetaText}>
               <h3 className={styles.docTitle}>
-                Identity Proof (Aadhar Card)
+                Identity Proof (Aadhaar Card)
               </h3>
               <p className={styles.docSubtitle}>
                 Aadhaar Card, PAN Card or Passport
@@ -244,9 +240,8 @@ export default function Step3DocumentUpload({
 
         {/* Document 2: Address Proof */}
         <div
-          className={`${styles.docCard} ${
-            errors.addressProof ? styles.docCardError : ""
-          }`}
+          className={`${styles.docCard} ${errors.addressProof ? styles.docCardError : ""
+            }`}
         >
           <div className={styles.docCardMeta}>
             <span className={styles.docNumberBadge} aria-hidden="true">
@@ -337,9 +332,8 @@ export default function Step3DocumentUpload({
 
         {/* Document 3: Qualification */}
         <div
-          className={`${styles.docCard} ${
-            errors.qualification ? styles.docCardError : ""
-          }`}
+          className={`${styles.docCard} ${errors.qualification ? styles.docCardError : ""
+            }`}
         >
           <div className={styles.docCardMeta}>
             <span className={styles.docNumberBadge} aria-hidden="true">
@@ -427,99 +421,6 @@ export default function Step3DocumentUpload({
             )}
           </div>
         </div>
-
-        {/* Document 4: Photograph */}
-        <div
-          className={`${styles.docCard} ${
-            errors.photograph ? styles.docCardError : ""
-          }`}
-        >
-          <div className={styles.docCardMeta}>
-            <span className={styles.docNumberBadge} aria-hidden="true">
-              4
-            </span>
-            <div className={styles.docMetaText}>
-              <h3 className={styles.docTitle}>
-                Photograph
-              </h3>
-              <p className={styles.docSubtitle}>
-                Recent passport size photograph
-              </p>
-              {errors.photograph && (
-                <p className={styles.fieldError} role="alert">
-                  <AlertCircle size={12} strokeWidth={2} />
-                  {errors.photograph}
-                </p>
-              )}
-            </div>
-          </div>
-
-          <div className={styles.docUploadBox}>
-            <input
-              ref={browsePhotoRef}
-              type="file"
-              accept=".jpg,.jpeg,.png"
-              style={{ display: "none" }}
-              onChange={(e) => handleFile("photograph", e)}
-            />
-
-            {data.photograph.file ? (
-              <div className={styles.docUploadedState}>
-                <div className={styles.docUploadedFile}>
-                  <CheckCircle2 size={20} className={styles.docCheckIcon} />
-                  <div>
-                    <span className={styles.docUploadedFileName}>
-                      {data.photograph.name}
-                    </span>
-                    <span className={styles.docUploadedFileSize}>
-                      ({formatSize(data.photograph.size)})
-                    </span>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  className={styles.photoRemoveBtn}
-                  onClick={() => handleRemove("photograph")}
-                  title="Remove document"
-                >
-                  <Trash2 size={16} /> Remove
-                </button>
-              </div>
-            ) : (
-              <>
-                <div
-                  className={styles.docUploadPrompt}
-                  onClick={() => browsePhotoRef.current?.click()}
-                  role="button"
-                  tabIndex={0}
-                  style={{ cursor: "pointer" }}
-                >
-                  <div className={styles.docUploadIcon} aria-hidden="true">
-                    <FileUp size={18} strokeWidth={2.2} />
-                  </div>
-                  <div className={styles.docUploadInfo}>
-                    <span className={styles.docUploadHeadline}>
-                      Tap to choose document
-                    </span>
-                    <span className={styles.docUploadSub}>
-                      JPG or PNG (Max 5MB)
-                    </span>
-                  </div>
-                </div>
-
-                <div className={styles.docActions}>
-                  <button
-                    type="button"
-                    className={styles.docActionBtn}
-                    onClick={() => browsePhotoRef.current?.click()}
-                  >
-                    <FileText size={14} /> Browse Files
-                  </button>
-                </div>
-              </>
-            )}
-          </div>
-        </div>
       </div>
 
       {/* Declarations & Consents */}
@@ -532,9 +433,8 @@ export default function Step3DocumentUpload({
         <div className={styles.consentList}>
           {/* 1. Privacy Policy Consent */}
           <div
-            className={`${styles.consentItem} ${
-              data.agreePrivacy ? styles.consentItemChecked : ""
-            } ${errors.agreePrivacy ? styles.consentItemError : ""}`}
+            className={`${styles.consentItem} ${data.agreePrivacy ? styles.consentItemChecked : ""
+              } ${errors.agreePrivacy ? styles.consentItemError : ""}`}
           >
             <input
               id="consent-privacy"
@@ -566,9 +466,8 @@ export default function Step3DocumentUpload({
 
           {/* 2. Terms & Conditions Consent */}
           <div
-            className={`${styles.consentItem} ${
-              data.agreeTerms ? styles.consentItemChecked : ""
-            } ${errors.agreeTerms ? styles.consentItemError : ""}`}
+            className={`${styles.consentItem} ${data.agreeTerms ? styles.consentItemChecked : ""
+              } ${errors.agreeTerms ? styles.consentItemError : ""}`}
           >
             <input
               id="consent-terms"
@@ -587,7 +486,7 @@ export default function Step3DocumentUpload({
               >
                 Terms &amp; Conditions
               </Link>{" "}
-              of Human Rights &amp; Social Justice Mission, and agree to abide by the
+              of Human Rights And Social Justice Mission, and agree to abide by the
               rules, aims, and constitution of the organization.{" "}
               <span className={styles.fieldRequired}>*</span>
             </label>
@@ -601,9 +500,8 @@ export default function Step3DocumentUpload({
 
           {/* 3. HRSJM Member Pledge */}
           <div
-            className={`${styles.consentItem} ${
-              data.agreePledge ? styles.consentItemChecked : ""
-            } ${errors.agreePledge ? styles.consentItemError : ""}`}
+            className={`${styles.consentItem} ${data.agreePledge ? styles.consentItemChecked : ""
+              } ${errors.agreePledge ? styles.consentItemError : ""}`}
           >
             <input
               id="consent-pledge"
@@ -613,7 +511,7 @@ export default function Step3DocumentUpload({
               className={styles.consentCheckbox}
             />
             <label htmlFor="consent-pledge" className={styles.consentLabel}>
-              <strong>Solemn Member Pledge:</strong> I solemnly take the HRSJM Membership Pledge:
+              <strong>Member&apos;s Solemn Pledge:</strong> I solemnly take the HRSJM Membership Pledge:
               I pledge to dedicate myself to the protection of human rights, observe the NGO&apos;s
               Code of Conduct, refrain from corrupt or anti-social activities, and certify that all
               documents and information provided are genuine. <span className={styles.fieldRequired}>*</span>

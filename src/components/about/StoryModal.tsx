@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { X, Scale, Users, BookOpen } from "lucide-react";
 import styles from "./about.module.css";
 
@@ -14,6 +15,23 @@ export default function StoryModal({
   onClose,
   onOpenJoin,
 }: StoryModalProps) {
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = originalOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   return (
@@ -48,7 +66,7 @@ export default function StoryModal({
           <div className={styles.storySection}>
             <h4 className={styles.storySectionTitle}>1. Grassroots Origins</h4>
             <p>
-              HRSJM (Human Rights &amp; Social Justice Mission) was founded by
+              HRSJM (Human Rights And Social Justice Mission) was founded by
               legal advocates, grassroots educators, and civil rights workers
               in response to widespread gaps in access to legal justice.
               Recognizing that fundamental rights enshrined in the
@@ -99,7 +117,7 @@ export default function StoryModal({
         {/* Footer actions */}
         <div className={styles.storyFooter}>
           <span className={styles.storyFooterNote}>
-            Human Rights &amp; Social Justice Mission · Registered Non-Profit
+            Human Rights And Social Justice Mission · Registered Non-Profit
           </span>
           <button
             onClick={() => {

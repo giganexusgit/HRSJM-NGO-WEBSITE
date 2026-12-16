@@ -93,10 +93,10 @@ export default function Footer() {
         </section>
 
         <aside className={styles.tagline} aria-label="HRSJM tagline">
-          <span>Human Rights</span>
+          <span>Human Rights,</span>
           <span>Dignity</span>
-          <span>Justice</span>
-          <span>For All</span>
+          <span>and Justice</span>
+          <span>for All</span>
         </aside>
       </div>
 

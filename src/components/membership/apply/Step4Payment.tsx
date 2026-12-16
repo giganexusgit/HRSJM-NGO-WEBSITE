@@ -110,7 +110,7 @@ export default function Step4Payment({
             <strong style={{ color: "var(--color-navy)" }}>{applicantEmail}</strong>
           </div>
           <div>
-            <span style={{ color: "#64748b", display: "block" }}>Applying For Post:</span>
+            <span style={{ color: "#64748b", display: "block" }}>Applying for Membership Position:</span>
             <strong style={{ color: "#0a3a6b" }}>{selectedPackage.item.post}</strong>
           </div>
           <div>
@@ -131,7 +131,7 @@ export default function Step4Payment({
         >
           <div>
             <span style={{ fontSize: 13, color: "#64748b" }}>
-              Total Applicable Registration Fee:
+              Total Registration Fee:
             </span>
             <div style={{ fontSize: 11.5, color: "#94a3b8" }}>
               (Includes ID card, certificate &amp; official membership kit)

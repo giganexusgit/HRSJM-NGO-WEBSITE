@@ -112,7 +112,7 @@ export default function Step2AddressDetails({
               autoComplete="address-line2"
             />
           </div>
-          <span className={styles.fieldHelper}>Area, landmark (Optional)</span>
+          <span className={styles.fieldHelper}>Area or landmark (optional)</span>
         </div>
 
         {/* City */}
@@ -259,7 +259,7 @@ export default function Step2AddressDetails({
             />
           </div>
           <span className={styles.fieldHelper}>
-            Nearest police station for jurisdiction and verification
+            Name of the nearest police station for jurisdictional reference and verification.
           </span>
           {errors.policeStation && (
             <p className={styles.fieldError} role="alert">

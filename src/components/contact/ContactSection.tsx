@@ -55,8 +55,8 @@ export default function ContactSection() {
           <p className={styles.contactSection__description}>
             Whether you have a question, want to support our mission, explore a
             partnership or simply want to learn more &mdash; our doors are
-            always open. Let&rsquo;s work together for a fairer, more just and
-            equal society.
+            always open. Let&rsquo;s work together to build a fairer, more just and
+            equitable society.
           </p>
 
           <ul className={styles.contactSection__details}>

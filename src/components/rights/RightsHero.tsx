@@ -49,7 +49,7 @@ export default function RightsHero() {
       <div className={styles.heroBg} aria-hidden="true">
         <Image
           src="/rights-hero-bg.png"
-          alt=""
+          alt="Citizens learning about constitutional fundamental rights and human rights laws"
           fill
           preload
           sizes="100vw"
@@ -123,7 +123,7 @@ export default function RightsHero() {
 
         <div className={styles.heroNote}>
           <div className={styles.heroNoteInner}>
-            <p className={styles.heroNoteText}>
+            <p className={`${styles.heroNoteText} ${styles.heroNoteDesktop}`}>
               Awareness.
               <br />
               Rights.
@@ -133,6 +133,13 @@ export default function RightsHero() {
               A Fairer
               <br />
               Tomorrow.
+            </p>
+            <p className={`${styles.heroNoteText} ${styles.heroNoteMobile}`}>
+              Awareness, Rights,
+              <br />
+              Action,
+              <br />
+              A Fairer Tomorrow
             </p>
             <svg
               viewBox="0 0 120 12"

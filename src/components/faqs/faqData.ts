@@ -24,7 +24,7 @@ export const faqCategories: FaqCategory[] = [
       {
         question: "What is HRSJM?",
         answer:
-          "HRSJM - the Human Rights & Social Justice Mission - is a non-profit organisation dedicated to upholding human rights, dignity, equality and access to justice for every person. We work through community outreach, legal support, awareness campaigns and advocacy.",
+          "HRSJM - the Human Rights and Social Justice Mission - is a non-profit organisation dedicated to upholding human rights, dignity, equality and access to justice for every person. We work through community outreach, legal support, awareness campaigns and advocacy.",
       },
       {
         question: "How can I get involved?",

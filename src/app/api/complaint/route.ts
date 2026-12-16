@@ -1,9 +1,28 @@
 import { NextResponse } from "next/server";
 import { createBackendComplaint } from "@/lib/backendApi";
 import { saveComplaintDocuments } from "@/lib/db";
+import { sendComplaintConfirmationEmail } from "@/lib/emailService";
+import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 
 export async function POST(request: Request) {
   try {
+    const clientIp = getClientIp(request);
+    const rateCheck = checkRateLimit(`complaint:${clientIp}`, { limit: 5, windowMs: 60000 });
+    if (!rateCheck.allowed) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: `Too many submissions from this connection. Please wait ${rateCheck.resetInSeconds} seconds before submitting another complaint.`,
+        },
+        {
+          status: 429,
+          headers: {
+            "Retry-After": String(rateCheck.resetInSeconds),
+          },
+        }
+      );
+    }
+
     const body = await request.json();
     const {
       fullName,
@@ -131,6 +150,28 @@ export async function POST(request: Request) {
         ? `HRSJM-CMP-${backendResult.id.slice(0, 8).toUpperCase()}`
         : `HRSJM-CMP-${Date.now().toString(36).toUpperCase()}`);
 
+    // Send confirmation email to citizen and notification to admin
+    if (email && String(email).trim()) {
+      sendComplaintConfirmationEmail({
+        complaintRef,
+        fullName: String(fullName).trim(),
+        phone: String(phone).trim(),
+        email: String(email).trim().toLowerCase(),
+        state: String(state).trim(),
+        policeStation: String(policeStation).trim(),
+        complaintType: String(complaintType).trim(),
+        details: String(details).trim(),
+        aadhaarFileName,
+        handwrittenFileName,
+        reportedToOtherDept: Boolean(reportedToOtherDept),
+        otherDeptName: otherDeptName?.trim() || undefined,
+        otherDeptFileName: otherDeptFileName || undefined,
+        submittedAt: new Date().toISOString(),
+      }).catch((emailErr) => {
+        console.error("Failed to dispatch complaint confirmation email:", emailErr);
+      });
+    }
+
     return NextResponse.json({
       success: true,
       complaintRef,
@@ -147,7 +188,7 @@ export async function POST(request: Request) {
       otherDeptName: otherDeptName?.trim() || null,
       otherDeptFileName: otherDeptFileName || null,
       message:
-        "Your complaint has been formally registered with Human Rights & Social Justice Mission (HRSJM). Our grievance verification and legal advocacy cell has recorded your case for statutory review.",
+        "Your complaint has been formally registered with Human Rights and Social Justice Mission (HRSJM). Our grievance verification and legal advocacy cell has recorded your case for statutory review.",
       submittedAt: new Date().toISOString(),
     });
   } catch (error: any) {

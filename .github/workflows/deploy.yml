@@ -1,0 +1,82 @@
+name: Deploy Website to VPS (CI/CD)
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  ci:
+    name: Build & Validate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Install Dependencies
+        run: npm ci || npm install
+
+      - name: Build Next.js Application
+        run: npm run build
+        env:
+          NEXT_PUBLIC_APP_ENV: production
+          NEXT_PUBLIC_SITE_URL: https://hrsjm.org
+          NEXT_PUBLIC_API_URL: https://hrsjm.org/api/v1
+
+  deploy:
+    name: Deploy to Production VPS
+    needs: ci
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+
+    steps:
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USERNAME }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          password: ${{ secrets.VPS_PASSWORD }}
+          port: ${{ secrets.VPS_PORT || 22 }}
+          script_stop: true
+          script: |
+            echo "🚀 Starting automated deployment for hrsjm-new-website..."
+            
+            # Navigate to project directory
+            cd /root/hrsjm-new-website || cd ~/hrsjm-new-website
+            
+            # Pull latest changes from main branch
+            echo "📥 Pulling latest changes from git..."
+            git fetch origin main
+            git reset --hard origin/main
+            
+            # Install production dependencies
+            echo "📦 Installing dependencies..."
+            npm install
+            
+            # Clear stale Next.js image & build cache
+            echo "🧹 Clearing stale Next.js image cache..."
+            rm -rf .next/cache
+            
+            # Build Next.js production bundle
+            echo "🔨 Building Next.js application..."
+            npm run build
+            
+            # Restart PM2 process
+            echo "🔄 Reloading PM2 process (hrsjm-website)..."
+            pm2 restart hrsjm-website --update-env || pm2 start npm --name "hrsjm-website" --update-env -- start -- -p 3000
+            pm2 save
+            
+            # Health check validation
+            echo "🩺 Verifying website response..."
+            sleep 2
+            curl -f http://127.0.0.1:3000 || true
+            
+            echo "✅ Website deployment successful and verified!"

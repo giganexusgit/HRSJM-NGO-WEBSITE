@@ -63,8 +63,8 @@ export default function ScrollToTopButton() {
   };
 
   useEffect(() => {
-    // Reset visibility immediately upon route change
-    setIsVisible(false);
+    // Reset visibility upon route change
+    queueMicrotask(() => setIsVisible(false));
 
     // Disconnect any existing observer
     if (observerRef.current) {

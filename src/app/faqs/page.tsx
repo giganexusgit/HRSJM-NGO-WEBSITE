@@ -1,3 +1,4 @@
+import { createOpenGraph, createTwitter } from "@/lib/seo";
 import type { Metadata } from "next";
 import FAQPage from "@/components/faqs/FAQPage";
 import JsonLd from "@/components/seo/JsonLd";
@@ -6,7 +7,7 @@ import { faqCategories } from "@/components/faqs/faqData";
 export const metadata: Metadata = {
   title: "Frequently Asked Questions (FAQs) | HRSJM",
   description:
-    "Get authoritative answers about the Human Rights & Social Justice Mission (HRSJM), fundamental rights in India, online membership, filing complaints, and 80G tax-exempt donations.",
+    "Find answers to frequently asked questions about HRSJM membership, filing human rights complaints, free legal aid, and 80G tax-exempt donations.",
   keywords: [
     "HRSJM FAQ",
     "Human rights questions India",
@@ -17,6 +18,18 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/faqs",
   },
+  openGraph: createOpenGraph({
+    title: "Frequently Asked Questions (FAQs) | HRSJM",
+    description: "Find answers to frequently asked questions about HRSJM membership, filing human rights complaints, free legal aid, and 80G tax-exempt donations.",
+    urlPath: "/faqs",
+    image: "/logo.png",
+    imageAlt: "Frequently Asked Questions (FAQs) | HRSJM",
+  }),
+  twitter: createTwitter({
+    title: "Frequently Asked Questions (FAQs) | HRSJM",
+    description: "Find answers to frequently asked questions about HRSJM membership, filing human rights complaints, free legal aid, and 80G tax-exempt donations.",
+    image: "/logo.png",
+  }),
 };
 
 export default function FAQsPage() {

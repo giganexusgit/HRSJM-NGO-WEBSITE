@@ -1,3 +1,4 @@
+import { createOpenGraph, createTwitter } from "@/lib/seo";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -7,12 +8,20 @@ import {
   CalendarDays,
   ChevronRight,
   Clock,
+  Heart,
   MapPin,
   Tag,
   Users,
 } from "lucide-react";
 import allEventsData from "@/data/all-events.json";
 import activitiesData from "@/data/activities.json";
+import {
+  fetchEventById,
+  formatEventDate,
+  formatEventTime,
+  resolveEventCoverImage,
+  type BackendEvent,
+} from "@/lib/backendApi";
 import HRSJMOrgOverview from "./HRSJMOrgOverview";
 import HRSJM14YearsJourney from "./HRSJM14YearsJourney";
 import HRSJMHistoryVision from "./HRSJMHistoryVision";
@@ -47,33 +56,100 @@ export async function generateMetadata({
 }: {
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
-  const { slug } = await params;
-
-  if (slug === "hrsjm-organisation-overview" || slug === "organisation-overview") {
-    return {
-      title: "Human Rights & Social Justice Mission (HRSJM) - Organisation Overview",
-      description:
-        "Justice. Equality. Dignity. Humanity. Learn about HRSJM's mission, key focus areas, leadership and community programs.",
-    };
-  }
+  const { slug } = await params;    if (slug === "hrsjm-organisation-overview" || slug === "organisation-overview") {
+      const title = "Organisation Overview | HRSJM";
+      const desc = "Learn about HRSJM's mission, constitutional focus areas, leadership and nationwide community programs across India.";
+      const canonicalPath = `/events/${slug}`;
+      return {
+        title,
+        description: desc,
+        alternates: {
+          canonical: canonicalPath,
+        },
+        openGraph: createOpenGraph({
+          title,
+          description: desc,
+          urlPath: canonicalPath,
+        }),
+        twitter: createTwitter({
+          title,
+          description: desc,
+        }),
+      };
+    }
 
   const activity =
     activitiesData.find((item) => item.id === slug) ||
     (slug === "human-rights-awareness-rally" ? activitiesData[0] : undefined) ||
     (slug === "free-legal-aid-camp" ? activitiesData[1] : undefined) ||
     (slug === "womens-rights-awareness-program" ? activitiesData[2] : undefined) ||
-    (slug === "community-cleanliness-drive" ? activitiesData[3] : undefined);
+    (slug === "community-cleanliness-drive" ? activitiesData[3] : undefined);    if (activity) {
+      const desc = `Explore ${activity.title} in ${activity.location} and HRSJM's organizational overview.`;
+      const title = `${activity.title} | HRSJM Events`;
+      const canonicalPath = `/events/${slug}`;
+      return {
+        title,
+        description: desc.slice(0, 155),
+        alternates: {
+          canonical: canonicalPath,
+        },
+        openGraph: createOpenGraph({
+          title,
+          description: desc.slice(0, 155),
+          urlPath: canonicalPath,
+        }),
+        twitter: createTwitter({
+          title,
+          description: desc.slice(0, 155),
+        }),
+      };
+    }
 
-  if (activity) {
+  // 1. Check central database first
+  try {        const dbEvent = await fetchEventById(slug);
+        if (dbEvent) {
+          const desc = dbEvent.short_information || dbEvent.description || "Human rights community events and activities by HRSJM.";
+          const title = `${dbEvent.title} | HRSJM Events`;
+          const canonicalPath = `/events/${slug}`;
+          return {
+            title,
+            description: desc.slice(0, 155),
+            alternates: {
+              canonical: canonicalPath,
+            },
+            openGraph: createOpenGraph({
+              title,
+              description: desc.slice(0, 155),
+              urlPath: canonicalPath,
+            }),
+            twitter: createTwitter({
+              title,
+              description: desc.slice(0, 155),
+            }),
+          };
+        }
+  } catch { }
+
+  // 2. Check static data
+  const staticEvent = events.find((item) => item.id === slug);
+  if (staticEvent) {
+    const desc = staticEvent.description || "HRSJM community activities and events in action.";
     return {
-      title: `${activity.title} | HRSJM Activities in Action`,
-      description: `Explore ${activity.title} in ${activity.location} and HRSJM's organizational overview.`,
+      title: `${staticEvent.title} | HRSJM Events`,
+      description: desc.slice(0, 155),
+      alternates: {
+        canonical: `/events/${slug}`,
+      },
     };
   }
 
-  const event = events.find((item) => item.id === slug);
-  if (!event) return { title: "Event Not Found" };
-  return { title: event.title, description: event.description };
+  return {
+    title: "Event Details | HRSJM",
+    description: "Join HRSJM events, workshops and legal aid clinics across India.",
+    alternates: {
+      canonical: `/events/${slug}`,
+    },
+  };
 }
 
 export default async function EventDetailPage({
@@ -124,17 +200,62 @@ export default async function EventDetailPage({
     return <HRSJMOrgOverview activity={activity} />;
   }
 
-  const event = events.find((item) => item.id === slug);
-  if (!event) notFound();
+  // 1. Query central database by ID
+  let rawDbEvent: BackendEvent | null = null;
+  let matchedEvent: AllEventsItem | null = null;
+
+  try {
+    rawDbEvent = await fetchEventById(slug);
+    if (rawDbEvent) {
+      matchedEvent = {
+        id: rawDbEvent.id,
+        title: rawDbEvent.title,
+        category: rawDbEvent.category || "General Event",
+        description: rawDbEvent.description || rawDbEvent.short_information || "",
+        date: formatEventDate(rawDbEvent.start_at),
+        location: rawDbEvent.location || rawDbEvent.address || "India",
+        status: rawDbEvent.status === "UPCOMING" ? "Upcoming" : "Completed",
+        statusType: rawDbEvent.status === "UPCOMING" ? "open" : "completed",
+        image: resolveEventCoverImage(
+          rawDbEvent.cover_image_url,
+          rawDbEvent.category,
+          rawDbEvent.id
+        ),
+        action: { label: "View Details", type: "link" },
+        href: `/events/${rawDbEvent.id}`,
+      };
+    }
+  } catch (err) {
+    console.warn("Event lookup error:", err);
+  }
+
+  // 2. Check static events as fallback for legacy named routes
+  if (!matchedEvent) {
+    matchedEvent = events.find((item) => item.id === slug) || null;
+  }
+
+  if (!matchedEvent) {
+    notFound();
+  }
 
   const statusClass =
-    event.statusType === "open" ? styles.statusOpen : styles.statusSoon;
+    matchedEvent.statusType === "open" ? styles.statusOpen : styles.statusSoon;
 
   const relatedEvents = events
     .filter(
-      (item) => item.id !== event.id && item.category === event.category
+      (item) => item.id !== matchedEvent!.id && item.category === matchedEvent!.category
     )
     .slice(0, 3);
+
+  const eventTimeStr = rawDbEvent
+    ? formatEventTime(rawDbEvent.start_at, rawDbEvent.end_at, rawDbEvent.all_day)
+    : "10:00 AM onwards";
+
+  const eventVenueStr = rawDbEvent?.address || matchedEvent.location;
+  const isDonationEnabled = Boolean(rawDbEvent?.is_donation_enabled);
+  const donateHref = `/donation?event_id=${matchedEvent.id}&cause=${encodeURIComponent(
+    "Event: " + matchedEvent.title
+  )}`;
 
   return (
     <div className={shared.sectionInner}>
@@ -145,44 +266,65 @@ export default async function EventDetailPage({
           </Link>
           <ChevronRight size={13} strokeWidth={2} className={styles.breadcrumbSeparator} aria-hidden="true" />
           <Link href="/events" className={styles.breadcrumbLink}>
-            Events &amp; Activities
+            Events
           </Link>
           <ChevronRight size={13} strokeWidth={2} className={styles.breadcrumbSeparator} aria-hidden="true" />
           <Link href="/events/all" className={styles.breadcrumbLink}>
             Upcoming Events
           </Link>
           <ChevronRight size={13} strokeWidth={2} className={styles.breadcrumbSeparator} aria-hidden="true" />
-          <span className={styles.breadcrumbCurrent}>{event.title}</span>
+          <span className={styles.breadcrumbCurrent}>{matchedEvent.title}</span>
         </nav>
 
         <article className={styles.card}>
           <div className={styles.media}>
             <Image
-              src={event.image}
-              alt={event.title}
-              fill
-              sizes="(min-width: 768px) 48vw, 100vw"
+              src={matchedEvent.image}
+              alt={matchedEvent.title}
+              width={1200}
+              height={800}
+              sizes="(min-width: 1024px) 1100px, 100vw"
+              className={styles.mediaImage}
+              unoptimized={
+                matchedEvent.image?.startsWith("data:") ||
+                matchedEvent.image?.startsWith("/api/")
+              }
+              priority
             />
+            {isDonationEnabled && (
+              <span className={styles.donationBadgeOverMedia}>
+                <Heart size={11} fill="currentColor" aria-hidden="true" />
+                Featured for Donation
+              </span>
+            )}
           </div>
 
           <div className={styles.body}>
             <div className={styles.metaRow}>
-              <span className={styles.date}>{event.date}</span>
-              <span className={`${styles.status} ${statusClass}`}>
-                {event.status}
-              </span>
+              <span className={styles.date}>{matchedEvent.date}</span>
+              <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+                {isDonationEnabled && (
+                  <span className={styles.donationBadge}>
+                    <Heart size={10} fill="currentColor" aria-hidden="true" />
+                    Featured for Donation
+                  </span>
+                )}
+                <span className={`${styles.status} ${statusClass}`}>
+                  {matchedEvent.status}
+                </span>
+              </div>
             </div>
 
             <h1 id="event-detail-heading" className={styles.title}>
-              {event.title}
+              {matchedEvent.title}
             </h1>
 
             <p className={styles.location}>
               <MapPin size={14} strokeWidth={2} aria-hidden="true" />
-              {event.location}
+              {matchedEvent.location}
             </p>
 
-            <p className={styles.desc}>{event.description}</p>
+            <p className={styles.desc}>{matchedEvent.description}</p>
 
             <ul className={styles.facts} style={{ listStyle: "none" }}>
               <li className={styles.fact}>
@@ -190,43 +332,77 @@ export default async function EventDetailPage({
                   <CalendarDays size={14} strokeWidth={2} aria-hidden="true" />
                   Date
                 </span>
-                <span className={styles.factValue}>{event.date}</span>
-              </li>
-              <li className={styles.fact}>
-                <span className={styles.factLabel}>
-                  <MapPin size={14} strokeWidth={2} aria-hidden="true" />
-                  Location
-                </span>
-                <span className={styles.factValue}>{event.location}</span>
-              </li>
-              <li className={styles.fact}>
-                <span className={styles.factLabel}>
-                  <Tag size={14} strokeWidth={2} aria-hidden="true" />
-                  Category
-                </span>
-                <span className={styles.factValue}>{event.category}</span>
-              </li>
-              <li className={styles.fact}>
-                <span className={styles.factLabel}>
-                  <Users size={14} strokeWidth={2} aria-hidden="true" />
-                  Entry
-                </span>
-                <span className={styles.factValue}>Free for all</span>
+                <span className={styles.factValue}>{matchedEvent.date}</span>
               </li>
               <li className={styles.fact}>
                 <span className={styles.factLabel}>
                   <Clock size={14} strokeWidth={2} aria-hidden="true" />
                   Timings
                 </span>
-                <span className={styles.factValue}>10:00 AM onwards</span>
+                <span className={styles.factValue}>{eventTimeStr}</span>
               </li>
+              <li className={styles.fact}>
+                <span className={styles.factLabel}>
+                  <MapPin size={14} strokeWidth={2} aria-hidden="true" />
+                  Venue / Location
+                </span>
+                <span className={styles.factValue}>{eventVenueStr}</span>
+              </li>
+              <li className={styles.fact}>
+                <span className={styles.factLabel}>
+                  <Tag size={14} strokeWidth={2} aria-hidden="true" />
+                  Category
+                </span>
+                <span className={styles.factValue}>{matchedEvent.category}</span>
+              </li>
+              <li className={styles.fact}>
+                <span className={styles.factLabel}>
+                  <Users size={14} strokeWidth={2} aria-hidden="true" />
+                  Entry
+                </span>
+                <span className={styles.factValue}>
+                  {rawDbEvent?.registration_required
+                    ? "Registration Required"
+                    : "Free Entry / Open to Public"}
+                </span>
+              </li>
+              {rawDbEvent?.capacity ? (
+                <li className={styles.fact}>
+                  <span className={styles.factLabel}>
+                    <Users size={14} strokeWidth={2} aria-hidden="true" />
+                    Capacity
+                  </span>
+                  <span className={styles.factValue}>
+                    {rawDbEvent.capacity} Attendees
+                  </span>
+                </li>
+              ) : null}
             </ul>
 
-            <div className={styles.actions}>
-              <Link href="/events/all" className={styles.btnLight}>
+            <div className={styles.actions} style={{ display: "flex", flexWrap: "wrap", gap: "12px", alignItems: "center" }}>
+              <Link href="/events/" className={styles.btnLight}>
                 <ArrowLeft size={15} strokeWidth={2.2} aria-hidden="true" />
                 Back to All Events
               </Link>
+              {isDonationEnabled && (
+                <Link
+                  href={donateHref}
+                  className={shared.btnGold}
+                  style={{
+                    color: "#0a2540",
+                    fontWeight: 700,
+                    textDecoration: "none",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "8px",
+                    padding: "12px 24px",
+                    borderRadius: "8px",
+                  }}
+                >
+                  <Heart size={16} fill="currentColor" aria-hidden="true" />
+                  Donate for this Event
+                </Link>
+              )}
             </div>
           </div>
         </article>

@@ -1,10 +1,11 @@
+import { createOpenGraph, createTwitter } from "@/lib/seo";
 import type { Metadata } from "next";
 import BenefitsPage from "@/components/benefits/BenefitsPage";
 
 export const metadata: Metadata = {
-  title: "HRSJM Membership Benefits - Identity Card, Legal Network & Recognition",
+  title: "Membership Benefits & Official Kit | HRSJM",
   description:
-    "Discover the official benefits of joining the Human Rights & Social Justice Mission. Receive recognized appointment letters, laminated ID cards, car stickers, legal training, and grassroots leadership authority.",
+    "Discover HRSJM membership benefits: official appointment letters, photo ID cards, car stickers, legal training, and grassroots leadership authority.",
   keywords: [
     "HRSJM Membership Benefits",
     "Human Rights ID Card Benefits",
@@ -15,12 +16,18 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/benefits",
   },
-  openGraph: {
-    title: "HRSJM Membership Benefits & Kit Privileges",
-    description:
-      "Explore the privileges, credentials, and legal backing provided to certified HRSJM members across India.",
-    url: "https://hrsjm.org/benefits",
-  },
+  openGraph: createOpenGraph({
+    title: "Membership Benefits & Official Kit | HRSJM",
+    description: "Discover HRSJM membership benefits: official appointment letters, photo ID cards, car stickers, legal training, and grassroots leadership authority.",
+    urlPath: "/benefits",
+    image: "/membership/membership-movement.png",
+    imageAlt: "Membership Benefits & Official Kit | HRSJM",
+  }),
+  twitter: createTwitter({
+    title: "Membership Benefits & Official Kit | HRSJM",
+    description: "Discover HRSJM membership benefits: official appointment letters, photo ID cards, car stickers, legal training, and grassroots leadership authority.",
+    image: "/membership/membership-movement.png",
+  }),
 };
 
 export default function Page() {

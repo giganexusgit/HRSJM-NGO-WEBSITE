@@ -32,17 +32,6 @@ function MembershipApplyContent() {
     () => findMembershipPackage(postParam)
   );
 
-  useEffect(() => {
-    if (postParam) {
-      const pkg = findMembershipPackage(postParam);
-      setSelectedPackage(pkg);
-      setStep4Data((prev) => ({
-        ...prev,
-        validity: pkg.item.validity,
-      }));
-    }
-  }, [postParam]);
-
   // Synchronize category fees & validity dynamically with live database
   useEffect(() => {
     let isMounted = true;
@@ -90,16 +79,6 @@ function MembershipApplyContent() {
     };
   }, []);
 
-  // Always keep step4Data validity synced with selected package
-  useEffect(() => {
-    if (selectedPackage?.item?.validity) {
-      setStep4Data((prev) => ({
-        ...prev,
-        validity: selectedPackage.item.validity,
-      }));
-    }
-  }, [selectedPackage]);
-
   // Current Step (1, 2, 3, or 4)
   const [currentStep, setCurrentStep] = useState<1 | 2 | 3 | 4>(1);
 
@@ -146,6 +125,32 @@ function MembershipApplyContent() {
     paymentReference: "",
     validity: selectedPackage.item.validity || "1 Year",
   });
+
+  useEffect(() => {
+    if (postParam) {
+      const pkg = findMembershipPackage(postParam);
+      queueMicrotask(() => {
+        setSelectedPackage(pkg);
+        setStep4Data((prev) => ({
+          ...prev,
+          validity: pkg.item.validity,
+        }));
+      });
+    }
+  }, [postParam]);
+
+  // Always keep step4Data validity synced with selected package
+  useEffect(() => {
+    const validity = selectedPackage?.item?.validity;
+    if (validity) {
+      queueMicrotask(() => {
+        setStep4Data((prev) => ({
+          ...prev,
+          validity,
+        }));
+      });
+    }
+  }, [selectedPackage]);
 
   // Validation Errors
   const [step1Errors, setStep1Errors] = useState<Record<string, string>>({});
@@ -447,7 +452,7 @@ function MembershipApplyContent() {
     if (!validateStep3()) {
       setCurrentStep(3);
       window.scrollTo({ top: 320, behavior: "smooth" });
-      alert("Please upload all 4 required documents and accept all declarations in Step 3 before making payment.");
+      alert("Please accept all required declarations in Step 3 before making payment.");
       return;
     }
 
@@ -519,9 +524,9 @@ function MembershipApplyContent() {
         addressProofUri: step3Data.addressProof.dataUrl,
         qualificationName: step3Data.qualification.name,
         qualificationUri: step3Data.qualification.dataUrl,
-        photoName: step3Data.photograph.name || (step1Data.photoFile ? step1Data.photoFile.name : "photograph.png"),
-        photoUri: step3Data.photograph.dataUrl || step1Data.photoPreview || undefined,
-        avatarUrl: step3Data.photograph.dataUrl || step1Data.photoPreview || undefined,
+        photoName: step1Data.photoFile ? step1Data.photoFile.name : (step1Data.photoPreview ? "applicant_photograph.jpg" : undefined),
+        photoUri: step1Data.photoPreview || undefined,
+        avatarUrl: step1Data.photoPreview || undefined,
         agreePrivacy: step3Data.agreePrivacy,
         agreeTerms: step3Data.agreeTerms,
         agreePledge: step3Data.agreePledge,
@@ -698,7 +703,7 @@ function MembershipApplyContent() {
       <section className={styles.hero} aria-labelledby="apply-heading">
         <Image
           src="/membership/membership-hero.png"
-          alt=""
+          alt="Apply online for HRSJM official membership and identity card"
           fill
           priority
           sizes="100vw"

@@ -24,14 +24,14 @@ export default function ComplaintHero() {
           </Link>
           <ChevronRight size={13} strokeWidth={2} className={styles.breadcrumbSeparator} aria-hidden="true" />
           <span className={styles.breadcrumbCurrent} aria-current="page">
-            Complaint / Get Help
+            Complaints
           </span>
         </nav>
 
         <div className={styles.heroMain}>
           <p className={styles.eyebrow} data-reveal style={revealDelay(1)}>
             <span className={styles.eyebrowDot} aria-hidden="true" />
-            Complaint / Get Help
+            Complaints
           </p>
           <h1 id="complaint-hero-heading" className={styles.heading} data-reveal style={revealDelay(2)}>
             Raise a Concern.

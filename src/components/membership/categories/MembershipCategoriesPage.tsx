@@ -1,9 +1,14 @@
+"use client";
+
+import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
   ChevronRight,
   Calendar,
+  Share2,
+  Check,
   Users,
   Briefcase,
   Crown,
@@ -56,6 +61,55 @@ function GreenCheck() {
 }
 
 export default function MembershipCategoriesPage() {
+  const [copiedId, setCopiedId] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const catId = params.get("cat") || params.get("category");
+    if (catId) {
+      const timer = setTimeout(() => {
+        const el = document.getElementById(`category-${catId}`);
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }, 400);
+      return () => clearTimeout(timer);
+    }
+  }, []);
+
+  const handleShare = async (item: (typeof membershipCategorySections)[0]["items"][0]) => {
+    const siteOrigin = "https://hrsjm.org";
+    const shareUrl = `${siteOrigin}/membership/categories?cat=${item.srNo}&share=1`;
+    const shareTitle = `${item.post} - HRSJM Membership`;
+    const shareText = `Join Human Rights and Social Justice Mission (HRSJM) as "${item.post}" (${item.fees} / ${item.duration || item.validity}). Qualification: ${item.qualification}.\n\nApply online:`;
+
+    if (typeof navigator !== "undefined" && navigator.share) {
+      try {
+        await navigator.share({
+          title: shareTitle,
+          text: shareText,
+          url: shareUrl,
+        });
+        return;
+      } catch (err: unknown) {
+        if ((err as Error)?.name === "AbortError") {
+          return;
+        }
+      }
+    }
+
+    // Fallback: Copy to clipboard
+    try {
+      if (typeof navigator !== "undefined" && navigator.clipboard) {
+        await navigator.clipboard.writeText(`${shareText}\n${shareUrl}`);
+        setCopiedId(item.srNo);
+        setTimeout(() => setCopiedId(null), 2500);
+      }
+    } catch {
+      window.prompt("Copy link to share this membership:", `${shareText}\n${shareUrl}`);
+    }
+  };
   return (
     <div className={styles.page}>
       {/* Hero Section */}
@@ -143,14 +197,13 @@ export default function MembershipCategoriesPage() {
                   const isGreenTheme = item.theme === "green";
 
                   return (
-                    <div key={item.srNo} className={styles.itemCard}>
+                    <div key={item.srNo} id={`category-${item.srNo}`} className={styles.itemCard}>
                       {/* Top Row: Icon + Title & Subtitle | Price & Validity */}
                       <div className={styles.itemTopRow}>
                         <div className={styles.itemIdentity}>
                           <div
-                            className={`${styles.itemIconWrap} ${
-                              isGreenTheme ? styles.iconGreen : styles.iconBlue
-                            }`}
+                            className={`${styles.itemIconWrap} ${isGreenTheme ? styles.iconGreen : styles.iconBlue
+                              }`}
                             aria-hidden="true"
                           >
                             <ItemIcon size={19} strokeWidth={2.2} />
@@ -158,12 +211,43 @@ export default function MembershipCategoriesPage() {
                           <div className={styles.itemTitles}>
                             <h3 className={styles.itemPostName}>{item.post}</h3>
                             <p className={styles.itemQualification}>
-                              {item.qualification}
+                              {item.qualification.includes("(") ? (
+                                <>
+                                  <span>{item.qualification.split("(")[0].trim()}</span>
+                                  <span className={styles.itemSubQualification}>
+                                    ({item.qualification.split("(")[1]}
+                                  </span>
+                                </>
+                              ) : (
+                                item.qualification
+                              )}
                             </p>
                           </div>
                         </div>
 
                         <div className={styles.itemPricing}>
+                          <button
+                            type="button"
+                            onClick={() => handleShare(item)}
+                            className={`${styles.pillShareBtn} ${copiedId === item.srNo ? styles.pillShareBtnCopied : ""
+                              }`}
+                            title={`Share ${item.post}`}
+                            aria-label={`Share ${item.post}`}
+                          >
+                            {copiedId === item.srNo ? (
+                              <>
+                                <Check size={13} strokeWidth={2.8} className={styles.pillShareIcon} aria-hidden="true" />
+                                <span className={styles.pillShareDivider} aria-hidden="true" />
+                                <span className={styles.pillShareText}>Copied!</span>
+                              </>
+                            ) : (
+                              <>
+                                <Share2 size={13} strokeWidth={2.4} className={styles.pillShareIcon} aria-hidden="true" />
+                                <span className={styles.pillShareDivider} aria-hidden="true" />
+                                <span className={styles.pillShareText}>Share</span>
+                              </>
+                            )}
+                          </button>
                           <div className={styles.itemPrice}>{item.fees}</div>
                           <div className={styles.itemPriceValidity}>
                             {item.validity}
@@ -256,7 +340,7 @@ export default function MembershipCategoriesPage() {
       <section className={styles.bottomCta} aria-labelledby="bottom-cta-heading">
         <Image
           src="/membership/membership-cta.png"
-          alt=""
+          alt="HRSJM membership categories and appointment entitlements"
           fill
           sizes="100vw"
           className={styles.bottomCtaBg}

@@ -123,7 +123,7 @@ export default function MembershipRenewPage() {
       <section className={styles.hero} aria-labelledby="renew-heading">
         <Image
           src="/membership/membership-hero.png"
-          alt=""
+          alt="Renew HRSJM membership card and validation status online"
           fill
           priority
           sizes="100vw"
@@ -226,7 +226,7 @@ export default function MembershipRenewPage() {
                     className={`${styles.tierBtn} ${isSelected ? styles.tierBtnActive : ""
                       }`}
                   >
-                    {isSelected ? "Selected Tier" : "Select Tier"}
+                    Select Tier
                   </Link>
                 </div>
               );

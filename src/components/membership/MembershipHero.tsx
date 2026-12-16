@@ -20,7 +20,7 @@ export default function MembershipHero() {
     <section className={styles.hero} aria-labelledby="membership-hero-heading">
       <Image
         src="/membership/membership-hero.png"
-        alt=""
+        alt="HRSJM members and social activists working together for human rights"
         fill
         priority
         sizes="100vw"
@@ -48,7 +48,7 @@ export default function MembershipHero() {
             </h1>
 
             <p className={styles.heroDescription}>
-              Become a member of Human Rights &amp; Social Justice Mission and
+              Become a member of Human Rights And Social Justice Mission and
               stand up for human rights, dignity and social justice. Your
               support helps us build a more just, equal and inclusive society.
             </p>

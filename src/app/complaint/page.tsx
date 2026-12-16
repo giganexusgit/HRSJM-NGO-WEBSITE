@@ -1,3 +1,4 @@
+import { createOpenGraph, createTwitter } from "@/lib/seo";
 import type { Metadata } from "next";
 import ComplaintHero from "@/components/complaint/ComplaintHero";
 import SupportOptions from "@/components/complaint/SupportOptions";
@@ -8,9 +9,9 @@ import SupportedStories from "@/components/complaint/SupportedStories";
 import ComplaintCTA from "@/components/complaint/ComplaintCTA";
 
 export const metadata: Metadata = {
-  title: "File a Human Rights Complaint Online | Get Help - HRSJM",
+  title: "File Human Rights Complaint Online | HRSJM",
   description:
-    "File a confidential human rights violation complaint with HRSJM. Get legal advice, community support, and constitutional advocacy for rights violations across India.",
+    "File a confidential human rights complaint with HRSJM. Get free legal advice, citizen support, and constitutional advocacy for violations across India.",
   keywords: [
     "File Human Rights Complaint Online",
     "Human Rights Violation Complaint India",
@@ -23,12 +24,18 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/complaint",
   },
-  openGraph: {
-    title: "File a Human Rights Complaint Online | HRSJM Legal Support",
-    description:
-      "Confidential, secure grievance portal for citizens facing human rights violations, social injustice, or police harassment across India.",
-    url: "https://hrsjm.org/complaint",
-  },
+  openGraph: createOpenGraph({
+    title: "File Human Rights Complaint Online | HRSJM",
+    description: "File a confidential human rights complaint with HRSJM. Get free legal advice, citizen support, and constitutional advocacy for violations across India.",
+    urlPath: "/complaint",
+    image: "/logo.png",
+    imageAlt: "File Human Rights Complaint Online | HRSJM",
+  }),
+  twitter: createTwitter({
+    title: "File Human Rights Complaint Online | HRSJM",
+    description: "File a confidential human rights complaint with HRSJM. Get free legal advice, citizen support, and constitutional advocacy for violations across India.",
+    image: "/logo.png",
+  }),
 };
 
 export default function ComplaintPage() {

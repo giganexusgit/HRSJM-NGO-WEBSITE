@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, MapPin } from "lucide-react";
+import { ArrowRight, Heart, MapPin } from "lucide-react";
 import styles from "./events.module.css";
 
 export type EventItem = {
@@ -13,6 +13,7 @@ export type EventItem = {
   statusType: string;
   image: string;
   href?: string;
+  isDonationEnabled?: boolean;
   action: {
     label: string;
     type: string;
@@ -33,8 +34,15 @@ export default function EventCard({ event }: { event: EventItem }) {
           alt={event.title}
           fill
           sizes="(min-width: 1024px) 432px, (min-width: 640px) 50vw, 100vw"
+          unoptimized={event.image?.startsWith("data:") || event.image?.startsWith("/api/")}
           style={{ objectFit: "cover" }}
         />
+        {event.isDonationEnabled && (
+          <span className={styles.donationBadgeOverMedia}>
+            <Heart size={11} fill="currentColor" aria-hidden="true" />
+            Featured for Donation
+          </span>
+        )}
       </Link>
       <div className={styles.eventBody}>
         <div className={styles.eventTop}>

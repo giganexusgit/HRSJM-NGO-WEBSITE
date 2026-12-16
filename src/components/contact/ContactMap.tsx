@@ -1,9 +1,7 @@
 import styles from "./contact.module.css";
 
 const mapEmbedUrl =
-  "https://www.google.com/maps?q=" +
-  encodeURIComponent("HRSJM, Marol Naka, Andheri East, Mumbai, Maharashtra") +
-  "&output=embed";
+  "https://www.google.com/maps/embed?origin=mfe&pb=!1m2!2m1!1sHRSJM,+Marol+Naka,+Andheri+East,+Mumbai,+Maharashtra";
 
 export default function ContactMap() {
   return (

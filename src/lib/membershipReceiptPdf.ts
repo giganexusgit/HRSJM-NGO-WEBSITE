@@ -64,7 +64,7 @@ export async function generateMembershipReceiptPdfBytes(data: ReceiptPdfData): P
   const headerX = logoDrawn ? margin + 64 : margin;
 
   // Header Typography
-  page.drawText("HUMAN RIGHTS & SOCIAL JUSTICE MISSION", {
+  page.drawText("Human Rights and Social Justice Mission", {
     x: headerX,
     y: y - 28,
     size: 15,
@@ -88,7 +88,7 @@ export async function generateMembershipReceiptPdfBytes(data: ReceiptPdfData): P
     color: SLATE,
   });
 
-  page.drawText("Regd. Under Indian Trusts Act 1882 | NITI Aayog NGO Darpan: MH/2021/0284897 | 80G Certified", {
+  page.drawText("Regd. Under Indian Trusts Act 1882 | 80G Certified", {
     x: headerX,
     y: y - 64,
     size: 7.5,
@@ -339,7 +339,7 @@ export async function generateMembershipReceiptPdfBytes(data: ReceiptPdfData): P
   // Footer Accent Bar & Copyright
   page.drawRectangle({ x: 0, y: 0, width, height: 6, color: GOLD });
   page.drawText(
-    "HUMAN RIGHTS & SOCIAL JUSTICE MISSION • OFFICIAL DIGITAL ACKNOWLEDGMENT • HTTPS://HRSJM.ORG",
+    "Human Rights and Social Justice Mission • OFFICIAL DIGITAL ACKNOWLEDGMENT • HTTPS://HRSJM.ORG",
     {
       x: margin,
       y: 16,

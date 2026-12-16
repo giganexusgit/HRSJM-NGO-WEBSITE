@@ -24,9 +24,7 @@ export async function getCashfreeInstance(): Promise<CashfreeInstance | null> {
     return cashfreeInstance;
   } catch (error) {
     console.error("Failed to load Cashfree Web SDK:", error);
-    throw new Error(
-      "Could not load Cashfree Web Checkout SDK. Please check your network connection."
-    );
+    return null;
   }
 }
 
@@ -36,25 +34,47 @@ export interface LaunchCashfreeOptions {
 }
 
 /**
- * Launches the Cashfree checkout flow for a payment session
+ * Launches the Cashfree checkout flow for a payment session.
+ * Defaults to "_modal" for smooth inline popup checkout.
+ * Provides automatic fallback to Cashfree hosted checkout page if SDK or modal cannot open.
  */
 export async function launchCashfreeCheckout({
   paymentSessionId,
-  redirectTarget = "_self",
+  redirectTarget = "_modal",
 }: LaunchCashfreeOptions): Promise<any> {
   if (!paymentSessionId) {
     throw new Error("Missing Cashfree payment session ID.");
   }
 
-  const cashfree = await getCashfreeInstance();
-  if (!cashfree) {
-    throw new Error(
-      "Cashfree Web SDK could not be initialized in this browser environment."
-    );
+  const isProd =
+    process.env.NEXT_PUBLIC_CASHFREE_MODE?.toLowerCase() === "production";
+  const checkoutDomain = isProd
+    ? "https://payments.cashfree.com"
+    : "https://payments-test.cashfree.com";
+
+  try {
+    const cashfree = await getCashfreeInstance();
+    if (cashfree) {
+      const result: any = await cashfree.checkout({
+        paymentSessionId,
+        redirectTarget,
+      });
+
+      // If user selected _self or result has error/redirect
+      if (redirectTarget === "_self" && (!result || result.error)) {
+        if (typeof window !== "undefined") {
+          window.location.href = `${checkoutDomain}/order/#${encodeURIComponent(paymentSessionId)}`;
+        }
+      }
+
+      return result;
+    }
+  } catch (sdkError) {
+    console.warn("Cashfree Web SDK checkout error, redirecting to hosted checkout:", sdkError);
   }
 
-  return await cashfree.checkout({
-    paymentSessionId,
-    redirectTarget,
-  });
+  // Resilient fallback: Direct redirect to Cashfree hosted order page
+  if (typeof window !== "undefined") {
+    window.location.href = `${checkoutDomain}/order/#${encodeURIComponent(paymentSessionId)}`;
+  }
 }

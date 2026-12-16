@@ -311,10 +311,19 @@
 @media (max-width: 700px) {
   .scriptNote {
     position: static;
-    align-self: flex-end;
-    margin: 2px 0 10px;
-    font-size: 21px;
+    top: auto;
+    right: auto;
+    align-self: center;
+    width: 100%;
+    text-align: center;
+    margin: 22px 0 24px;
+    font-size: clamp(16px, 4.6vw, 20px);
+    white-space: nowrap;
     text-shadow: none;
+  }
+
+  .scriptNote br {
+    display: none;
   }
 }
 
@@ -753,6 +762,53 @@
 .statusSoon {
   background: rgba(250, 210, 92, 0.28);
   color: var(--color-gold-dark);
+}
+
+/* Featured for Donation Badge */
+.donationBadgeOverMedia {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  background: var(--color-gold, #fad25c);
+  color: var(--color-navy-dark, #031d38);
+  font-family: var(--font-body), Arial, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  box-shadow: 0 2px 8px rgba(3, 29, 56, 0.22);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.donationBadgeOverMedia svg {
+  color: var(--color-navy-dark, #031d38);
+  flex-shrink: 0;
+}
+
+.donationBadgeInline {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  background: var(--color-gold, #fad25c);
+  color: var(--color-navy-dark, #031d38);
+  font-family: var(--font-body), Arial, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.donationBadgeInline svg {
+  color: var(--color-navy-dark, #031d38);
+  flex-shrink: 0;
 }
 
 .eventTitle {
@@ -1770,10 +1826,17 @@
   }
 
   .ctaScriptNote {
-    align-self: flex-end;
-    margin-top: 4px;
-    font-size: 22px;
+    align-self: center;
+    width: 100%;
+    text-align: center;
+    margin: 22px 0 6px;
+    font-size: clamp(16px, 4.6vw, 20px);
+    white-space: nowrap;
     text-shadow: none;
+  }
+
+  .ctaScriptNote br {
+    display: none;
   }
 }
 

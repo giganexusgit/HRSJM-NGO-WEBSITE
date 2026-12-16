@@ -1,17 +1,17 @@
 # Design System & Technical Architecture Specification
-## Human Rights & Social Justice Mission (HRSJM) Public Website
+## Human Rights and Social Justice Mission (HRSJM) Public Website
 
 > **Document Version:** 1.0.0  
 > **Target Audience:** Designers, Frontend Engineers, Full-Stack Developers, Product Stakeholders  
 > **Primary Technology Stack:** Next.js 16 (App Router), React 19, TypeScript 5, CSS Modules, Cashfree Web SDK  
-> **Brand Entity:** Human Rights & Social Justice Mission (मानव अधिकार एवं सामाजिक न्याय मिशन)  
+> **Brand Entity:** Human Rights and Social Justice Mission (मानव अधिकार एवं सामाजिक न्याय मिशन)  
 > **Official Domain:** [https://hrsjm.org](https://hrsjm.org)  
 
 ---
 
 ## 1. Executive Summary & Brand Purpose
 
-The **Human Rights & Social Justice Mission (HRSJM)** public web portal is the official digital gateway for a nationwide Indian non-governmental movement advocating constitutional rights, free legal counseling, public interest litigation support, women empowerment, and social justice.
+The **Human Rights and Social Justice Mission (HRSJM)** public web portal is the official digital gateway for a nationwide Indian non-governmental movement advocating constitutional rights, free legal counseling, public interest litigation support, women empowerment, and social justice.
 
 ### Core Objectives
 1. **Constitutional & Legal Education:** Empower Indian citizens across urban and rural demographics with easily digestible legal awareness ("Know Your Rights").
@@ -362,7 +362,7 @@ The website interfaces with the HRSJM Backend REST API (`/api/v1`). To guarantee
 ```typescript
 // Architectural Pattern in src/lib/backendApi.ts
 const LOCAL_BACKEND_URL = "http://localhost:3000/api/v1";
-const PROD_BACKEND_URL  = "http://194.164.151.17:3000/api/v1";
+const PROD_BACKEND_URL  = "http://187.126.121.157/:3000/api/v1";
 
 export async function backendFetch(endpointPath: string, init?: RequestInit): Promise<Response> {
   const primaryBase = getBackendApiUrl();
@@ -455,5 +455,5 @@ Breakpoints:
 
 ---
 
-*Authored by the Google Antigravity Engineering Team for the Human Rights & Social Justice Mission (HRSJM).*
+*Authored by the Google Antigravity Engineering Team for the Human Rights and Social Justice Mission (HRSJM).*
 
