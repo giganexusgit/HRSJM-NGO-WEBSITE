@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react";
 import {
   fetchUpcomingEvents,
   formatEventDate,
+  resolveEffectiveEventStatus,
   resolveEventCoverImage,
   type BackendEvent,
 } from "@/lib/backendApi";
@@ -18,27 +19,34 @@ export default async function UpcomingEvents({
 
   if (!initialEvents) {
     try {
-      const data = await fetchUpcomingEvents({ status: "UPCOMING", limit: 50 });
-      if (data.items && data.items.length > 0) {
-        events = data.items.map((event: BackendEvent) => ({
-          id: event.id,
-          title: event.title,
-          description:
-            event.short_information ||
-            event.description ||
-            "Join our community initiative for human rights and public welfare.",
-          date: formatEventDate(event.start_at),
-          location: event.location || event.address || "India",
-          status: "Upcoming",
-          statusType: "open",
-          image: resolveEventCoverImage(event.cover_image_url, event.category, event.id),
-          action: {
-            label: "View Details",
-            type: "link",
-          },
-          href: `/events/${event.id}`,
-          isDonationEnabled: Boolean(event.is_donation_enabled),
-        }));
+      const data = await fetchUpcomingEvents({ limit: 50 });
+      const active = (data.items || []).filter((event: BackendEvent) => {
+        const eff = resolveEffectiveEventStatus(event);
+        return eff === "UPCOMING" || eff === "ONGOING";
+      });
+      if (active.length > 0) {
+        events = active.map((event: BackendEvent) => {
+          const eff = resolveEffectiveEventStatus(event);
+          return {
+            id: event.id,
+            title: event.title,
+            description:
+              event.short_information ||
+              event.description ||
+              "Join our community initiative for human rights and public welfare.",
+            date: formatEventDate(event.start_at),
+            location: event.location || event.address || "India",
+            status: eff === "ONGOING" ? "Ongoing" : "Upcoming",
+            statusType: "open",
+            image: resolveEventCoverImage(event.cover_image_url, event.category, event.id),
+            action: {
+              label: "View Details",
+              type: "link",
+            },
+            href: `/events/${event.id}`,
+            isDonationEnabled: Boolean(event.is_donation_enabled),
+          };
+        });
       }
     } catch (err) {
       console.warn("Could not fetch upcoming events from database:", err);

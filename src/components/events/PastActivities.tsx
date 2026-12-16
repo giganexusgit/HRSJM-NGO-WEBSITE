@@ -12,7 +12,7 @@ import {
 } from "react";
 import ActivityCard, { type ActivityItem } from "./ActivityCard";
 import Icon from "@/components/ui/Icon";
-import { formatEventDate, resolveEventCoverImage } from "@/lib/backendApi";
+import { formatEventDate, resolveEffectiveEventStatus, resolveEventCoverImage } from "@/lib/backendApi";
 import styles from "./events.module.css";
 
 const DRIFT_CARDS_PER_SECOND = 1 / 5; // Gently drift 1 card every 5 seconds
@@ -45,13 +45,16 @@ export default function PastActivities({
     let isMounted = true;
     async function loadPastEvents() {
       try {
-        const res = await fetch("/api/events?status=COMPLETED&limit=50", {
+        const res = await fetch("/api/events?limit=50", {
           cache: "no-store",
         });
         if (!res.ok) return;
         const data = await res.json();
         if (data.success && Array.isArray(data.items)) {
-          const mapped: ActivityItem[] = data.items.map((event: any) => ({
+          const completed = data.items.filter(
+            (event: any) => resolveEffectiveEventStatus(event) === "COMPLETED"
+          );
+          const mapped: ActivityItem[] = completed.map((event: any) => ({
             id: event.id,
             title: event.title,
             subtitle: event.short_information || event.description?.slice(0, 80) || undefined,

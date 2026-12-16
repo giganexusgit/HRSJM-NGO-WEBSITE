@@ -4,6 +4,7 @@ import { Calendar, MapPin, Heart } from "lucide-react";
 import {
   fetchUpcomingEvents,
   formatEventDate,
+  resolveEffectiveEventStatus,
   resolveEventCoverImage,
   type BackendEvent,
 } from "@/lib/backendApi";
@@ -19,21 +20,20 @@ export default async function FeaturedEvent({
   if (initialEvent === undefined) {
     try {
       const data = await fetchUpcomingEvents({ limit: 50 });
-      if (data.items && data.items.length > 0) {
+      const activeItems = (data.items || []).filter((i: BackendEvent) => {
+        const eff = resolveEffectiveEventStatus(i);
+        return eff === "UPCOMING" || eff === "ONGOING";
+      });
+      if (activeItems.length > 0) {
         // Prioritize the event specifically tagged as Featured in Admin WebApp
-        const explicitlyFeatured = data.items.find((item: BackendEvent) =>
+        const explicitlyFeatured = activeItems.find((item: BackendEvent) =>
           item.tags && Array.isArray(item.tags) && item.tags.some((t: string) => {
             const clean = t.trim().toLowerCase();
             return clean === "featured" || clean === "featured event";
           })
         );
 
-        if (explicitlyFeatured) {
-          featuredEvent = explicitlyFeatured;
-        } else {
-          // Fallback to first upcoming event if none explicitly tagged
-          featuredEvent = data.items.find((i: BackendEvent) => i.status === "UPCOMING") || data.items[0];
-        }
+        featuredEvent = explicitlyFeatured || activeItems[0];
       }
     } catch (err) {
       console.warn("Could not fetch featured event from database:", err);

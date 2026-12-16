@@ -1232,6 +1232,39 @@ export function resolveEventCoverImage(
   return "/images/events-child-rights-workshop.jpg";
 }
 
+export type EffectiveEventStatus = "UPCOMING" | "ONGOING" | "COMPLETED";
+
+/**
+ * Compute dynamic event status from start_at / end_at relative to current time.
+ * Respects explicit COMPLETED / CANCELLED status set in the admin panel.
+ */
+export function resolveEffectiveEventStatus(
+  event: Pick<BackendEvent, "status" | "start_at" | "end_at" | "all_day">,
+  nowMs: number = Date.now()
+): EffectiveEventStatus {
+  const raw = (event.status || "").toUpperCase();
+  if (raw === "COMPLETED" || raw === "CANCELLED") {
+    return "COMPLETED";
+  }
+
+  const startMs = event.start_at ? Date.parse(event.start_at) : NaN;
+  const endMs = event.end_at ? Date.parse(event.end_at) : NaN;
+
+  if (!Number.isNaN(endMs)) {
+    if (nowMs > endMs) return "COMPLETED";
+    if (!Number.isNaN(startMs) && nowMs >= startMs) return "ONGOING";
+    return "UPCOMING";
+  }
+
+  if (!Number.isNaN(startMs)) {
+    const cutoff = event.all_day ? startMs + 24 * 60 * 60 * 1000 : startMs;
+    if (nowMs > cutoff) return "COMPLETED";
+    return "UPCOMING";
+  }
+
+  return raw === "ONGOING" ? "ONGOING" : "UPCOMING";
+}
+
 /**
  * Fetch approved & active upcoming events directly from the central database API.
  * Automatically excludes past events, draft, rejected, cancelled or deleted events.
@@ -1268,16 +1301,21 @@ export async function fetchUpcomingEvents(params?: {
     if (res.ok) {
       const json = await res.json();
       const data = json?.data || json;
-      const items: BackendEvent[] = Array.isArray(data?.items)
+      const rawItems: BackendEvent[] = Array.isArray(data?.items)
         ? data.items
         : Array.isArray(data)
           ? data
           : [];
 
+      const requestedStatus = params?.status && params.status !== "ALL" ? params.status.toUpperCase() : null;
+      const items = requestedStatus
+        ? rawItems.filter((ev) => resolveEffectiveEventStatus(ev) === requestedStatus)
+        : rawItems;
+
       return {
         items,
         stats: data?.stats,
-        totalCount: typeof data?.totalCount === "number" ? data.totalCount : items.length,
+        totalCount: requestedStatus ? items.length : (typeof data?.totalCount === "number" ? data.totalCount : items.length),
         page: data?.page || 1,
         limit: data?.limit || 50,
       };

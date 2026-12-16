@@ -9,7 +9,7 @@ import {
   Search,
   X,
 } from "lucide-react";
-import { formatEventDate, resolveEventCoverImage, type BackendEvent } from "@/lib/backendApi";
+import { formatEventDate, resolveEffectiveEventStatus, resolveEventCoverImage, type BackendEvent } from "@/lib/backendApi";
 import EventCard, { type EventItem } from "./EventCard";
 import shared from "./events.module.css";
 import styles from "./allEvents.module.css";
@@ -41,9 +41,9 @@ export default function AllEventsListing() {
           const mappedDbEvents: AllEventsItem[] = data.items.map((event: BackendEvent) => {
             const rawCat = (event.category || "Community").trim();
             const category = rawCat.charAt(0).toUpperCase() + rawCat.slice(1);
-            const rawStatus = (event.status || "").toUpperCase();
-            const isUpcoming = rawStatus === "UPCOMING";
-            const isOngoing = rawStatus === "ONGOING";
+            const effStatus = resolveEffectiveEventStatus(event);
+            const isUpcoming = effStatus === "UPCOMING";
+            const isOngoing = effStatus === "ONGOING";
             return {
               id: event.id,
               title: event.title,

@@ -12,6 +12,7 @@ import EventsCTA from "@/components/events/EventsCTA";
 import {
   fetchUpcomingEvents,
   formatEventDate,
+  resolveEffectiveEventStatus,
   resolveEventCoverImage,
   type BackendEvent,
 } from "@/lib/backendApi";
@@ -71,15 +72,19 @@ async function EventsDynamicContent() {
   let upcomingEventItems: EventItem[] = [];
 
   try {
-    // Parallelize requests to backend API instead of waterfalls
-    const [upcomingData, completedData] = await Promise.all([
-      fetchUpcomingEvents({ status: "UPCOMING", limit: 50 }),
-      fetchUpcomingEvents({ status: "COMPLETED", limit: 6 }),
-    ]);
+    const allEventsData = await fetchUpcomingEvents({ limit: 50 });
+    const allItems = allEventsData.items || [];
+    const activeItems = allItems.filter((item: BackendEvent) => {
+      const eff = resolveEffectiveEventStatus(item);
+      return eff === "UPCOMING" || eff === "ONGOING";
+    });
+    const completedItems = allItems
+      .filter((item: BackendEvent) => resolveEffectiveEventStatus(item) === "COMPLETED")
+      .slice(0, 6);
 
-    // 1. Process featured event from upcoming items
-    if (upcomingData.items && upcomingData.items.length > 0) {
-      const explicitlyFeatured = upcomingData.items.find(
+    // 1. Process featured event from active (upcoming/ongoing) items
+    if (activeItems.length > 0) {
+      const explicitlyFeatured = activeItems.find(
         (item: BackendEvent) =>
           item.tags &&
           Array.isArray(item.tags) &&
@@ -88,7 +93,7 @@ async function EventsDynamicContent() {
             return clean === "featured" || clean === "featured event";
           })
       );
-      const rawFeatured = explicitlyFeatured || upcomingData.items[0];
+      const rawFeatured = explicitlyFeatured || activeItems[0];
       if (rawFeatured) {
         featuredEvent = {
           ...rawFeatured,
@@ -100,34 +105,37 @@ async function EventsDynamicContent() {
         };
       }
 
-      upcomingEventItems = upcomingData.items.map((event: BackendEvent) => ({
-        id: event.id,
-        title: event.title,
-        description:
-          event.short_information ||
-          event.description ||
-          "Join our community initiative for human rights and public welfare.",
-        date: formatEventDate(event.start_at),
-        location: event.location || event.address || "India",
-        status: "Upcoming",
-        statusType: "open",
-        image: resolveEventCoverImage(
-          event.cover_image_url,
-          event.category,
-          event.id
-        ),
-        action: {
-          label: "View Details",
-          type: "link",
-        },
-        href: `/events/${event.id}`,
-        isDonationEnabled: Boolean(event.is_donation_enabled),
-      }));
+      upcomingEventItems = activeItems.map((event: BackendEvent) => {
+        const eff = resolveEffectiveEventStatus(event);
+        return {
+          id: event.id,
+          title: event.title,
+          description:
+            event.short_information ||
+            event.description ||
+            "Join our community initiative for human rights and public welfare.",
+          date: formatEventDate(event.start_at),
+          location: event.location || event.address || "India",
+          status: eff === "ONGOING" ? "Ongoing" : "Upcoming",
+          statusType: "open",
+          image: resolveEventCoverImage(
+            event.cover_image_url,
+            event.category,
+            event.id
+          ),
+          action: {
+            label: "View Details",
+            type: "link",
+          },
+          href: `/events/${event.id}`,
+          isDonationEnabled: Boolean(event.is_donation_enabled),
+        };
+      });
     }
 
-    // 2. Process completed events for past activities
-    if (completedData.items && completedData.items.length > 0) {
-      pastActivities = completedData.items.map((event) => ({
+    // 2. Process completed / past events for past activities
+    if (completedItems.length > 0) {
+      pastActivities = completedItems.map((event) => ({
         id: event.id,
         title: event.title,
         subtitle:
