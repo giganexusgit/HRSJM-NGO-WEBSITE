@@ -27,6 +27,8 @@ export interface Step3Data {
   addressProof: DocumentUploadItem;
   qualification: DocumentUploadItem;
   photograph?: DocumentUploadItem;
+  signature?: DocumentUploadItem;
+  paymentScreenshot?: DocumentUploadItem;
   agreePrivacy: boolean;
   agreeTerms: boolean;
   agreePledge: boolean;
@@ -47,12 +49,23 @@ export default function Step3DocumentUpload({
   onNext,
   errors,
 }: Step3Props) {
+  const browsePhotoRef = useRef<HTMLInputElement>(null);
   const browseIdRef = useRef<HTMLInputElement>(null);
+  const browseSigRef = useRef<HTMLInputElement>(null);
   const browseAddrRef = useRef<HTMLInputElement>(null);
+  const browsePayRef = useRef<HTMLInputElement>(null);
   const browseQualRef = useRef<HTMLInputElement>(null);
 
+  type DocFieldKey =
+    | "photograph"
+    | "idProof"
+    | "signature"
+    | "addressProof"
+    | "paymentScreenshot"
+    | "qualification";
+
   const handleFile = async (
-    field: "idProof" | "addressProof" | "qualification",
+    field: DocFieldKey,
     e: ChangeEvent<HTMLInputElement>
   ) => {
     const file = e.target.files?.[0];
@@ -111,7 +124,7 @@ export default function Step3DocumentUpload({
     }
   };
 
-  const handleRemove = (field: "idProof" | "addressProof" | "qualification") => {
+  const handleRemove = (field: DocFieldKey) => {
     onChange(field, {
       file: null,
       name: "",
@@ -157,10 +170,10 @@ export default function Step3DocumentUpload({
             </span>
             <div className={styles.docMetaText}>
               <h3 className={styles.docTitle}>
-                Identity Proof (Aadhaar Card)
+                Full Aadhaar Card (Front and Back)
               </h3>
               <p className={styles.docSubtitle}>
-                Aadhaar Card, PAN Card or Passport
+                Aadhaar Card (Front &amp; Back) — PDF, JPG or PNG
               </p>
               {errors.idProof && (
                 <p className={styles.fieldError} role="alert">
@@ -249,10 +262,10 @@ export default function Step3DocumentUpload({
             </span>
             <div className={styles.docMetaText}>
               <h3 className={styles.docTitle}>
-                Address Proof
+                Current Electricity Bill
               </h3>
               <p className={styles.docSubtitle}>
-                Electricity Bill, Rent Agreement or Bank Statement
+                Current Electricity Bill — PDF, JPG or PNG
               </p>
               {errors.addressProof && (
                 <p className={styles.fieldError} role="alert">
@@ -326,6 +339,108 @@ export default function Step3DocumentUpload({
                   </button>
                 </div>
               </>
+            )}
+          </div>
+        </div>
+
+        {/* Document 4: Recent Passport Size Photograph */}
+        <div className={`${styles.docCard} ${errors.photograph ? styles.docCardError : ""}`}>
+          <div className={styles.docCardMeta}>
+            <span className={styles.docNumberBadge} aria-hidden="true">4</span>
+            <div className={styles.docMetaText}>
+              <h3 className={styles.docTitle}>Recent Passport Size Photograph</h3>
+              <p className={styles.docSubtitle}>JPG or PNG (Max 5MB)</p>
+            </div>
+          </div>
+          <div className={styles.docUploadBox}>
+            <input ref={browsePhotoRef} type="file" accept=".jpg,.jpeg,.png" style={{ display: "none" }} onChange={(e) => handleFile("photograph", e)} />
+            {data.photograph?.file ? (
+              <div className={styles.docUploadedState}>
+                <div className={styles.docUploadedFile}>
+                  <CheckCircle2 size={20} className={styles.docCheckIcon} />
+                  <div>
+                    <span className={styles.docUploadedFileName}>{data.photograph.name}</span>
+                    <span className={styles.docUploadedFileSize}>({formatSize(data.photograph.size)})</span>
+                  </div>
+                </div>
+                <button type="button" className={styles.photoRemoveBtn} onClick={() => handleRemove("photograph")} title="Remove document">
+                  <Trash2 size={16} /> Remove
+                </button>
+              </div>
+            ) : (
+              <div className={styles.docActions}>
+                <button type="button" className={styles.docActionBtn} onClick={() => browsePhotoRef.current?.click()}>
+                  <FileText size={14} /> Browse Photo
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Document 5: Applicant Signature (Image) */}
+        <div className={`${styles.docCard} ${errors.signature ? styles.docCardError : ""}`}>
+          <div className={styles.docCardMeta}>
+            <span className={styles.docNumberBadge} aria-hidden="true">5</span>
+            <div className={styles.docMetaText}>
+              <h3 className={styles.docTitle}>Applicant Signature (Image)</h3>
+              <p className={styles.docSubtitle}>JPG or PNG (Max 5MB)</p>
+            </div>
+          </div>
+          <div className={styles.docUploadBox}>
+            <input ref={browseSigRef} type="file" accept=".jpg,.jpeg,.png" style={{ display: "none" }} onChange={(e) => handleFile("signature", e)} />
+            {data.signature?.file ? (
+              <div className={styles.docUploadedState}>
+                <div className={styles.docUploadedFile}>
+                  <CheckCircle2 size={20} className={styles.docCheckIcon} />
+                  <div>
+                    <span className={styles.docUploadedFileName}>{data.signature.name}</span>
+                    <span className={styles.docUploadedFileSize}>({formatSize(data.signature.size)})</span>
+                  </div>
+                </div>
+                <button type="button" className={styles.photoRemoveBtn} onClick={() => handleRemove("signature")} title="Remove document">
+                  <Trash2 size={16} /> Remove
+                </button>
+              </div>
+            ) : (
+              <div className={styles.docActions}>
+                <button type="button" className={styles.docActionBtn} onClick={() => browseSigRef.current?.click()}>
+                  <FileText size={14} /> Browse Signature
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Document 6: Membership Fee Payment Screenshot */}
+        <div className={`${styles.docCard} ${errors.paymentScreenshot ? styles.docCardError : ""}`}>
+          <div className={styles.docCardMeta}>
+            <span className={styles.docNumberBadge} aria-hidden="true">6</span>
+            <div className={styles.docMetaText}>
+              <h3 className={styles.docTitle}>Membership Fee Payment Screenshot</h3>
+              <p className={styles.docSubtitle}>PDF, JPG or PNG (Max 5MB)</p>
+            </div>
+          </div>
+          <div className={styles.docUploadBox}>
+            <input ref={browsePayRef} type="file" accept=".pdf,.jpg,.jpeg,.png" style={{ display: "none" }} onChange={(e) => handleFile("paymentScreenshot", e)} />
+            {data.paymentScreenshot?.file ? (
+              <div className={styles.docUploadedState}>
+                <div className={styles.docUploadedFile}>
+                  <CheckCircle2 size={20} className={styles.docCheckIcon} />
+                  <div>
+                    <span className={styles.docUploadedFileName}>{data.paymentScreenshot.name}</span>
+                    <span className={styles.docUploadedFileSize}>({formatSize(data.paymentScreenshot.size)})</span>
+                  </div>
+                </div>
+                <button type="button" className={styles.photoRemoveBtn} onClick={() => handleRemove("paymentScreenshot")} title="Remove document">
+                  <Trash2 size={16} /> Remove
+                </button>
+              </div>
+            ) : (
+              <div className={styles.docActions}>
+                <button type="button" className={styles.docActionBtn} onClick={() => browsePayRef.current?.click()}>
+                  <FileText size={14} /> Browse Screenshot
+                </button>
+              </div>
             )}
           </div>
         </div>

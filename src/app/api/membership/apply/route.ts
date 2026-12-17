@@ -39,6 +39,12 @@ export async function POST(request: Request) {
       qualificationUri,
       photoName,
       photoUri,
+      photographName,
+      photographUri,
+      signatureName,
+      signatureUri,
+      paymentScreenshotName,
+      paymentScreenshotUri,
       avatarUrl,
       agreePrivacy,
       agreeTerms,
@@ -144,25 +150,57 @@ export async function POST(request: Request) {
     );
 
     // 3. Prepare structured documents array compatible with backend & admin portal
+    const resolvedPhotoName = photographName || photoName;
+    const resolvedPhotoUri = photographUri || photoUri || avatarUrl;
     const documents = [
+      resolvedPhotoName || resolvedPhotoUri
+        ? {
+            id: "photograph",
+            title: "Recent Passport Size Photograph",
+            fileName: resolvedPhotoName || "passport_photograph.jpg",
+            fileSize: "850 KB",
+            type: "PHOTOGRAPH",
+            uri: resolvedPhotoUri || undefined,
+          }
+        : null,
       idProofName
         ? {
-            id: "id-proof",
-            title: "Identity Proof (Aadhar Card)",
+            id: "aadhaar-card",
+            title: "Full Aadhaar Card (Front and Back)",
             fileName: idProofName,
             fileSize: "1.5 MB",
-            type: "ID_PROOF",
+            type: "AADHAAR_CARD",
             uri: idProofUri || undefined,
+          }
+        : null,
+      signatureName
+        ? {
+            id: "signature",
+            title: "Applicant Signature (Image)",
+            fileName: signatureName,
+            fileSize: "450 KB",
+            type: "SIGNATURE",
+            uri: signatureUri || undefined,
           }
         : null,
       addressProofName
         ? {
-            id: "address-proof",
-            title: "Address Proof",
+            id: "electricity-bill",
+            title: "Current Electricity Bill",
             fileName: addressProofName,
             fileSize: "1.8 MB",
-            type: "ADDRESS_PROOF",
+            type: "ELECTRICITY_BILL",
             uri: addressProofUri || undefined,
+          }
+        : null,
+      paymentScreenshotName
+        ? {
+            id: "payment-screenshot",
+            title: "Membership Fee Payment Screenshot",
+            fileName: paymentScreenshotName,
+            fileSize: "650 KB",
+            type: "PAYMENT_SCREENSHOT",
+            uri: paymentScreenshotUri || undefined,
           }
         : null,
       qualificationName
@@ -173,16 +211,6 @@ export async function POST(request: Request) {
             fileSize: "1.2 MB",
             type: "QUALIFICATION",
             uri: qualificationUri || undefined,
-          }
-        : null,
-      photoName
-        ? {
-            id: "photograph",
-            title: "Applicant Photograph (Profile Photo)",
-            fileName: photoName,
-            fileSize: "850 KB",
-            type: "PHOTOGRAPH",
-            uri: photoUri || avatarUrl || undefined,
           }
         : null,
     ].filter(Boolean);

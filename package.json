@@ -12,7 +12,7 @@
     "@cashfreepayments/cashfree-js": "^1.0.7",
     "@emailjs/browser": "^5.0.3",
     "@types/pg": "^8.23.1",
-    "lucide-react": "^1.48.0",
+    "lucide-react": "^1.94.0",
     "next": "16.3.6",
     "nodemailer": "^10.6.0",
     "pdf-lib": "^1.17.1",

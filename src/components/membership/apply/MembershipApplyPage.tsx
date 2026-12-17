@@ -4,9 +4,10 @@ import { useEffect, useState, useRef, Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, ClipboardList, FileText } from "lucide-react";
 import ProgressIndicator from "./ProgressIndicator";
 import MembershipSummaryCard from "./MembershipSummaryCard";
+import OfficialMembershipForm from "./OfficialMembershipForm";
 import Step1PersonalInfo, { type Step1Data } from "./Step1PersonalInfo";
 import Step2AddressDetails, { type Step2Data } from "./Step2AddressDetails";
 import Step3DocumentUpload, {
@@ -79,6 +80,9 @@ function MembershipApplyContent() {
     };
   }, []);
 
+  // Form view mode: online 4-step application or official printable form
+  const [formMode, setFormMode] = useState<"online" | "official">("online");
+
   // Current Step (1, 2, 3, or 4)
   const [currentStep, setCurrentStep] = useState<1 | 2 | 3 | 4>(1);
 
@@ -114,6 +118,8 @@ function MembershipApplyContent() {
     addressProof: emptyDoc,
     qualification: emptyDoc,
     photograph: emptyDoc,
+    signature: emptyDoc,
+    paymentScreenshot: emptyDoc,
     agreePrivacy: false,
     agreeTerms: false,
     agreePledge: false,
@@ -524,6 +530,12 @@ function MembershipApplyContent() {
         addressProofUri: step3Data.addressProof.dataUrl,
         qualificationName: step3Data.qualification.name,
         qualificationUri: step3Data.qualification.dataUrl,
+        photographName: step3Data.photograph?.name,
+        photographUri: step3Data.photograph?.dataUrl,
+        signatureName: step3Data.signature?.name,
+        signatureUri: step3Data.signature?.dataUrl,
+        paymentScreenshotName: step3Data.paymentScreenshot?.name,
+        paymentScreenshotUri: step3Data.paymentScreenshot?.dataUrl,
         photoName: step1Data.photoFile ? step1Data.photoFile.name : (step1Data.photoPreview ? "applicant_photograph.jpg" : undefined),
         photoUri: step1Data.photoPreview || undefined,
         avatarUrl: step1Data.photoPreview || undefined,
@@ -748,7 +760,52 @@ function MembershipApplyContent() {
       <main className={styles.mainContent}>
         <div className={styles.container}>
           <div className={styles.cardContainer}>
-            {/* Four-Step Progress Indicator */}
+            {/* View Mode Switcher */}
+            <div className={styles.modeSwitcher} role="tablist" aria-label="Membership form view">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={formMode === "online"}
+                className={`${styles.modeTab} ${formMode === "online" ? styles.modeTabActive : ""}`}
+                onClick={() => setFormMode("online")}
+              >
+                <ClipboardList size={16} />
+                <span>Online Application Form</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={formMode === "official"}
+                className={`${styles.modeTab} ${formMode === "official" ? styles.modeTabActive : ""}`}
+                onClick={() => setFormMode("official")}
+              >
+                <FileText size={16} />
+                <span>Official Membership Form (View &amp; Print)</span>
+              </button>
+            </div>
+
+            {formMode === "official" ? (
+              <OfficialMembershipForm
+                initialData={{
+                  fullName: step1Data.fullName,
+                  dob: step1Data.dob,
+                  gender: step1Data.gender,
+                  phone: step1Data.phone,
+                  email: step1Data.email,
+                  address1: step2Data.address1,
+                  address2: step2Data.address2,
+                  city: step2Data.city,
+                  state: step2Data.state,
+                  pincode: step2Data.pincode,
+                  policeStation: step2Data.policeStation,
+                  photoPreview: step1Data.photoPreview,
+                  postName: selectedPackage.item.post,
+                  paymentMode: step4Data.paymentMode,
+                }}
+              />
+            ) : (
+              <>
+                {/* Four-Step Progress Indicator */}
             <ProgressIndicator
               currentStep={currentStep}
               onStepClick={(step) => {
@@ -850,6 +907,8 @@ function MembershipApplyContent() {
                 submitting={submitting}
                 errors={step4Errors}
               />
+            )}
+              </>
             )}
           </div>
         </div>
