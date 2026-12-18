@@ -344,7 +344,21 @@ function MembershipApplyContent() {
   const validateStep3 = (): boolean => {
     const errors: Record<string, string> = {};
 
-    // Document uploads are optional
+    if (!step3Data.photograph?.file && !step3Data.photograph?.dataUrl) {
+      errors.photograph = "Please upload your Recent Passport Size Photograph.";
+    }
+    if (!step3Data.idProof?.file && !step3Data.idProof?.dataUrl) {
+      errors.idProof = "Please upload your Full Aadhaar Card (Front & Back).";
+    }
+    if (!step3Data.signature?.file && !step3Data.signature?.dataUrl) {
+      errors.signature = "Please upload your Applicant Signature (Photo).";
+    }
+    if (!step3Data.addressProof?.file && !step3Data.addressProof?.dataUrl) {
+      errors.addressProof = "Please upload your Current Electricity Bill (Address Proof).";
+    }
+    if (!step3Data.paymentScreenshot?.file && !step3Data.paymentScreenshot?.dataUrl) {
+      errors.paymentScreenshot = "Please upload your Membership Fee Payment Screenshot.";
+    }
 
     if (!step3Data.agreePrivacy) {
       errors.agreePrivacy = "Please agree to the Privacy Policy.";
@@ -525,16 +539,22 @@ function MembershipApplyContent() {
         country: step2Data.country,
         policeStation: step2Data.policeStation,
         idProofName: step3Data.idProof.name,
+        idProofSize: step3Data.idProof.size,
         idProofUri: step3Data.idProof.dataUrl,
         addressProofName: step3Data.addressProof.name,
+        addressProofSize: step3Data.addressProof.size,
         addressProofUri: step3Data.addressProof.dataUrl,
         qualificationName: step3Data.qualification.name,
+        qualificationSize: step3Data.qualification.size,
         qualificationUri: step3Data.qualification.dataUrl,
         photographName: step3Data.photograph?.name,
+        photographSize: step3Data.photograph?.size,
         photographUri: step3Data.photograph?.dataUrl,
         signatureName: step3Data.signature?.name,
+        signatureSize: step3Data.signature?.size,
         signatureUri: step3Data.signature?.dataUrl,
         paymentScreenshotName: step3Data.paymentScreenshot?.name,
+        paymentScreenshotSize: step3Data.paymentScreenshot?.size,
         paymentScreenshotUri: step3Data.paymentScreenshot?.dataUrl,
         photoName: step1Data.photoFile ? step1Data.photoFile.name : (step1Data.photoPreview ? "applicant_photograph.jpg" : undefined),
         photoUri: step1Data.photoPreview || undefined,

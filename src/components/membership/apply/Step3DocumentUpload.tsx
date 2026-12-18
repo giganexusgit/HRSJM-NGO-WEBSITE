@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, type ChangeEvent, type FormEvent } from "react";
+import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -64,39 +64,66 @@ export default function Step3DocumentUpload({
     | "paymentScreenshot"
     | "qualification";
 
+  const [localErrors, setLocalErrors] = useState<Partial<Record<DocFieldKey, string>>>({});
+
+  const clearLocalError = (field: DocFieldKey) => {
+    setLocalErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  };
+
   const handleFile = async (
     field: DocFieldKey,
-    e: ChangeEvent<HTMLInputElement>
+    e: ChangeEvent<HTMLInputElement>,
+    imageOnly = false
   ) => {
     const file = e.target.files?.[0];
+    e.target.value = "";
     if (!file) return;
 
-    const validTypes = [
-      "application/pdf",
-      "image/jpeg",
-      "image/png",
-      "image/webp",
-      "image/jpg",
-    ];
-    if (
-      !validTypes.includes(file.type) &&
-      !file.name.match(/\.(pdf|jpg|jpeg|png|webp)$/i)
-    ) {
-      alert("Please upload a valid file format (PDF, JPG, or PNG).");
+    const imageTypes = ["image/jpeg", "image/jpg", "image/png"];
+    const pdfTypes = ["application/pdf"];
+    const isImage =
+      imageTypes.includes(file.type) || /\.(jpg|jpeg|png)$/i.test(file.name);
+    const isPdf =
+      pdfTypes.includes(file.type) || /\.pdf$/i.test(file.name);
+
+    if (imageOnly && !isImage) {
+      setLocalErrors((prev) => ({
+        ...prev,
+        [field]: "Invalid file format. Please upload a JPG or PNG image.",
+      }));
       return;
     }
 
-    const isPdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
+    if (!imageOnly && !isImage && !isPdf) {
+      setLocalErrors((prev) => ({
+        ...prev,
+        [field]: "Invalid file format. Please upload a PDF, JPG, or PNG file.",
+      }));
+      return;
+    }
 
     if (isPdf && file.size > 2 * 1024 * 1024) {
-      alert("PDF document size must not exceed 2MB. Please upload a smaller PDF or a photo (JPG/PNG) of the document.");
+      setLocalErrors((prev) => ({
+        ...prev,
+        [field]: "PDF size must not exceed 2MB. Please upload a smaller PDF or a JPG/PNG image.",
+      }));
       return;
     }
 
-    if (!isPdf && file.size > 12 * 1024 * 1024) {
-      alert("Image file size exceeds 12MB limit. Please choose a smaller photo.");
+    if (!isPdf && file.size > 5 * 1024 * 1024) {
+      setLocalErrors((prev) => ({
+        ...prev,
+        [field]: "Image size must not exceed 5MB. Please choose a smaller file.",
+      }));
       return;
     }
+
+    clearLocalError(field);
 
     try {
       const { dataUrl, size } = await compressImageToDataUrl(file, {
@@ -125,6 +152,7 @@ export default function Step3DocumentUpload({
   };
 
   const handleRemove = (field: DocFieldKey) => {
+    clearLocalError(field);
     onChange(field, {
       file: null,
       name: "",
@@ -154,31 +182,72 @@ export default function Step3DocumentUpload({
       <div className={styles.stepHeader}>
         <h2 className={styles.sectionHeading}>Documents &amp; Declarations</h2>
         <p className={styles.sectionSubtitle}>
-          Please upload supporting documents (optional).
+          Please upload all five mandatory documents to complete your membership application.
         </p>
       </div>
 
       <div className={styles.docCardsList}>
-        {/* Document 1: Identity Proof */}
+        {/* Document 1: Recent Passport Size Photograph */}
+        <div className={`${styles.docCard} ${(localErrors.photograph || errors.photograph) ? styles.docCardError : ""}`}>
+          <div className={styles.docCardMeta}>
+            <span className={styles.docNumberBadge} aria-hidden="true">1</span>
+            <div className={styles.docMetaText}>
+              <h3 className={styles.docTitle}>
+                Recent Passport Size Photograph <span className={styles.fieldRequired}>* Required</span>
+              </h3>
+              <p className={styles.docSubtitle}>JPG or PNG (Max 5MB)</p>
+              {(localErrors.photograph || errors.photograph) && (
+                <p className={styles.fieldError} role="alert">
+                  <AlertCircle size={12} strokeWidth={2} />
+                  {localErrors.photograph || errors.photograph}
+                </p>
+              )}
+            </div>
+          </div>
+          <div className={styles.docUploadBox}>
+            <input ref={browsePhotoRef} type="file" accept=".jpg,.jpeg,.png" style={{ display: "none" }} onChange={(e) => handleFile("photograph", e, true)} />
+            {data.photograph?.file ? (
+              <div className={styles.docUploadedState}>
+                <div className={styles.docUploadedFile}>
+                  <CheckCircle2 size={20} className={styles.docCheckIcon} />
+                  <div>
+                    <span className={styles.docUploadedFileName}>{data.photograph.name}</span>
+                    <span className={styles.docUploadedFileSize}>({formatSize(data.photograph.size)})</span>
+                  </div>
+                </div>
+                <button type="button" className={styles.photoRemoveBtn} onClick={() => handleRemove("photograph")} title="Remove document">
+                  <Trash2 size={16} /> Remove
+                </button>
+              </div>
+            ) : (
+              <div className={styles.docActions}>
+                <button type="button" className={styles.docActionBtn} onClick={() => browsePhotoRef.current?.click()}>
+                  <FileText size={14} /> Browse Photo
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Document 2: Full Aadhaar Card (Front & Back) */}
         <div
-          className={`${styles.docCard} ${errors.idProof ? styles.docCardError : ""
-            }`}
+          className={`${styles.docCard} ${(localErrors.idProof || errors.idProof) ? styles.docCardError : ""}`}
         >
           <div className={styles.docCardMeta}>
             <span className={styles.docNumberBadge} aria-hidden="true">
-              1
+              2
             </span>
             <div className={styles.docMetaText}>
               <h3 className={styles.docTitle}>
-                Full Aadhaar Card (Front and Back)
+                Full Aadhaar Card (Front &amp; Back) <span className={styles.fieldRequired}>* Required</span>
               </h3>
               <p className={styles.docSubtitle}>
-                Aadhaar Card (Front &amp; Back) — PDF, JPG or PNG
+                Aadhaar Card (Front &amp; Back) — PDF (Max 2MB), JPG or PNG (Max 5MB)
               </p>
-              {errors.idProof && (
+              {(localErrors.idProof || errors.idProof) && (
                 <p className={styles.fieldError} role="alert">
                   <AlertCircle size={12} strokeWidth={2} />
-                  {errors.idProof}
+                  {localErrors.idProof || errors.idProof}
                 </p>
               )}
             </div>
@@ -232,7 +301,7 @@ export default function Step3DocumentUpload({
                       Tap to choose document
                     </span>
                     <span className={styles.docUploadSub}>
-                      PDF, JPG or PNG (Max 5MB)
+                      PDF (Max 2MB), JPG or PNG (Max 5MB)
                     </span>
                   </div>
                 </div>
@@ -251,26 +320,67 @@ export default function Step3DocumentUpload({
           </div>
         </div>
 
-        {/* Document 2: Address Proof */}
+        {/* Document 3: Applicant Signature (Photo) */}
+        <div className={`${styles.docCard} ${(localErrors.signature || errors.signature) ? styles.docCardError : ""}`}>
+          <div className={styles.docCardMeta}>
+            <span className={styles.docNumberBadge} aria-hidden="true">3</span>
+            <div className={styles.docMetaText}>
+              <h3 className={styles.docTitle}>
+                Applicant Signature (Image) <span className={styles.fieldRequired}>* Required</span>
+              </h3>
+              <p className={styles.docSubtitle}>JPG or PNG (Max 5MB)</p>
+              {(localErrors.signature || errors.signature) && (
+                <p className={styles.fieldError} role="alert">
+                  <AlertCircle size={12} strokeWidth={2} />
+                  {localErrors.signature || errors.signature}
+                </p>
+              )}
+            </div>
+          </div>
+          <div className={styles.docUploadBox}>
+            <input ref={browseSigRef} type="file" accept=".jpg,.jpeg,.png" style={{ display: "none" }} onChange={(e) => handleFile("signature", e, true)} />
+            {data.signature?.file ? (
+              <div className={styles.docUploadedState}>
+                <div className={styles.docUploadedFile}>
+                  <CheckCircle2 size={20} className={styles.docCheckIcon} />
+                  <div>
+                    <span className={styles.docUploadedFileName}>{data.signature.name}</span>
+                    <span className={styles.docUploadedFileSize}>({formatSize(data.signature.size)})</span>
+                  </div>
+                </div>
+                <button type="button" className={styles.photoRemoveBtn} onClick={() => handleRemove("signature")} title="Remove document">
+                  <Trash2 size={16} /> Remove
+                </button>
+              </div>
+            ) : (
+              <div className={styles.docActions}>
+                <button type="button" className={styles.docActionBtn} onClick={() => browseSigRef.current?.click()}>
+                  <FileText size={14} /> Browse Signature
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Document 4: Current Electricity Bill (Address Proof) */}
         <div
-          className={`${styles.docCard} ${errors.addressProof ? styles.docCardError : ""
-            }`}
+          className={`${styles.docCard} ${(localErrors.addressProof || errors.addressProof) ? styles.docCardError : ""}`}
         >
           <div className={styles.docCardMeta}>
             <span className={styles.docNumberBadge} aria-hidden="true">
-              2
+              4
             </span>
             <div className={styles.docMetaText}>
               <h3 className={styles.docTitle}>
-                Current Electricity Bill
+                Current Electricity Bill <span className={styles.fieldRequired}>* Required</span>
               </h3>
               <p className={styles.docSubtitle}>
-                Current Electricity Bill — PDF, JPG or PNG
+                Current Electricity Bill — PDF (Max 2MB), JPG or PNG (Max 5MB)
               </p>
-              {errors.addressProof && (
+              {(localErrors.addressProof || errors.addressProof) && (
                 <p className={styles.fieldError} role="alert">
                   <AlertCircle size={12} strokeWidth={2} />
-                  {errors.addressProof}
+                  {localErrors.addressProof || errors.addressProof}
                 </p>
               )}
             </div>
@@ -324,7 +434,7 @@ export default function Step3DocumentUpload({
                       Tap to choose document
                     </span>
                     <span className={styles.docUploadSub}>
-                      PDF, JPG or PNG (Max 5MB)
+                      PDF (Max 2MB), JPG or PNG (Max 5MB)
                     </span>
                   </div>
                 </div>
@@ -343,81 +453,21 @@ export default function Step3DocumentUpload({
           </div>
         </div>
 
-        {/* Document 4: Recent Passport Size Photograph */}
-        <div className={`${styles.docCard} ${errors.photograph ? styles.docCardError : ""}`}>
-          <div className={styles.docCardMeta}>
-            <span className={styles.docNumberBadge} aria-hidden="true">4</span>
-            <div className={styles.docMetaText}>
-              <h3 className={styles.docTitle}>Recent Passport Size Photograph</h3>
-              <p className={styles.docSubtitle}>JPG or PNG (Max 5MB)</p>
-            </div>
-          </div>
-          <div className={styles.docUploadBox}>
-            <input ref={browsePhotoRef} type="file" accept=".jpg,.jpeg,.png" style={{ display: "none" }} onChange={(e) => handleFile("photograph", e)} />
-            {data.photograph?.file ? (
-              <div className={styles.docUploadedState}>
-                <div className={styles.docUploadedFile}>
-                  <CheckCircle2 size={20} className={styles.docCheckIcon} />
-                  <div>
-                    <span className={styles.docUploadedFileName}>{data.photograph.name}</span>
-                    <span className={styles.docUploadedFileSize}>({formatSize(data.photograph.size)})</span>
-                  </div>
-                </div>
-                <button type="button" className={styles.photoRemoveBtn} onClick={() => handleRemove("photograph")} title="Remove document">
-                  <Trash2 size={16} /> Remove
-                </button>
-              </div>
-            ) : (
-              <div className={styles.docActions}>
-                <button type="button" className={styles.docActionBtn} onClick={() => browsePhotoRef.current?.click()}>
-                  <FileText size={14} /> Browse Photo
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Document 5: Applicant Signature (Image) */}
-        <div className={`${styles.docCard} ${errors.signature ? styles.docCardError : ""}`}>
+        {/* Document 5: Membership Fee Payment Screenshot */}
+        <div className={`${styles.docCard} ${(localErrors.paymentScreenshot || errors.paymentScreenshot) ? styles.docCardError : ""}`}>
           <div className={styles.docCardMeta}>
             <span className={styles.docNumberBadge} aria-hidden="true">5</span>
             <div className={styles.docMetaText}>
-              <h3 className={styles.docTitle}>Applicant Signature (Image)</h3>
-              <p className={styles.docSubtitle}>JPG or PNG (Max 5MB)</p>
-            </div>
-          </div>
-          <div className={styles.docUploadBox}>
-            <input ref={browseSigRef} type="file" accept=".jpg,.jpeg,.png" style={{ display: "none" }} onChange={(e) => handleFile("signature", e)} />
-            {data.signature?.file ? (
-              <div className={styles.docUploadedState}>
-                <div className={styles.docUploadedFile}>
-                  <CheckCircle2 size={20} className={styles.docCheckIcon} />
-                  <div>
-                    <span className={styles.docUploadedFileName}>{data.signature.name}</span>
-                    <span className={styles.docUploadedFileSize}>({formatSize(data.signature.size)})</span>
-                  </div>
-                </div>
-                <button type="button" className={styles.photoRemoveBtn} onClick={() => handleRemove("signature")} title="Remove document">
-                  <Trash2 size={16} /> Remove
-                </button>
-              </div>
-            ) : (
-              <div className={styles.docActions}>
-                <button type="button" className={styles.docActionBtn} onClick={() => browseSigRef.current?.click()}>
-                  <FileText size={14} /> Browse Signature
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Document 6: Membership Fee Payment Screenshot */}
-        <div className={`${styles.docCard} ${errors.paymentScreenshot ? styles.docCardError : ""}`}>
-          <div className={styles.docCardMeta}>
-            <span className={styles.docNumberBadge} aria-hidden="true">6</span>
-            <div className={styles.docMetaText}>
-              <h3 className={styles.docTitle}>Membership Fee Payment Screenshot</h3>
-              <p className={styles.docSubtitle}>PDF, JPG or PNG (Max 5MB)</p>
+              <h3 className={styles.docTitle}>
+                Membership Fee Payment Screenshot <span className={styles.fieldRequired}>* Required</span>
+              </h3>
+              <p className={styles.docSubtitle}>PDF (Max 2MB), JPG or PNG (Max 5MB)</p>
+              {(localErrors.paymentScreenshot || errors.paymentScreenshot) && (
+                <p className={styles.fieldError} role="alert">
+                  <AlertCircle size={12} strokeWidth={2} />
+                  {localErrors.paymentScreenshot || errors.paymentScreenshot}
+                </p>
+              )}
             </div>
           </div>
           <div className={styles.docUploadBox}>
@@ -445,26 +495,25 @@ export default function Step3DocumentUpload({
           </div>
         </div>
 
-        {/* Document 3: Qualification */}
+        {/* Additional Document: Qualification (Optional) */}
         <div
-          className={`${styles.docCard} ${errors.qualification ? styles.docCardError : ""
-            }`}
+          className={`${styles.docCard} ${(localErrors.qualification || errors.qualification) ? styles.docCardError : ""}`}
         >
           <div className={styles.docCardMeta}>
             <span className={styles.docNumberBadge} aria-hidden="true">
-              3
+              +
             </span>
             <div className={styles.docMetaText}>
               <h3 className={styles.docTitle}>
-                Qualification
+                Qualification (Optional)
               </h3>
               <p className={styles.docSubtitle}>
-                Marksheet, Degree or Certificate
+                Marksheet, Degree or Certificate — PDF (Max 2MB), JPG or PNG (Max 5MB)
               </p>
-              {errors.qualification && (
+              {(localErrors.qualification || errors.qualification) && (
                 <p className={styles.fieldError} role="alert">
                   <AlertCircle size={12} strokeWidth={2} />
-                  {errors.qualification}
+                  {localErrors.qualification || errors.qualification}
                 </p>
               )}
             </div>

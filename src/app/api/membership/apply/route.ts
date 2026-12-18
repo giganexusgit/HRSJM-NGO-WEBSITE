@@ -32,18 +32,24 @@ export async function POST(request: Request) {
       country,
       policeStation,
       idProofName,
+      idProofSize,
       idProofUri,
       addressProofName,
+      addressProofSize,
       addressProofUri,
       qualificationName,
+      qualificationSize,
       qualificationUri,
       photoName,
       photoUri,
       photographName,
+      photographSize,
       photographUri,
       signatureName,
+      signatureSize,
       signatureUri,
       paymentScreenshotName,
+      paymentScreenshotSize,
       paymentScreenshotUri,
       avatarUrl,
       agreePrivacy,
@@ -109,7 +115,33 @@ export async function POST(request: Request) {
       );
     }
 
-// Documents are optional
+    // 1b. Mandatory 5-Document Validation
+    const missingDocuments: string[] = [];
+    if (!photographUri || !photographName) {
+      missingDocuments.push("Recent Passport Size Photograph");
+    }
+    if (!idProofUri || !idProofName) {
+      missingDocuments.push("Full Aadhaar Card (Front & Back)");
+    }
+    if (!signatureUri || !signatureName) {
+      missingDocuments.push("Applicant Signature");
+    }
+    if (!addressProofUri || !addressProofName) {
+      missingDocuments.push("Current Electricity Bill (Address Proof)");
+    }
+    if (!paymentScreenshotUri || !paymentScreenshotName) {
+      missingDocuments.push("Membership Fee Payment Screenshot");
+    }
+
+    if (missingDocuments.length > 0) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: `Missing mandatory documents: ${missingDocuments.join(", ")}.`,
+        },
+        { status: 400 }
+      );
+    }
 
     if (!agreePrivacy || !agreeTerms) {
       return NextResponse.json(
@@ -150,67 +182,71 @@ export async function POST(request: Request) {
     );
 
     // 3. Prepare structured documents array compatible with backend & admin portal
-    const resolvedPhotoName = photographName || photoName;
-    const resolvedPhotoUri = photographUri || photoUri || avatarUrl;
+    const estimateBytes = (uri?: string, explicitSize?: number): number => {
+      if (typeof explicitSize === "number" && explicitSize > 0) return explicitSize;
+      if (uri && uri.startsWith("data:") && uri.includes(";base64,")) {
+        const base64 = uri.split(";base64,")[1] || "";
+        return Math.floor((base64.length * 3) / 4);
+      }
+      return 0;
+    };
+
+    const docSubmittedAt = new Date().toISOString();
     const documents = [
-      resolvedPhotoName || resolvedPhotoUri
-        ? {
-            id: "photograph",
-            title: "Recent Passport Size Photograph",
-            fileName: resolvedPhotoName || "passport_photograph.jpg",
-            fileSize: "850 KB",
-            type: "PHOTOGRAPH",
-            uri: resolvedPhotoUri || undefined,
-          }
-        : null,
-      idProofName
-        ? {
-            id: "aadhaar-card",
-            title: "Full Aadhaar Card (Front and Back)",
-            fileName: idProofName,
-            fileSize: "1.5 MB",
-            type: "AADHAAR_CARD",
-            uri: idProofUri || undefined,
-          }
-        : null,
-      signatureName
-        ? {
-            id: "signature",
-            title: "Applicant Signature (Image)",
-            fileName: signatureName,
-            fileSize: "450 KB",
-            type: "SIGNATURE",
-            uri: signatureUri || undefined,
-          }
-        : null,
-      addressProofName
-        ? {
-            id: "electricity-bill",
-            title: "Current Electricity Bill",
-            fileName: addressProofName,
-            fileSize: "1.8 MB",
-            type: "ELECTRICITY_BILL",
-            uri: addressProofUri || undefined,
-          }
-        : null,
-      paymentScreenshotName
-        ? {
-            id: "payment-screenshot",
-            title: "Membership Fee Payment Screenshot",
-            fileName: paymentScreenshotName,
-            fileSize: "650 KB",
-            type: "PAYMENT_SCREENSHOT",
-            uri: paymentScreenshotUri || undefined,
-          }
-        : null,
-      qualificationName
+      {
+        id: "photograph",
+        title: "Recent Passport Size Photograph",
+        fileName: photographName,
+        fileSize: estimateBytes(photographUri, photographSize),
+        type: "PHOTOGRAPH",
+        uri: photographUri,
+        submittedAt: docSubmittedAt,
+      },
+      {
+        id: "aadhaar-card",
+        title: "Full Aadhaar Card (Front and Back)",
+        fileName: idProofName,
+        fileSize: estimateBytes(idProofUri, idProofSize),
+        type: "AADHAAR_CARD",
+        uri: idProofUri,
+        submittedAt: docSubmittedAt,
+      },
+      {
+        id: "signature",
+        title: "Applicant Signature (Photo)",
+        fileName: signatureName,
+        fileSize: estimateBytes(signatureUri, signatureSize),
+        type: "SIGNATURE",
+        uri: signatureUri,
+        submittedAt: docSubmittedAt,
+      },
+      {
+        id: "electricity-bill",
+        title: "Current Electricity Bill (Address Proof)",
+        fileName: addressProofName,
+        fileSize: estimateBytes(addressProofUri, addressProofSize),
+        type: "ELECTRICITY_BILL",
+        uri: addressProofUri,
+        submittedAt: docSubmittedAt,
+      },
+      {
+        id: "payment-screenshot",
+        title: "Membership Fee Payment Screenshot",
+        fileName: paymentScreenshotName,
+        fileSize: estimateBytes(paymentScreenshotUri, paymentScreenshotSize),
+        type: "PAYMENT_SCREENSHOT",
+        uri: paymentScreenshotUri,
+        submittedAt: docSubmittedAt,
+      },
+      qualificationName && qualificationUri
         ? {
             id: "qualification",
             title: "Educational Qualification Certificate",
             fileName: qualificationName,
-            fileSize: "1.2 MB",
+            fileSize: estimateBytes(qualificationUri, qualificationSize),
             type: "QUALIFICATION",
-            uri: qualificationUri || undefined,
+            uri: qualificationUri,
+            submittedAt: docSubmittedAt,
           }
         : null,
     ].filter(Boolean);
