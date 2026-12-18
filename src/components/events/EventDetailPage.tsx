@@ -106,11 +106,17 @@ export async function generateMetadata({
     }
 
   // 1. Check central database first
-  try {        const dbEvent = await fetchEventById(slug);
+  try {
+        const dbEvent = await fetchEventById(slug);
         if (dbEvent) {
           const desc = dbEvent.short_information || dbEvent.description || "Human rights community events and activities by HRSJM.";
           const title = `${dbEvent.title} | HRSJM Events`;
           const canonicalPath = `/events/${slug}`;
+          const eventImage = resolveEventCoverImage(
+            dbEvent.cover_image_url,
+            dbEvent.category,
+            dbEvent.id
+          );
           return {
             title,
             description: desc.slice(0, 155),
@@ -121,10 +127,13 @@ export async function generateMetadata({
               title,
               description: desc.slice(0, 155),
               urlPath: canonicalPath,
+              image: eventImage,
+              imageAlt: dbEvent.title,
             }),
             twitter: createTwitter({
               title,
               description: desc.slice(0, 155),
+              image: eventImage,
             }),
           };
         }
