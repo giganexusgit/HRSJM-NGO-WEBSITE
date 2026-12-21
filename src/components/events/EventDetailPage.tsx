@@ -29,6 +29,7 @@ import HRSJMPovertyEradication from "./HRSJMPovertyEradication";
 import HRSJMAdvancingRights from "./HRSJMAdvancingRights";
 import HRSJMWorldFoodDay from "./HRSJMWorldFoodDay";
 import EventCard, { type EventItem } from "./EventCard";
+import PostShareAndComments from "@/components/common/PostShareAndComments";
 import shared from "./events.module.css";
 import styles from "./eventDetail.module.css";
 
@@ -134,6 +135,7 @@ export async function generateMetadata({
               title,
               description: desc.slice(0, 155),
               image: eventImage,
+              card: "summary_large_image",
             }),
           };
         }
@@ -413,6 +415,14 @@ export default async function EventDetailPage({
                 </Link>
               )}
             </div>
+
+            <PostShareAndComments
+              moduleType="EVENT"
+              postId={rawDbEvent?.id || matchedEvent.id}
+              postTitle={matchedEvent.title}
+              postDescription={matchedEvent.description}
+              canonicalPath={`/events/${slug}`}
+            />
           </div>
         </article>
 

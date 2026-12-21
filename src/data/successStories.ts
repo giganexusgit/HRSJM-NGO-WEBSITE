@@ -2,11 +2,20 @@
    on the home page and the Success Stories page (/success-stories), so the
    stories stay consistent site-wide. */
 export interface SuccessStory {
+  id?: string;
   title: string;
   quote: string;
   location: string;
   image: string;
   alt: string;
+  beneficiaryName?: string;
+  isAnonymous?: boolean;
+  isFeatured?: boolean;
+  fullStory?: string;
+  problemFaced?: string;
+  hrsjmSupport?: string;
+  positiveChanges?: string;
+  publishedAt?: string;
 }
 
 export const successStories: SuccessStory[] = [

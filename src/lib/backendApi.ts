@@ -1,4 +1,4 @@
-const DEFAULT_LOCAL_URL = "http://194.164.151.17:3000/api/v1";
+const DEFAULT_LOCAL_URL = "http://127.0.0.1:3000/api/v1";
 const DEFAULT_PROD_URL = "https://hrsjm.org/api/v1";
 
 export function getBackendApiUrl(): string {
@@ -1709,6 +1709,153 @@ export async function fetchBlogByIdOrSlug(idOrSlug: string): Promise<BackendBlog
     console.warn("fetchBlogByIdOrSlug search warning:", err.message);
   }
 
+  return null;
+}
+
+export interface BackendWhistleblowerLetter {
+  id: string;
+  title: string;
+  slug?: string | null;
+  reference_number?: string | null;
+  short_description: string;
+  content?: string | null;
+  pdf_url?: string | null;
+  pdf_filename?: string | null;
+  status: "DRAFT" | "PUBLISHED";
+  published_at?: string | null;
+  created_at?: string;
+}
+
+export async function fetchPublishedWhistleblowerLetters(
+  search?: string
+): Promise<BackendWhistleblowerLetter[]> {
+  try {
+    const q = search?.trim()
+      ? `?search=${encodeURIComponent(search.trim())}`
+      : "";
+    const res = await backendFetch(`/whistleblower-letters/public${q}`, {
+      method: "GET",
+      headers: { "Content-Type": "application/json" },
+      cache: "no-store",
+    });
+    if (res.ok) {
+      const json = await res.json();
+      const data = json?.data || json;
+      return Array.isArray(data?.items)
+        ? data.items
+        : Array.isArray(data)
+          ? data
+          : [];
+    }
+  } catch (err: any) {
+    console.warn("fetchPublishedWhistleblowerLetters warning:", err.message);
+  }
+  return [];
+}
+
+export async function fetchWhistleblowerLetterByIdOrSlug(
+  idOrSlug: string
+): Promise<BackendWhistleblowerLetter | null> {
+  if (!idOrSlug) return null;
+  try {
+    const res = await backendFetch(
+      `/whistleblower-letters/public/${encodeURIComponent(idOrSlug)}`,
+      {
+        method: "GET",
+        headers: { "Content-Type": "application/json" },
+        cache: "no-store",
+      }
+    );
+    if (res.ok) {
+      const json = await res.json();
+      const data = json?.data || json;
+      if (data?.id) return data;
+    }
+  } catch (err: any) {
+    console.warn("fetchWhistleblowerLetterByIdOrSlug warning:", err.message);
+  }
+  return null;
+}
+
+export interface BackendSuccessStory {
+  id: string;
+  beneficiary_name?: string | null;
+  is_anonymous: boolean;
+  photograph_url?: string | null;
+  story_title: string;
+  location?: string | null;
+  short_testimonial: string;
+  full_story_content?: string | null;
+  problem_faced?: string | null;
+  hrsjm_support?: string | null;
+  positive_changes?: string | null;
+  consent_confirmed: boolean;
+  status: "DRAFT" | "PENDING" | "PUBLISHED";
+  is_featured: boolean;
+  display_order: number;
+  published_at?: string | null;
+  created_at?: string;
+}
+
+export function resolveSuccessStoryImage(
+  rawUrl?: string | null,
+  storyId?: string
+): string {
+  const clean = (rawUrl || "").trim();
+  if (!clean) return "/images/story-1.png";
+  if (clean.startsWith("data:")) {
+    return storyId ? `/api/success-stories/${storyId}/image` : "/images/story-1.png";
+  }
+  if (
+    clean.startsWith("http://") ||
+    clean.startsWith("https://") ||
+    clean.startsWith("/")
+  ) {
+    return clean;
+  }
+  return "/images/story-1.png";
+}
+
+export async function fetchPublishedSuccessStories(): Promise<BackendSuccessStory[]> {
+  try {
+    const res = await backendFetch("/success-stories/public", {
+      method: "GET",
+      headers: { "Content-Type": "application/json" },
+      cache: "no-store",
+    });
+    if (res.ok) {
+      const json = await res.json();
+      const data = json?.data || json;
+      return Array.isArray(data?.items)
+        ? data.items
+        : Array.isArray(data)
+          ? data
+          : [];
+    }
+  } catch (err: any) {
+    console.warn("fetchPublishedSuccessStories warning:", err.message);
+  }
+  return [];
+}
+
+export async function fetchPublishedSuccessStoryById(
+  id: string
+): Promise<BackendSuccessStory | null> {
+  if (!id) return null;
+  try {
+    const res = await backendFetch(`/success-stories/public/${id}`, {
+      method: "GET",
+      headers: { "Content-Type": "application/json" },
+      cache: "no-store",
+    });
+    if (res.ok) {
+      const json = await res.json();
+      const data = json?.data || json;
+      if (data?.id) return data;
+    }
+  } catch (err: any) {
+    console.warn("fetchPublishedSuccessStoryById warning:", err.message);
+  }
   return null;
 }
 

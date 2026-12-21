@@ -37,7 +37,7 @@ export const usefulLinks: FooterLink[] = [
   { label: "Membership Categories", href: "/membership/categories" },
   { label: "Apply for Membership", href: "/membership/apply" },
   { label: "How to become a district / state president", href: "/how-to-become-a-district-and-state-president" },
-  { label: "Make a Donation", href: "/donation" },
+  // { label: "Whistleblower Desk", href: "/whistleblower-desk" },
   { label: "Renew Membership", href: "/membership/renew" },
   // { label: "Member Login", href: "/membership/login" },
   { label: "Our Constitution", href: "/constitution" },

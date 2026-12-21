@@ -33,7 +33,9 @@ export function createOpenGraph({
 
   const cleanUrl = imageUrl.split("?")[0].toLowerCase();
   const isJpg = cleanUrl.endsWith(".jpg") || cleanUrl.endsWith(".jpeg");
-  const mimeType = isJpg ? "image/jpeg" : "image/png";
+  const isPng = cleanUrl.endsWith(".png");
+  const isWebp = cleanUrl.endsWith(".webp");
+  const mimeType = isJpg ? "image/jpeg" : isPng ? "image/png" : isWebp ? "image/webp" : undefined;
 
   return {
     type,
@@ -49,7 +51,7 @@ export function createOpenGraph({
         width: imgWidth,
         height: imgHeight,
         alt: imageAlt,
-        type: mimeType,
+        ...(mimeType ? { type: mimeType } : {}),
       },
     ],
   };

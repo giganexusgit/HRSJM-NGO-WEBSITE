@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { launchCashfreeCheckout } from "@/lib/cashfreeCheckout";
 import type { EmergencyCaseRecord } from "@/app/api/donation/causes/route";
+import SharePostBar from "@/components/common/SharePostBar";
 import styles from "./emergency.module.css";
 
 interface EmergencyCaseModalProps {
@@ -511,6 +512,14 @@ export default function EmergencyCaseModal({
               <span>Secured by 256-bit SSL encryption · Cashfree Payments · 80G Tax Deductible</span>
             </div>
           </form>
+
+          <div style={{ marginTop: "20px" }}>
+            <SharePostBar
+              postTitle={emergencyCase.title}
+              postDescription={emergencyCase.description}
+              canonicalPath={`/donation/emergency?case=${encodeURIComponent(emergencyCase.id)}`}
+            />
+          </div>
         </div>
       </div>
 

@@ -285,10 +285,68 @@ export interface UnifiedMembershipPackage {
   item: MembershipCategoryItem;
 }
 
+export const DISTRICT_JURISDICTION_LEVEL = "District Level Council" as const;
+
+export const DISTRICT_LEVEL_DESIGNATIONS = [
+  "District President",
+  "District Vice President",
+  "District General Secretary",
+  "District Secretary",
+  "District Joint Secretary",
+  "District Treasurer",
+  "District Executive Member",
+  "District Coordinator",
+] as const;
+
+export type DistrictDesignation = (typeof DISTRICT_LEVEL_DESIGNATIONS)[number];
+
 export function getAllMembershipPackages(): UnifiedMembershipPackage[] {
   return membershipCategorySections.flatMap((category) =>
     category.items.map((item) => ({ category, item }))
   );
+}
+
+/**
+ * Returns only district-level membership packages for the /membership/apply flow.
+ * Excludes all National and State council posts.
+ */
+export function getDistrictMembershipPackages(): UnifiedMembershipPackage[] {
+  return getAllMembershipPackages().filter((pkg) => {
+    const postLower = pkg.item.post.trim().toLowerCase();
+    return (
+      postLower.includes("district") &&
+      !postLower.includes("state") &&
+      !postLower.includes("national")
+    );
+  });
+}
+
+export function findDistrictMembershipPackage(
+  postOrId?: string | null
+): UnifiedMembershipPackage {
+  const districtPackages = getDistrictMembershipPackages();
+  if (!postOrId) {
+    return (
+      districtPackages.find((p) =>
+        p.item.post.toLowerCase().includes("district unit post")
+      ) || districtPackages[0]
+    );
+  }
+  const query = postOrId.trim().toLowerCase();
+  if (query.includes("state") || query.includes("national")) {
+    return (
+      districtPackages.find((p) =>
+        p.item.post.toLowerCase().includes("district unit post")
+      ) || districtPackages[0]
+    );
+  }
+  const found = districtPackages.find(
+    (p) =>
+      p.item.post.toLowerCase() === query ||
+      p.item.post.toLowerCase().includes(query) ||
+      query.includes(p.item.post.toLowerCase())
+  );
+  return found || districtPackages[0];
 }
 
 export function findMembershipPackage(

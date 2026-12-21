@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import type { NewsArticleDetail } from "@/data/newsDetailData";
 import { trendingArticles } from "@/data/newsDetailData";
+import PostShareAndComments from "@/components/common/PostShareAndComments";
 import styles from "./newsArticleDetail.module.css";
 
 // Brand icons as clean inline SVGs
@@ -345,6 +346,14 @@ export default function NewsArticleDetailView({ data }: Props) {
                 <ArrowRight size={15} />
               </Link>
             </div>
+
+            <PostShareAndComments
+              moduleType="NEWS_BLOG"
+              postId={data.slug}
+              postTitle={data.title}
+              postDescription={data.summaryCallout}
+              canonicalPath={`/news/${data.slug}`}
+            />
           </main>
 
           {/* Sticky Sidebar */}
