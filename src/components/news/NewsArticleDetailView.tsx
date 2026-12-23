@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import type { NewsArticleDetail } from "@/data/newsDetailData";
 import { trendingArticles } from "@/data/newsDetailData";
+import PostShareAndComments from "@/components/common/PostShareAndComments";
 import styles from "./newsArticleDetail.module.css";
 
 // Brand icons as clean inline SVGs
@@ -92,14 +93,35 @@ export default function NewsArticleDetailView({ data }: Props) {
   const linkedinUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(currentUrl)}`;
   const whatsappUrl = `https://api.whatsapp.com/send?text=${shareTitle}%20${encodeURIComponent(currentUrl)}`;
 
-  const handleNewsletterSubmit = (e: React.FormEvent) => {
+  const handleNewsletterSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (newsletterEmail) {
       setNewsletterSubscribed(true);
+      const emailToSubmit = newsletterEmail.trim();
       setTimeout(() => {
         setNewsletterSubscribed(false);
         setNewsletterEmail("");
       }, 4000);
+
+      try {
+        await fetch("/api/contact", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            formName: "News Article Newsletter Subscription",
+            name: "News Subscriber",
+            email: emailToSubmit,
+            subject: `Newsletter Subscription from Article: ${data.title.slice(0, 40)}`,
+            message: `Reader subscribed to newsletter while viewing article "${data.title}" (${data.category}).`,
+            metadata: {
+              Article: data.title,
+              Category: data.category,
+            },
+          }),
+        });
+      } catch (err) {
+        console.warn("Article newsletter notification failed:", err);
+      }
     }
   };
 
@@ -116,7 +138,7 @@ export default function NewsArticleDetailView({ data }: Props) {
           <span className={styles.breadcrumbSeparator} aria-hidden="true">
             <ChevronRight size={12} />
           </span>
-          <Link href="/news" className={styles.breadcrumbLink}>
+          <Link href="/blog" className={styles.breadcrumbLink}>
             News &amp; Blog
           </Link>
           <span className={styles.breadcrumbSeparator} aria-hidden="true">
@@ -141,7 +163,7 @@ export default function NewsArticleDetailView({ data }: Props) {
             <div className={styles.metaLeft}>
               <Calendar size={15} className={styles.metaIcon} />
               <span>
-                {data.date} &bull; {data.readTime}
+                {data.date}{data.readTime ? ` • ${data.readTime}` : ""}
               </span>
             </div>
 
@@ -214,6 +236,7 @@ export default function NewsArticleDetailView({ data }: Props) {
                 fill
                 priority
                 sizes="(max-width: 991px) 100vw, 820px"
+                unoptimized={data.bannerImage?.startsWith("data:")}
                 className={styles.bannerImage}
               />
             </div>
@@ -323,6 +346,14 @@ export default function NewsArticleDetailView({ data }: Props) {
                 <ArrowRight size={15} />
               </Link>
             </div>
+
+            <PostShareAndComments
+              moduleType="NEWS_BLOG"
+              postId={data.slug}
+              postTitle={data.title}
+              postDescription={data.summaryCallout}
+              canonicalPath={`/news/${data.slug}`}
+            />
           </main>
 
           {/* Sticky Sidebar */}
@@ -430,7 +461,7 @@ export default function NewsArticleDetailView({ data }: Props) {
             <h2 id="related-heading" className={styles.relatedHeading}>
               Related Articles
             </h2>
-            <Link href="/news" className={styles.viewAllLink}>
+            <Link href="/blog" className={styles.viewAllLink}>
               View All Articles
               <ArrowRight size={15} />
             </Link>
@@ -453,7 +484,7 @@ export default function NewsArticleDetailView({ data }: Props) {
                   <h3 className={styles.relatedTitle}>{art.title}</h3>
                   <div className={styles.relatedFooter}>
                     <span className={styles.relatedMeta}>
-                      {art.date} &bull; {art.readTime}
+                      {art.date}{art.readTime ? ` • ${art.readTime}` : ""}
                     </span>
                     <span className={styles.relatedArrow}>
                       <ArrowRight size={14} />

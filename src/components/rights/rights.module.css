@@ -243,6 +243,10 @@
   text-shadow: 0 1px 8px rgba(247, 244, 236, 0.4);
 }
 
+.heroNoteMobile {
+  display: none;
+}
+
 .heroNoteUnderline {
   width: 92px;
   height: 10px;
@@ -431,25 +435,70 @@
     margin-top: 22px;
   }
 
-  /* Note moves into the flow so it never overlaps the heading -
-     kept small so it does not bloat the hero height. */
+  .heroNoteDesktop {
+    display: none;
+  }
+
+  .heroNoteMobile {
+    display: block;
+  }
+
+  /* Centered 3-line script quote with tapered flanking gold lines on mobile */
   .heroNote {
-    position: static;
-    align-self: flex-end;
-    margin-top: 18px;
+    position: relative;
+    top: auto;
+    right: auto;
+    left: auto;
+    bottom: auto;
+    align-self: center;
+    width: 100%;
+    margin: 26px 0 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .heroNote::before,
+  .heroNote::after {
+    content: "";
+    flex: 1 1 32px;
+    min-width: 28px;
+    max-width: 68px;
+    height: 2.5px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, transparent 0%, #f5c946 100%);
+    clip-path: polygon(0 50%, 100% 0, 100% 100%);
+  }
+
+  .heroNote::after {
+    background: linear-gradient(90deg, #f5c946 0%, transparent 100%);
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+  }
+
+  .heroNoteInner {
+    flex-shrink: 0;
+    padding: 0 12px;
+    text-align: center;
+    transform: rotate(-3deg);
   }
 
   .heroNoteText {
     font-size: 20px;
-    line-height: 1.15;
-    color: var(--color-gold);
-    text-shadow: 0 1px 6px rgba(3, 29, 56, 0.45);
+    font-weight: 500;
+    line-height: 1.24;
+    letter-spacing: 0;
+    word-spacing: 0.03em;
+    color: #f5c946;
+    text-align: center;
+    text-shadow: 0 2px 10px rgba(3, 29, 56, 0.85), 0 1px 3px rgba(0, 0, 0, 0.75);
   }
 
   .heroNoteUnderline {
-    width: 72px;
-    margin: 6px 0 0 4px;
-    color: var(--color-gold);
+    width: 165px;
+    height: 10px;
+    margin: 6px auto 0;
+    display: block;
+    color: #f5c946;
   }
 
   /* Compact 2×2 strip - icon beside text so the hero never grows

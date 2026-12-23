@@ -316,21 +316,23 @@
   justify-content: center;
   gap: 6px;
   width: 100%;
-  padding: 11px 16px;
-  border: 1px solid var(--color-navy, #062a4f);
-  border-radius: var(--radius-sm, 8px);
-  background: transparent;
-  color: var(--color-navy, #062a4f);
+  padding: 10px 16px;
+  border: 1px solid var(--color-gold, #fad25c);
+  border-radius: 6px;
+  background: var(--color-gold, #fad25c);
+  color: var(--color-navy-dark, #031d38);
   font-family: var(--font-body), Arial, sans-serif;
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 700;
   cursor: pointer;
   transition: all 160ms ease;
+  text-decoration: none;
 }
 
 .tierBtn:hover {
-  background: var(--color-navy, #062a4f);
-  color: var(--color-white, #ffffff);
+  background: var(--color-gold-light, #e8bc3f);
+  border-color: var(--color-gold-light, #e8bc3f);
+  color: var(--color-navy-dark, #031d38);
 }
 
 .tierBtnActive {

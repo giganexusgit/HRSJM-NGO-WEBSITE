@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { Check, Home, Printer, FileText } from "lucide-react";
-import { launchCashfreeCheckout } from "@/lib/cashfreeCheckout";
+import { Check, Download, Home, Loader2, Printer } from "lucide-react";
+import { downloadMembershipReceiptPdf } from "@/lib/membershipReceiptPdf";
 import MembershipReceipt from "./MembershipReceipt";
 import styles from "./apply.module.css";
 
@@ -35,9 +35,45 @@ export default function ApplicationSuccessModal({
   paymentSessionId,
 }: SuccessModalProps) {
   const [showReceipt, setShowReceipt] = useState(false);
+  const [downloading, setDownloading] = useState(false);
+
+  useEffect(() => {
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
+    };
+  }, []);
 
   const handlePrint = () => {
     setShowReceipt(true);
+  };
+
+  const handleDownload = async () => {
+    try {
+      setDownloading(true);
+      await downloadMembershipReceiptPdf({
+        applicationRef,
+        applicantName,
+        applicantEmail,
+        applicantPhone,
+        applicantAddress,
+        packageName,
+        packageFee,
+        submittedAt,
+        paymentStatus,
+        applicationStatus,
+      });
+    } catch (err) {
+      console.error("Failed to generate/download receipt PDF:", err);
+      // Fallback: open receipt modal for browser print/save
+      setShowReceipt(true);
+    } finally {
+      setDownloading(false);
+    }
   };
 
   const formattedDate = new Date(submittedAt).toLocaleString("en-IN", {
@@ -62,9 +98,9 @@ export default function ApplicationSuccessModal({
             Application Submitted!
           </h3>
           <p className={styles.successSubtitle}>
-            Thank you for applying to Human Rights &amp; Social Justice Mission.
-            Your application has been received and our team will get in touch with
-            you soon.
+            Thank you for applying to Human Rights And Social Justice Mission.
+            Your payment has been confirmed and a thank-you receipt has been sent to{" "}
+            {applicantEmail ? <strong>{applicantEmail}</strong> : "your registered email"}.
           </p>
 
           <div className={styles.receiptCard}>
@@ -107,12 +143,28 @@ export default function ApplicationSuccessModal({
           <div className={styles.successActions} style={{ display: "flex", flexWrap: "wrap", gap: "10px", justifyContent: "center" }}>
             <button
               type="button"
+              className={styles.btnGold}
+              onClick={handleDownload}
+              disabled={downloading}
+            >
+              {downloading ? (
+                <>
+                  <Loader2 size={15} className="animate-spin" /> Downloading...
+                </>
+              ) : (
+                <>
+                  <Download size={15} /> Download Receipt
+                </>
+              )}
+            </button>
+            <button
+              type="button"
               className={styles.btnOutline}
               onClick={handlePrint}
             >
               <Printer size={15} /> Print Receipt
             </button>
-            <Link href="/" className={styles.btnGold}>
+            <Link href="/" className={styles.btnOutline}>
               <Home size={15} /> Back to Home
             </Link>
           </div>

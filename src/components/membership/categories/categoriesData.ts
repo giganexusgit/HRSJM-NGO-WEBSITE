@@ -1,13 +1,27 @@
 import { Users, FileText, Landmark, type LucideIcon } from "lucide-react";
 
+export type CategoryIconName =
+  | "Users"
+  | "Briefcase"
+  | "Crown"
+  | "Award"
+  | "Shield"
+  | "Star"
+  | "Landmark"
+  | "User"
+  | "Building2";
+
 export interface MembershipCategoryItem {
   srNo: number;
   post: string;
   qualification: string;
   fees: string;
   validity: string;
+  duration?: string;
   kit: string[];
   letterPad?: string;
+  iconName?: CategoryIconName;
+  theme?: "blue" | "green";
 }
 
 export interface MembershipCategorySection {
@@ -33,8 +47,8 @@ export const membershipCategorySections: MembershipCategorySection[] = [
     icon: Users,
     iconBg: "#062a4f",
     headerTheme: "blue",
-    kitHeaderLabel: "Kit",
-    hasLetterPadColumn: true,
+    kitHeaderLabel: "Membership Kit",
+    hasLetterPadColumn: false,
     letterPadHeaderLabel: "Letter Pad Authority",
     quote: "Be the voice that drives change.",
     headerArt: "/membership/card1_art.png",
@@ -42,49 +56,69 @@ export const membershipCategorySections: MembershipCategorySection[] = [
       {
         srNo: 1,
         post: "District Active Member",
-        qualification: "Minimum 8th Class",
-        fees: "₹800",
+        qualification: "Minimum Educational Qualification: Class 8",
+        fees: "₹ 800",
         validity: "1 Year",
+        duration: "1 Year",
         kit: ["Appointment Letter", "Certificate", "Identity Card & Sticker"],
         letterPad: "-",
+        iconName: "Users",
+        theme: "blue",
       },
       {
         srNo: 2,
         post: "State Active Member",
-        qualification: "Minimum 8th Class",
-        fees: "₹900",
+        qualification: "Minimum Educational Qualification: Class 8",
+        fees: "₹ 900",
         validity: "1 Year",
+        duration: "1 Year",
         kit: ["Appointment Letter", "Certificate", "Identity Card & Sticker"],
         letterPad: "-",
+        iconName: "Users",
+        theme: "blue",
       },
       {
         srNo: 3,
         post: "District Unit Post",
         qualification: "Minimum 10th Class",
-        fees: "₹1,300",
+        fees: "₹ 1,300",
         validity: "1 Year",
-        kit: ["Appointment Letter", "Certificate", "Identity Card, ID Cover, Lanyard, Sticker & T' Shirt"],
+        duration: "1 Year",
+        kit: [
+          "Appointment Letter",
+          "Certificate",
+          "Identity Card, ID Cover, Lanyard, Sticker & T' Shirt",
+        ],
         letterPad: "-",
+        iconName: "Briefcase",
+        theme: "blue",
       },
       {
         srNo: 4,
-        post: "State Unit Post",
+        post: " State Unit Post",
         qualification: "Minimum 10th Class",
-        fees: "₹2,300",
+        fees: "₹ 2,300",
         validity: "2 Years",
-        kit: ["Appointment Letter", "Certificate", "Identity Card, ID Cover, Lanyard, Sticker & T' Shirt"],
+        duration: "2 Years",
+        kit: [
+          "Appointment Letter",
+          "Certificate",
+          "Identity Card, ID Cover, Lanyard, Sticker & T' Shirt",
+        ],
         letterPad: "-",
+        iconName: "Briefcase",
+        theme: "green",
       },
     ],
   },
   {
-    id: "letter-pad-post",
-    title: "Letter Pad Post",
+    id: "Executive Membership",
+    title: "Executive Membership",
     subtitle: "Positions with Letter Pad Authority to represent HRSJM at state level.",
     icon: FileText,
     iconBg: "#062a4f",
     headerTheme: "blue",
-    kitHeaderLabel: "Kit",
+    kitHeaderLabel: "Membership Kit",
     hasLetterPadColumn: true,
     letterPadHeaderLabel: "Letter Pad Authority",
     quote: "Represent. Support. Create impact.",
@@ -94,53 +128,69 @@ export const membershipCategorySections: MembershipCategorySection[] = [
         srNo: 5,
         post: "Lion of State",
         qualification: "Minimum 12th Pass",
-        fees: "₹5,000",
+        fees: "₹ 5,000",
         validity: "5 Years",
+        duration: "5 Years",
         kit: [
           "Appointment Letter",
           "Certificate",
           "Identity Card, 2 ID Cover, 2 Lanyard, 2 Sticker & 2 T' Shirt",
+          " Letter Pad",
         ],
         letterPad: "Letter Pad",
+        iconName: "Crown",
+        theme: "blue",
       },
       {
         srNo: 6,
-        post: "Counsellor of State",
+        post: "Counselor    of State",
         qualification: "Minimum 12th Pass",
-        fees: "₹5,000",
+        fees: "₹ 5,000",
         validity: "5 Years",
+        duration: "5 Years",
         kit: [
           "Appointment Letter",
           "Certificate",
           "Identity Card, 2 ID Cover, 2 Lanyard, 2 Sticker & 2 T' Shirt",
+          "Letter Pad",
         ],
         letterPad: "Letter Pad",
+        iconName: "Award",
+        theme: "green",
       },
       {
         srNo: 7,
         post: "Ambassador of State",
         qualification: "Minimum 12th Pass",
-        fees: "₹5,000",
+        fees: "₹ 5,000",
         validity: "5 Years",
+        duration: "5 Years",
         kit: [
           "Appointment Letter",
           "Certificate",
           "Identity Card, 2 ID Cover, 2 Lanyard, 2 Sticker & 2 T' Shirt",
+          "Letter Pad",
         ],
         letterPad: "Letter Pad",
+        iconName: "Shield",
+        theme: "blue",
       },
       {
         srNo: 8,
         post: "Hon'ble State Director",
         qualification: "Minimum Graduate / Degree",
-        fees: "₹10,000",
+        fees: "₹ 10,000",
         validity: "10 Years",
+        duration: "10 Years",
         kit: [
           "Appointment Letter",
           "Certificate",
           "Identity Card, 3 ID Cover, 3 Lanyard, 3 Sticker & 3 T' Shirt",
+          "Letter Pad",
         ],
         letterPad: "Letter Pad",
+        iconName: "Star",
+        theme: "blue",
       },
     ],
   },
@@ -151,7 +201,7 @@ export const membershipCategorySections: MembershipCategorySection[] = [
     icon: Landmark,
     iconBg: "#062a4f",
     headerTheme: "blue",
-    kitHeaderLabel: "Kit",
+    kitHeaderLabel: "Membership Kit",
     hasLetterPadColumn: true,
     letterPadHeaderLabel: "Letter Pad Authority",
     quote: "Work for a greater tomorrow.",
@@ -161,54 +211,70 @@ export const membershipCategorySections: MembershipCategorySection[] = [
         srNo: 9,
         post: "National Legal Council Cell",
         qualification: "Advocate / Retd. Judge",
-        fees: "₹10,000",
+        fees: "₹ 10,000",
         validity: "10 Years",
+        duration: "10 Years",
         kit: [
           "Appointment Letter",
           "Certificate",
           "Identity Card, 3 ID Cover, 3 Lanyard, 3 Sticker & 3 T' Shirt",
+          "Letter Pad",
         ],
         letterPad: "Letter Pad",
+        iconName: "Landmark",
+        theme: "blue",
       },
       {
         srNo: 10,
         post: "National Minority Council Cell",
         qualification:
           "Graduate / Degree (Muslim, Christian, Buddhist, Parsi, Jain & Sikh)",
-        fees: "₹10,000",
+        fees: "₹ 10,000",
         validity: "10 Years",
+        duration: "10 Years",
         kit: [
           "Appointment Letter",
           "Certificate",
           "Identity Card, 3 ID Cover, 3 Lanyard, 3 Sticker & 3 T' Shirt",
+          "Letter Pad",
         ],
         letterPad: "Letter Pad",
+        iconName: "Users",
+        theme: "green",
       },
       {
         srNo: 11,
-        post: "National Woman Council Cell",
+        post: "National Women Council Cell",
         qualification: "Graduate / Degree (Only for Women)",
-        fees: "₹10,000",
+        fees: "₹ 10,000",
         validity: "10 Years",
+        duration: "10 Years",
         kit: [
           "Appointment Letter",
           "Certificate",
           "Identity Card, 3 ID Cover, 3 Lanyard, 3 Sticker & 3 T' Shirt",
+          "Letter Pad",
         ],
         letterPad: "Letter Pad",
+        iconName: "User",
+        theme: "blue",
       },
       {
         srNo: 12,
         post: "National Political Council Cell",
-        qualification: "Graduate / Degree (For Politicians)",
-        fees: "₹10,000",
+        qualification: "Graduate / Degree (For Politicians Public Social Works)",
+        fees: "₹ 10,000",
         validity: "10 Years",
+        duration: "10 Years",
         kit: [
           "Appointment Letter",
           "Certificate",
           "Identity Card, 3 ID Cover, 3 Lanyard, 3 Sticker & 3 T' Shirt",
+          "Letter Pad",
         ],
         letterPad: "Letter Pad",
+        iconName: "Building2",
+        theme: "blue",
       },
     ],
   },
@@ -219,10 +285,68 @@ export interface UnifiedMembershipPackage {
   item: MembershipCategoryItem;
 }
 
+export const DISTRICT_JURISDICTION_LEVEL = "District Level Council" as const;
+
+export const DISTRICT_LEVEL_DESIGNATIONS = [
+  "District President",
+  "District Vice President",
+  "District General Secretary",
+  "District Secretary",
+  "District Joint Secretary",
+  "District Treasurer",
+  "District Executive Member",
+  "District Coordinator",
+] as const;
+
+export type DistrictDesignation = (typeof DISTRICT_LEVEL_DESIGNATIONS)[number];
+
 export function getAllMembershipPackages(): UnifiedMembershipPackage[] {
   return membershipCategorySections.flatMap((category) =>
     category.items.map((item) => ({ category, item }))
   );
+}
+
+/**
+ * Returns only district-level membership packages for the /membership/apply flow.
+ * Excludes all National and State council posts.
+ */
+export function getDistrictMembershipPackages(): UnifiedMembershipPackage[] {
+  return getAllMembershipPackages().filter((pkg) => {
+    const postLower = pkg.item.post.trim().toLowerCase();
+    return (
+      postLower.includes("district") &&
+      !postLower.includes("state") &&
+      !postLower.includes("national")
+    );
+  });
+}
+
+export function findDistrictMembershipPackage(
+  postOrId?: string | null
+): UnifiedMembershipPackage {
+  const districtPackages = getDistrictMembershipPackages();
+  if (!postOrId) {
+    return (
+      districtPackages.find((p) =>
+        p.item.post.toLowerCase().includes("district unit post")
+      ) || districtPackages[0]
+    );
+  }
+  const query = postOrId.trim().toLowerCase();
+  if (query.includes("state") || query.includes("national")) {
+    return (
+      districtPackages.find((p) =>
+        p.item.post.toLowerCase().includes("district unit post")
+      ) || districtPackages[0]
+    );
+  }
+  const found = districtPackages.find(
+    (p) =>
+      p.item.post.toLowerCase() === query ||
+      p.item.post.toLowerCase().includes(query) ||
+      query.includes(p.item.post.toLowerCase())
+  );
+  return found || districtPackages[0];
 }
 
 export function findMembershipPackage(
@@ -232,20 +356,31 @@ export function findMembershipPackage(
   if (!postOrId) return all[0];
   const query = postOrId.trim().toLowerCase();
 
-  // Aliases for backward compatibility with previous names
+  // Bidirectional aliases for backward compatibility with previous and alternative names
   const aliasMap: Record<string, string> = {
-    "district active member": "District General Member",
-    "state active member": "Zonal General Member",
-    "state unit post": "Zonal Unit Post",
-    "lion of state": "Lion of Zone",
-    "counselor of state": "Councillor of Zone",
-    "councillor of state": "Councillor of Zone",
-    "ambassador of state": "Ambassador of Zone",
-    "hon'ble state director": "Hon'ble Zone Director",
-    "national legal council cell": "National Legal Council Call",
-    "national minority council cell": "National Minority Council Call",
-    "national woman council cell": "National Woman Council Call",
-    "national political council cell": "National Political Council Call",
+    "district active member": "district active member",
+    "state active member": "zonal active member",
+    "zonal active member": "zonal active member",
+    "state unit post": "zonal unit post",
+    "zonal unit post": "zonal unit post",
+    "lion of state": "lion of zone",
+    "lion of zone": "lion of zone",
+    "Counselor   of state": "Counselor    of zone",
+    "councillor of state": "Counselor    of zone",
+    "Counselor    of state": "Counselor    of zone",
+    "Counselor    of zone": "Counselor    of zone",
+    "ambassador of state": "ambassador of zone",
+    "ambassador of zone": "ambassador of zone",
+    "hon'ble state director": "hon'ble zone director",
+    "hon'ble zone director": "hon'ble zone director",
+    "national legal council cell": "national legal council call",
+    "national legal council call": "national legal council call",
+    "national minority council cell": "national minority council call",
+    "national minority council call": "national minority council call",
+    "national woman council cell": "national women council call",
+    "national women council call": "national women council call",
+    "national political council cell": "national political council call",
+    "national political council call": "national political council call",
     "active-membership": "general-membership",
   };
 
@@ -255,6 +390,7 @@ export function findMembershipPackage(
     (p) =>
       p.item.post.toLowerCase() === resolvedQuery ||
       p.item.post.toLowerCase().includes(resolvedQuery) ||
+      resolvedQuery.includes(p.item.post.toLowerCase()) ||
       p.category.id.toLowerCase() === resolvedQuery ||
       p.item.post.toLowerCase() === query ||
       p.item.post.toLowerCase().includes(query) ||

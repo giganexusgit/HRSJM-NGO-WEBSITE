@@ -9,20 +9,22 @@ export default function TestingPhaseModal() {
   const [mounted, setMounted] = useState<boolean>(false);
 
   useEffect(() => {
-    setMounted(true);
-    if (!testingNoticeConfig.enabled) {
-      return;
-    }
+    queueMicrotask(() => {
+      setMounted(true);
+      if (!testingNoticeConfig.enabled) {
+        return;
+      }
 
-    if (testingNoticeConfig.displayFrequency === "session") {
-      const alreadyAccepted = sessionStorage.getItem("hrsjm_testing_acknowledged");
-      if (!alreadyAccepted) {
+      if (testingNoticeConfig.displayFrequency === "session") {
+        const alreadyAccepted = sessionStorage.getItem("hrsjm_testing_acknowledged");
+        if (!alreadyAccepted) {
+          setIsOpen(true);
+        }
+      } else {
+        // "always": shows on every visit
         setIsOpen(true);
       }
-    } else {
-      // "always": shows on every visit
-      setIsOpen(true);
-    }
+    });
   }, []);
 
   useEffect(() => {

@@ -10,6 +10,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import styles from "./renew.module.css";
+import { redirect } from "next/navigation";
 
 interface RenewalTier {
   id: string;
@@ -30,10 +31,9 @@ const renewalTiers: RenewalTier[] = [
     description: "Official renewal fee is equal for all registered members for their 1st year.",
     isPopular: true,
     features: [
-      "Renew Invalid ID & Fresh ID Card",
-      "Valid for 1 Full Year",
-      "Official Member Assembly Rights",
-      "Mission Certificate Renewal",
+      "Fresh ID card and Sticker (by post)",
+      "Fresh Certificate (Soft Copy)",
+      "Extra Kit (On Demand)",
     ],
   },
   {
@@ -43,10 +43,9 @@ const renewalTiers: RenewalTier[] = [
     period: "/ 2nd year",
     description: "Concessionary fee for existing members completing their 2nd consecutive year.",
     features: [
-      "Renew Invalid ID & Fresh ID Card",
-      "Valid for 1 Year Extension",
-      "Local & State Unit Participation",
-      "Event & Assembly Access",
+      "Fresh ID card and Sticker (by post)",
+      "Fresh Certificate (Soft Copy)",
+      "Extra Kit (On Demand)",
     ],
   },
   {
@@ -56,10 +55,9 @@ const renewalTiers: RenewalTier[] = [
     period: "/ 3rd year+",
     description: "Continuing loyalty rate of ₹300 for 3rd year and all subsequent renewal years.",
     features: [
-      "Renew Invalid ID & Fresh ID Card",
-      "Valid for 1 Year Extension",
-      "Senior Volunteer Active Status",
-      "Continuous Concessionary Rate",
+      "Fresh ID card and Sticker (by post)",
+      "Fresh Certificate (Soft Copy)",
+      "Extra Kit (On Demand)",
     ],
   },
   {
@@ -125,7 +123,7 @@ export default function MembershipRenewPage() {
       <section className={styles.hero} aria-labelledby="renew-heading">
         <Image
           src="/membership/membership-hero.png"
-          alt=""
+          alt="Renew HRSJM membership card and validation status online"
           fill
           priority
           sizes="100vw"
@@ -197,9 +195,8 @@ export default function MembershipRenewPage() {
               return (
                 <div
                   key={tier.id}
-                  className={`${styles.tierCard} ${
-                    tier.isPopular ? styles.tierCardPopular : ""
-                  }`}
+                  className={`${styles.tierCard} ${tier.isPopular ? styles.tierCardPopular : ""
+                    }`}
                 >
                   {tier.isPopular && (
                     <span className={styles.popularBadge}>Most Common</span>
@@ -223,15 +220,14 @@ export default function MembershipRenewPage() {
                     ))}
                   </ul>
 
-                  <button
-                    type="button"
-                    className={`${styles.tierBtn} ${
-                      isSelected ? styles.tierBtnActive : ""
-                    }`}
-                    onClick={() => setSelectedTier(tier.id)}
+                  <Link
+                    href="https://webapp-hrsjm.vercel.app/"
+                    target="_blank"
+                    className={`${styles.tierBtn} ${isSelected ? styles.tierBtnActive : ""
+                      }`}
                   >
-                    {isSelected ? "Selected Option" : "Select Option"}
-                  </button>
+                    Select Tier
+                  </Link>
                 </div>
               );
             })}

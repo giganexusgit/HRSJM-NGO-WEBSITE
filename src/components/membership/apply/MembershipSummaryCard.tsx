@@ -1,9 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { Award, ChevronDown, Check, X } from "lucide-react";
+import { Award, ChevronDown, Check, X, ShieldCheck } from "lucide-react";
 import {
-  getAllMembershipPackages,
+  DISTRICT_JURISDICTION_LEVEL,
+  DISTRICT_LEVEL_DESIGNATIONS,
+  getDistrictMembershipPackages,
   type UnifiedMembershipPackage,
 } from "../categories/categoriesData";
 import styles from "./apply.module.css";
@@ -11,14 +13,20 @@ import styles from "./apply.module.css";
 interface MembershipSummaryCardProps {
   selectedPackage: UnifiedMembershipPackage;
   onSelectPackage: (pkg: UnifiedMembershipPackage) => void;
+  selectedDesignation: string;
+  onSelectDesignation: (designation: string) => void;
+  designationError?: string;
 }
 
 export default function MembershipSummaryCard({
   selectedPackage,
   onSelectPackage,
+  selectedDesignation,
+  onSelectDesignation,
+  designationError,
 }: MembershipSummaryCardProps) {
   const [modalOpen, setModalOpen] = useState(false);
-  const allPackages = getAllMembershipPackages();
+  const districtPackages = getDistrictMembershipPackages();
 
   const handleChoose = (pkg: UnifiedMembershipPackage) => {
     onSelectPackage(pkg);
@@ -33,20 +41,25 @@ export default function MembershipSummaryCard({
             <Award size={22} strokeWidth={2.2} />
           </div>
           <div className={styles.summaryDetails}>
-            <span className={styles.summaryLabel}>APPLYING FOR</span>
+            <span className={styles.summaryLabel}>
+              {DISTRICT_JURISDICTION_LEVEL.toUpperCase()} • DISTRICT-LEVEL APPOINTMENT
+            </span>
             <div className={styles.summaryTitleRow}>
               <h3 className={styles.summaryTitle}>{selectedPackage.item.post}</h3>
-              <button
-                type="button"
-                className={styles.switchPackageBtn}
-                onClick={() => setModalOpen(true)}
-                title="Change membership package"
-              >
-                Change <ChevronDown size={11} style={{ display: "inline" }} />
-              </button>
+              {districtPackages.length > 1 && (
+                <button
+                  type="button"
+                  className={styles.switchPackageBtn}
+                  onClick={() => setModalOpen(true)}
+                  title="Change district membership package"
+                >
+                  Change <ChevronDown size={11} style={{ display: "inline" }} />
+                </button>
+              )}
             </div>
             <span className={styles.summaryMeta}>
-              {selectedPackage.item.qualification} • {selectedPackage.item.validity} Duration
+              Prescribed Qualification: {selectedPackage.item.qualification} • Tenure:{" "}
+              {selectedPackage.item.validity} Official Term
             </span>
           </div>
         </div>
@@ -54,12 +67,105 @@ export default function MembershipSummaryCard({
         <div className={styles.summaryRight}>
           <div className={styles.feeBadge}>
             <span className={styles.feeAmount}>{selectedPackage.item.fees}</span>
-            <span className={styles.feeLabel}>Reg. Fee</span>
+            <span className={styles.feeLabel}>Statutory Fee</span>
           </div>
         </div>
       </div>
 
-      {/* Package Switcher Modal */}
+      {/* Membership Designation & Council Post Section (District-Level Only) */}
+      <div
+        style={{
+          background: "#f8fafc",
+          border: "1px solid #cbd5e1",
+          borderRadius: 10,
+          padding: "16px 20px",
+          marginBottom: 22,
+        }}
+        aria-label="Membership Designation & Council Post"
+      >
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            flexWrap: "wrap",
+            gap: 8,
+            marginBottom: 12,
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <ShieldCheck size={17} style={{ color: "#062a4f" }} />
+            <strong style={{ fontSize: 14, color: "#062a4f" }}>
+              Membership Designation &amp; Council Post
+            </strong>
+          </div>
+          <span
+            style={{
+              fontSize: 11,
+              fontWeight: 700,
+              background: "#062a4f",
+              color: "#ffd54f",
+              padding: "3px 10px",
+              borderRadius: 999,
+            }}
+          >
+            {DISTRICT_JURISDICTION_LEVEL}
+          </span>
+        </div>
+
+        <div className={styles.formGrid}>
+          <div className={styles.formField}>
+            <label htmlFor="jurisdiction-level" className={styles.fieldLabel}>
+              Jurisdiction Level
+            </label>
+            <div className={styles.inputWrapper}>
+              <input
+                id="jurisdiction-level"
+                type="text"
+                value={DISTRICT_JURISDICTION_LEVEL}
+                readOnly
+                className={styles.inputField}
+                style={{ fontWeight: 600, color: "#062a4f", background: "#eef2f6" }}
+              />
+            </div>
+            <span className={styles.fieldHelper}>
+              Exclusively for district-level appointments
+            </span>
+          </div>
+
+          <div className={styles.formField}>
+            <label htmlFor="district-designation" className={styles.fieldLabel}>
+              District Designation <span className={styles.fieldRequired}>*</span>
+            </label>
+            <div
+              className={`${styles.inputWrapper} ${
+                designationError ? styles.inputWrapperError : ""
+              }`}
+            >
+              <select
+                id="district-designation"
+                value={selectedDesignation}
+                onChange={(e) => onSelectDesignation(e.target.value)}
+                className={styles.selectField}
+              >
+                {DISTRICT_LEVEL_DESIGNATIONS.map((post) => (
+                  <option key={post} value={post}>
+                    {post}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown size={16} className={styles.selectArrow} />
+            </div>
+            {designationError && (
+              <p className={styles.fieldError} role="alert">
+                {designationError}
+              </p>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Package Switcher Modal (District-Level Packages Only) */}
       {modalOpen && (
         <div
           className={styles.successOverlay}
@@ -75,10 +181,10 @@ export default function MembershipSummaryCard({
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
               <div>
                 <h4 id="switch-package-title" className={styles.packageModalTitle}>
-                  Select Membership Package
+                  Select District Membership Package
                 </h4>
                 <p className={styles.packageModalSub}>
-                  Choose the post and tier you wish to apply for
+                  {DISTRICT_JURISDICTION_LEVEL} — Choose your district-level tier
                 </p>
               </div>
               <button
@@ -92,7 +198,7 @@ export default function MembershipSummaryCard({
             </div>
 
             <div className={styles.packageOptionsList}>
-              {allPackages.map((pkg) => {
+              {districtPackages.map((pkg) => {
                 const isSelected = pkg.item.post === selectedPackage.item.post;
                 return (
                   <div
@@ -107,7 +213,7 @@ export default function MembershipSummaryCard({
                       if (e.key === "Enter" || e.key === " ") handleChoose(pkg);
                     }}
                   >
-                    <div>
+                    <div className={styles.packageOptionInfo}>
                       <div className={styles.packageOptionName}>
                         {pkg.item.post}{" "}
                         {isSelected && (
@@ -118,7 +224,9 @@ export default function MembershipSummaryCard({
                         )}
                       </div>
                       <div className={styles.packageOptionMeta}>
-                        {pkg.category.title} • {pkg.item.qualification} • {pkg.item.validity}
+                        <span>
+                          {DISTRICT_JURISDICTION_LEVEL} • {pkg.item.qualification} • {pkg.item.validity} Official Term
+                        </span>
                       </div>
                     </div>
                     <div className={styles.packageOptionFee}>{pkg.item.fees}</div>

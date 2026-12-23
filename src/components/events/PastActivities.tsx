@@ -10,19 +10,10 @@ import {
   type MouseEvent as ReactMouseEvent,
   type KeyboardEvent as ReactKeyboardEvent,
 } from "react";
-import activitiesData from "@/data/activities.json";
 import ActivityCard, { type ActivityItem } from "./ActivityCard";
 import Icon from "@/components/ui/Icon";
+import { formatEventDate, resolveEffectiveEventStatus, resolveEventCoverImage } from "@/lib/backendApi";
 import styles from "./events.module.css";
-
-const categories = [
-  "All",
-  "Awareness",
-  "Legal Aid",
-  "Community Outreach",
-];
-
-const activities: ActivityItem[] = activitiesData;
 
 const DRIFT_CARDS_PER_SECOND = 1 / 5; // Gently drift 1 card every 5 seconds
 const GLIDE_DURATION_MS = 600;
@@ -37,15 +28,75 @@ const getVisibleCount = () => {
   return 4;
 };
 
-export default function PastActivities() {
+export default function PastActivities({
+  initialActivities,
+}: {
+  initialActivities?: ActivityItem[];
+}) {
+  const [activities, setActivities] = useState<ActivityItem[]>(initialActivities || []);
   const [activeCategory, setActiveCategory] = useState("All");
   const [visibleCount, setVisibleCount] = useState(4);
+
+  // Fetch real completed events from database on mount if not provided via SSR
+  useEffect(() => {
+    if (initialActivities && initialActivities.length > 0) {
+      return;
+    }
+    let isMounted = true;
+    async function loadPastEvents() {
+      try {
+        const res = await fetch("/api/events?limit=50", {
+          cache: "no-store",
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.success && Array.isArray(data.items)) {
+          const completed = data.items.filter(
+            (event: any) => resolveEffectiveEventStatus(event) === "COMPLETED"
+          );
+          const mapped: ActivityItem[] = completed.map((event: any) => ({
+            id: event.id,
+            title: event.title,
+            subtitle: event.short_information || event.description?.slice(0, 80) || undefined,
+            date: formatEventDate(event.start_at),
+            location: event.location || event.address || "India",
+            category: event.category || "Community",
+            image: resolveEventCoverImage(event.cover_image_url, event.category, event.id),
+            href: `/events/${event.id}`,
+            isDonationEnabled: Boolean(event.is_donation_enabled),
+          }));
+          if (isMounted) {
+            setActivities(mapped);
+          }
+        }
+      } catch (err) {
+        console.warn("Could not fetch completed events for past activities:", err);
+      }
+    }
+    loadPastEvents();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  // Compute categories dynamically from actual database records
+  const categories = useMemo(() => {
+    const cats = new Set<string>(["All"]);
+    activities.forEach((item) => {
+      if (item.category && item.category.trim()) {
+        cats.add(item.category.trim());
+      }
+    });
+    return Array.from(cats);
+  }, [activities]);
 
   const filteredActivities = useMemo(() => {
     return activeCategory === "All"
       ? activities
-      : activities.filter((activity) => activity.category === activeCategory);
-  }, [activeCategory]);
+      : activities.filter(
+          (activity) => activity.category.toLowerCase() === activeCategory.toLowerCase()
+        );
+  }, [activeCategory, activities]);
 
   const N = filteredActivities.length;
   const repeatCount = N > 0 ? Math.max(3, Math.ceil(18 / N)) : 0;
@@ -130,7 +181,9 @@ export default function PastActivities() {
     const newFiltered =
       category === "All"
         ? activities
-        : activities.filter((activity) => activity.category === category);
+        : activities.filter(
+            (activity) => activity.category.toLowerCase() === category.toLowerCase()
+          );
     offsetRef.current = newFiltered.length;
     glideRef.current = null;
   };
@@ -160,17 +213,16 @@ export default function PastActivities() {
         if (progress >= 1) {
           offsetRef.current = glide.to;
           glideRef.current = null;
-          while (offsetRef.current >= N * 2) offsetRef.current -= N;
-          while (offsetRef.current < N) offsetRef.current += N;
         }
-      } else if (!pausedRef.current && inViewRef.current) {
-        offsetRef.current += DRIFT_CARDS_PER_SECOND * (dt / 1000);
-        if (offsetRef.current >= N * 2) {
-          offsetRef.current -= N;
-        }
+        while (offsetRef.current >= N * 2) offsetRef.current -= N;
+        while (offsetRef.current < N) offsetRef.current += N;
+        applyTransform();
+      } else if (!pausedRef.current && inViewRef.current && !isDragging.current) {
+        offsetRef.current += (dt / 1000) * DRIFT_CARDS_PER_SECOND;
+        while (offsetRef.current >= N * 2) offsetRef.current -= N;
+        applyTransform();
       }
 
-      applyTransform();
       raf = requestAnimationFrame(step);
     };
 
@@ -180,7 +232,7 @@ export default function PastActivities() {
       (entries) => {
         inViewRef.current = entries[0]?.isIntersecting ?? true;
       },
-      { threshold: 0 }
+      { threshold: 0.1 }
     );
     inViewObserver.observe(carousel);
 

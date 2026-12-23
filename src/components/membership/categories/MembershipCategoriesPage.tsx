@@ -1,10 +1,115 @@
+"use client";
+
+import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ChevronRight } from "lucide-react";
-import { membershipCategorySections } from "./categoriesData";
+import {
+  ArrowRight,
+  ChevronRight,
+  Calendar,
+  Share2,
+  Check,
+  Users,
+  Briefcase,
+  Crown,
+  Award,
+  Shield,
+  Star,
+  Landmark,
+  User,
+  Building2,
+  type LucideIcon,
+} from "lucide-react";
+import {
+  membershipCategorySections,
+  type CategoryIconName,
+} from "./categoriesData";
 import styles from "./categories.module.css";
 
+const iconMap: Record<CategoryIconName, LucideIcon> = {
+  Users,
+  Briefcase,
+  Crown,
+  Award,
+  Shield,
+  Star,
+  Landmark,
+  User,
+  Building2,
+};
+
+function GreenCheck() {
+  return (
+    <svg
+      width="15"
+      height="15"
+      viewBox="0 0 16 16"
+      fill="none"
+      className={styles.benefitCheckIcon}
+      aria-hidden="true"
+    >
+      <circle cx="8" cy="8" r="8" fill="#16a34a" />
+      <path
+        d="M4.5 8.2L6.8 10.5L11.5 5.5"
+        stroke="#ffffff"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 export default function MembershipCategoriesPage() {
+  const [copiedId, setCopiedId] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const catId = params.get("cat") || params.get("category");
+    if (catId) {
+      const timer = setTimeout(() => {
+        const el = document.getElementById(`category-${catId}`);
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }, 400);
+      return () => clearTimeout(timer);
+    }
+  }, []);
+
+  const handleShare = async (item: (typeof membershipCategorySections)[0]["items"][0]) => {
+    const siteOrigin = "https://hrsjm.org";
+    const shareUrl = `${siteOrigin}/membership/categories?cat=${item.srNo}&share=1`;
+    const shareTitle = `${item.post} - HRSJM Membership`;
+    const shareText = `Join Human Rights and Social Justice Mission (HRSJM) as "${item.post}" (${item.fees} / ${item.duration || item.validity}). Qualification: ${item.qualification}.\n\nApply online:`;
+
+    if (typeof navigator !== "undefined" && navigator.share) {
+      try {
+        await navigator.share({
+          title: shareTitle,
+          text: shareText,
+          url: shareUrl,
+        });
+        return;
+      } catch (err: unknown) {
+        if ((err as Error)?.name === "AbortError") {
+          return;
+        }
+      }
+    }
+
+    // Fallback: Copy to clipboard
+    try {
+      if (typeof navigator !== "undefined" && navigator.clipboard) {
+        await navigator.clipboard.writeText(`${shareText}\n${shareUrl}`);
+        setCopiedId(item.srNo);
+        setTimeout(() => setCopiedId(null), 2500);
+      }
+    } catch {
+      window.prompt("Copy link to share this membership:", `${shareText}\n${shareUrl}`);
+    }
+  };
   return (
     <div className={styles.page}>
       {/* Hero Section */}
@@ -70,161 +175,164 @@ export default function MembershipCategoriesPage() {
       <section
         id="categories"
         className={styles.categoriesSection}
-        aria-label="Membership categories tables"
+        aria-label="Membership categories plans"
       >
         <div className={styles.container}>
-          {membershipCategorySections.map((section) => {
-            const SectionIcon = section.icon;
+          <p className={styles.choosePlanIntro}>
+            Choose a membership plan that fits you
+          </p>
 
-            return (
-              <div key={section.id} id={section.id} className={styles.categoryCard}>
-                {/* Card Header */}
-                <div className={styles.cardHeader}>
-                  <div className={styles.cardHeaderLeft}>
-                    <div className={styles.cardIconWrap}>
-                      <SectionIcon size={22} strokeWidth={2.2} aria-hidden="true" />
-                    </div>
-                    <div className={styles.cardHeaderInfo}>
-                      <h2 className={styles.cardTitle}>{section.title}</h2>
-                      <p className={styles.cardSubtitle}>{section.subtitle}</p>
-                    </div>
-                  </div>
+          {membershipCategorySections.map((section) => (
+            <div key={section.id} id={section.id} className={styles.sectionGroup}>
+              {/* Section Header Banner */}
+              <div className={styles.sectionBanner}>
+                <h2 className={styles.sectionTitle}>{section.title}</h2>
+              </div>
 
-                  <div className={styles.cardHeaderRight}>
-                    {section.headerArt && (
-                      <div className={styles.headerArtWrap}>
-                        <Image
-                          src={section.headerArt}
-                          alt=""
-                          width={145}
-                          height={58}
-                          className={styles.headerArtImg}
-                        />
-                      </div>
-                    )}
-                    {section.quote && (
-                      <div className={styles.headerQuoteWrap}>
-                        <p className={styles.headerQuoteText}>
-                          &ldquo;{section.quote}&rdquo;
-                        </p>
-                        <span className={styles.headerQuoteLine} aria-hidden="true" />
-                      </div>
-                    )}
-                  </div>
-                </div>
+              {/* List of Item Cards */}
+              <div className={styles.cardsList}>
+                {section.items.map((item) => {
+                  const ItemIcon =
+                    (item.iconName && iconMap[item.iconName]) || Users;
+                  const isGreenTheme = item.theme === "green";
 
-                {/* Table */}
-                <div className={styles.tableWrap}>
-                  <table className={styles.table}>
-                    <thead>
-                      <tr>
-                        <th
-                          className={`${styles.thCell} ${styles.thCenter}`}
-                          style={{ width: "65px" }}
-                        >
-                          No.
-                        </th>
-                        <th className={styles.thCell} style={{ width: "230px" }}>
-                          Post
-                        </th>
-                        <th className={styles.thCell} style={{ width: "230px" }}>
-                          Required Qualification
-                        </th>
-                        <th
-                          className={`${styles.thCell} ${styles.thCenter}`}
-                          style={{ width: "110px" }}
-                        >
-                          Fees (₹)
-                        </th>
-                        <th
-                          className={`${styles.thCell} ${styles.thCenter}`}
-                          style={{ width: "95px" }}
-                        >
-                          Validity
-                        </th>
-                        <th className={styles.thCell}>
-                          {section.kitHeaderLabel}
-                        </th>
-                        {section.hasLetterPadColumn && (
-                          <th
-                            className={`${styles.thCell} ${styles.thCenter}`}
-                            style={{ width: "135px" }}
+                  return (
+                    <div key={item.srNo} id={`category-${item.srNo}`} className={styles.itemCard}>
+                      {/* Top Row: Icon + Title & Subtitle | Price & Validity */}
+                      <div className={styles.itemTopRow}>
+                        <div className={styles.itemIdentity}>
+                          <div
+                            className={`${styles.itemIconWrap} ${isGreenTheme ? styles.iconGreen : styles.iconBlue
+                              }`}
+                            aria-hidden="true"
                           >
-                            {section.letterPadHeaderLabel || "Letter Pad Authority"}
-                          </th>
-                        )}
-                        <th
-                          className={`${styles.thCell} ${styles.thCenter}`}
-                          style={{ width: "135px" }}
-                        >
-                          Action
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {section.items.map((item) => (
-                        <tr key={item.srNo}>
-                          <td className={styles.tdSrNo}>{item.srNo}</td>
-                          <td className={styles.tdPost}>{item.post}</td>
-                          <td className={styles.tdQualification}>
-                            {item.qualification}
-                          </td>
-                          <td className={styles.tdFees}>{item.fees}</td>
-                          <td className={styles.tdValidity}>{item.validity}</td>
-                          <td className={styles.tdKit}>
-                            {item.kit.length > 1 ? (
-                              <ul className={styles.kitList}>
-                                {item.kit.map((kitItem) => (
-                                  <li key={kitItem} className={styles.kitItem}>
-                                    <span
-                                      className={styles.kitBullet}
-                                      aria-hidden="true"
-                                    >
-                                      •
-                                    </span>
-                                    <span>{kitItem}</span>
-                                  </li>
-                                ))}
-                              </ul>
+                            <ItemIcon size={19} strokeWidth={2.2} />
+                          </div>
+                          <div className={styles.itemTitles}>
+                            <h3 className={styles.itemPostName}>{item.post}</h3>
+                            <p className={styles.itemQualification}>
+                              {item.qualification.includes("(") ? (
+                                <>
+                                  <span>{item.qualification.split("(")[0].trim()}</span>
+                                  <span className={styles.itemSubQualification}>
+                                    ({item.qualification.split("(")[1]}
+                                  </span>
+                                </>
+                              ) : (
+                                item.qualification
+                              )}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className={styles.itemPricing}>
+                          <button
+                            type="button"
+                            onClick={() => handleShare(item)}
+                            className={`${styles.pillShareBtn} ${copiedId === item.srNo ? styles.pillShareBtnCopied : ""
+                              }`}
+                            title={`Share ${item.post}`}
+                            aria-label={`Share ${item.post}`}
+                          >
+                            {copiedId === item.srNo ? (
+                              <>
+                                <Check size={13} strokeWidth={2.8} className={styles.pillShareIcon} aria-hidden="true" />
+                                <span className={styles.pillShareDivider} aria-hidden="true" />
+                                <span className={styles.pillShareText}>Copied!</span>
+                              </>
                             ) : (
-                              item.kit[0]
+                              <>
+                                <Share2 size={13} strokeWidth={2.4} className={styles.pillShareIcon} aria-hidden="true" />
+                                <span className={styles.pillShareDivider} aria-hidden="true" />
+                                <span className={styles.pillShareText}>Share</span>
+                              </>
                             )}
-                          </td>
-                          {section.hasLetterPadColumn && (
-                            <td
-                              className={`${styles.tdValidity} ${styles.thCenter}`}
-                              style={{
-                                fontWeight: item.letterPad === "-" ? 700 : 500,
-                                color: item.letterPad === "-" ? "#334155" : "inherit",
-                                fontSize: item.letterPad === "-" ? 16 : 12.5,
-                              }}
-                            >
-                              {item.letterPad || "-"}
-                            </td>
-                          )}
-                          <td className={styles.tdAction}>
-                            <Link
-                              href={`/membership/apply?post=${encodeURIComponent(
-                                item.post
-                              )}`}
-                              className={styles.applyBtn}
-                            >
-                              Apply Now
-                              <ArrowRight
-                                size={12}
-                                strokeWidth={2.4}
+                          </button>
+                          <div className={styles.itemPrice}>{item.fees}</div>
+                          <div className={styles.itemPriceValidity}>
+                            {item.validity}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Subtle Horizontal Divider */}
+                      <div className={styles.cardDivider} aria-hidden="true" />
+
+                      {/* Card Body: Two-Column Layout (Preserved on Desktop, Tablet, and Mobile) */}
+                      <div className={styles.itemBody}>
+                        {/* Left Column: Benefits + Duration at Bottom */}
+                        <div className={styles.bodyLeft}>
+                          <ul className={styles.benefitsList}>
+                            {item.kit.map((kitItem, idx) => (
+                              <li key={idx} className={styles.benefitItem}>
+                                <GreenCheck />
+                                <span className={styles.benefitText}>
+                                  {kitItem}
+                                </span>
+                              </li>
+                            ))}
+                          </ul>
+
+                          <div className={styles.durationWrap}>
+                            <Calendar
+                              size={15}
+                              className={styles.durationCalendarIcon}
+                              aria-hidden="true"
+                            />
+                            <div className={styles.durationContent}>
+                              <span className={styles.durationLabel}>
+                                Membership Duration
+                              </span>
+                              <span className={styles.durationValue}>
+                                {item.duration || item.validity}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Right Column: Kit List + Apply Now at Bottom */}
+                        <div className={styles.bodyRight}>
+                          <div className={styles.kitTopSection}>
+                            <div className={styles.kitHeader}>
+                              <Calendar
+                                size={13}
+                                className={styles.kitHeaderIcon}
                                 aria-hidden="true"
                               />
-                            </Link>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                              <span className={styles.kitHeaderTitle}>
+                                Membership Kit
+                              </span>
+                            </div>
+                            <ol className={styles.kitNumberedList}>
+                              {item.kit.map((kitItem, idx) => (
+                                <li key={idx} className={styles.kitNumberedItem}>
+                                  <span className={styles.kitNumber}>
+                                    {idx + 1}.
+                                  </span>
+                                  <span className={styles.kitNumberedText}>
+                                    {kitItem}
+                                  </span>
+                                </li>
+                              ))}
+                            </ol>
+                          </div>
+
+                          <Link
+                            href={`/membership/apply?post=${encodeURIComponent(
+                              item.post
+                            )}`}
+                            className={styles.applyBtn}
+                          >
+                            Apply Now
+                          </Link>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
-            );
-          })}
+            </div>
+          ))}
         </div>
       </section>
 
@@ -232,7 +340,7 @@ export default function MembershipCategoriesPage() {
       <section className={styles.bottomCta} aria-labelledby="bottom-cta-heading">
         <Image
           src="/membership/membership-cta.png"
-          alt=""
+          alt="HRSJM membership categories and appointment entitlements"
           fill
           sizes="100vw"
           className={styles.bottomCtaBg}

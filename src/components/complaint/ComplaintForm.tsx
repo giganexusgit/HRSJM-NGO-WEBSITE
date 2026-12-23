@@ -21,7 +21,10 @@ import {
   X,
   Check,
   Copy,
+  Mail,
+  Loader2,
 } from "lucide-react";
+import { launchCashfreeCheckout } from "@/lib/cashfreeCheckout";
 import { useScrollReveal, revealDelay, revealStagger } from "@/hooks/useScrollReveal";
 import styles from "./complaint.module.css";
 
@@ -93,19 +96,19 @@ export const indianStates = [
 ];
 
 const complaintTypes = [
-  "Human Rights Violation",
-  "Discrimination / Atrocity",
-  "Harassment or Threat",
-  "Police / Authority Misconduct",
-  "Legal Aid - Civil",
-  "Legal Aid - Criminal",
-  "Women's Rights & Safety",
-  "Child Rights & Protection",
-  "Caste / Tribal Rights",
-  "Labour / Wage Rights",
-  "Housing & Land Rights",
-  "Education Rights",
-  "Other",
+  "CUSTODIAL DEATH",
+  "CHILD LABOR",
+  "CONSUMER ISSUE",
+  "COMMUNAL VIOLENCE",
+  "DOMESTIC VIOLENCE",
+  "DOWRY RELATED ISSUE",
+  "ENVIRONMENT DESTRUCTION",
+  "HUMAN TRAFFICKING",
+  "LABOR ISSUE",
+  "RAPE OR SEXUAL HARASSMENT",
+  "SUSPICIOUS DEATH",
+  "CIVIL ISSUES",
+  "OTHERS",
 ];
 
 interface FormValues {
@@ -326,6 +329,8 @@ export default function ComplaintForm() {
   const [donateAmount, setDonateAmount] = useState<number>(250);
   const [customDonateAmount, setCustomDonateAmount] = useState<string>("250");
   const [copiedRef, setCopiedRef] = useState(false);
+  const [isDonating, setIsDonating] = useState(false);
+  const [donateError, setDonateError] = useState<string | null>(null);
 
   // Stop background scrolling when acknowledgement modal is open
   useEffect(() => {
@@ -471,6 +476,64 @@ export default function ComplaintForm() {
       setSubmitError("Network error. Unable to connect to server. Please try again.");
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleDonateNow = async () => {
+    if (!ackData) return;
+    const amount = Number(donateAmount) || 250;
+    if (amount < 10) {
+      setDonateError("Minimum voluntary contribution is ₹10.");
+      return;
+    }
+    if (amount > 500) {
+      setDonateError("Voluntary contribution limit is ₹500.");
+      return;
+    }
+
+    setIsDonating(true);
+    setDonateError(null);
+
+    try {
+      const res = await fetch("/api/donation", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          amount,
+          donorName: ackData.fullName || "Kind Citizen",
+          donorMobile: ackData.phone || undefined,
+          donorEmail: ackData.email || undefined,
+          isAnonymous: false,
+          cause: "Complaint Grievance & Pro-Bono Legal Support",
+          remark: `Voluntary Legal Aid Donation linked to Complaint Ticket: ${ackData.complaintRef}`,
+          source: "Complaint Intake Receipt",
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        setDonateError(data.error || "Failed to initialize payment gateway. Please try again.");
+        setIsDonating(false);
+        return;
+      }
+
+      if (data.cashfreeOrder?.payment_session_id) {
+        await launchCashfreeCheckout({
+          paymentSessionId: data.cashfreeOrder.payment_session_id,
+          redirectTarget: "_self",
+        });
+      } else {
+        setDonateError("Could not create Cashfree checkout session. Please try again.");
+        setIsDonating(false);
+      }
+    } catch (err: unknown) {
+      console.error("Donation gateway error:", err);
+      const errMsg =
+        err instanceof Error
+          ? err.message
+          : "Unable to connect to Cashfree payment gateway. Please check your internet connection.";
+      setDonateError(errMsg);
+      setIsDonating(false);
     }
   };
 
@@ -813,7 +876,7 @@ export default function ComplaintForm() {
             {/* Ask whether reported to another department */}
             <div className={styles.deptSection}>
               <label className={styles.formLabel} style={{ marginBottom: "2px" }}>
-                Was this same issue reported to another department / authority?
+                Have you reported this issue to any other department or authority?
               </label>
               <p style={{ margin: "0 0 10px", fontSize: "12.5px", color: "#64748b" }}>
                 Let us know if you have previously filed this grievance with the Police, Court, or another commission.
@@ -1044,7 +1107,7 @@ export default function ComplaintForm() {
                   </p>
                   {complaintRef && (
                     <p style={{ margin: "4px 0 0", fontSize: "13px", lineHeight: "1.5" }}>
-                      Complaint ID / Ticket Reference: <strong style={{ color: "#14532d" }}>{complaintRef}</strong>. A confirmation email has been sent to your registered email address. Our human rights grievance team will review your case.
+                      Ticket No: <strong style={{ color: "#14532d" }}>{complaintRef}</strong>. A confirmation email has been sent to your registered email address. Our human rights grievance team will review your case.
                     </p>
                   )}
                 </div>
@@ -1142,11 +1205,11 @@ export default function ComplaintForm() {
                     priority
                   />
                   <div className={styles.ackOrgInfo}>
-                    <div className={styles.ackOrgName}>HUMAN RIGHTS &amp; SOCIAL JUSTICE MISSION</div>
+                    <div className={styles.ackOrgName}>Human Rights And Social Justice Mission</div>
                     <div className={styles.ackOrgSubtitle}>
-                      <span>राष्ट्रीय मानवाधिकार एवं सामाजिक न्याय मिशन</span>
+                      <span>मानव अधिकार एवं सामाजिक न्याय मिशन</span>
                       <span className={styles.ackOrgDivider}>•</span>
-                      <span>Govt. Regd. Grievance Cell</span>
+                      <span>HRSJM Grievance Cell</span>
                     </div>
                   </div>
                 </div>
@@ -1172,7 +1235,7 @@ export default function ComplaintForm() {
               <div className={styles.ackReferenceBar}>
                 <div className={styles.ackTicketBadge}>
                   <ShieldCheck size={16} className={styles.ackShieldIcon} />
-                  <span className={styles.ackTicketLabel}>Reference No:</span>
+                  <span className={styles.ackTicketLabel}>Ticket No:</span>
                   <span className={styles.ackTicketCode}>{ackData.complaintRef}</span>
                 </div>
 
@@ -1186,10 +1249,10 @@ export default function ComplaintForm() {
                       setTimeout(() => setCopiedRef(false), 2200);
                     }
                   }}
-                  title="Copy Reference Number"
+                  title="Copy Ticket No"
                 >
                   {copiedRef ? <Check size={13} /> : <Copy size={13} />}
-                  <span>{copiedRef ? "Copied to Clipboard" : "Copy Reference"}</span>
+                  <span>{copiedRef ? "Copied to Clipboard" : "Copy Ticket No"}</span>
                 </button>
               </div>
             </div>
@@ -1208,12 +1271,35 @@ export default function ComplaintForm() {
                   Dear {ackData.fullName},
                 </p>
                 <p className={styles.ackDocketParagraph}>
-                  Your grievance regarding <strong>{ackData.complaintType}</strong> has been successfully registered in the central intake docket of the <strong>Human Rights &amp; Social Justice Mission (HRSJM)</strong>.
+                  Your grievance regarding <strong>{ackData.complaintType}</strong> has been successfully registered in the central intake docket of the <strong>Human Rights And Social Justice Mission (HRSJM)</strong>.
                 </p>
                 <p className={styles.ackDocketParagraph}>
-                  All attached citizen identification and signed complaint letters have been logged under Registration Number <strong>{ackData.complaintRef}</strong>. Our designated legal and human rights officer will examine the case and contact you within <strong>2 to 3 business days</strong>. Please keep this reference number safe for all future updates.
+                  All attached citizen identification and signed complaint letters have been logged under Ticket No <strong>{ackData.complaintRef}</strong>. Our designated legal and human rights officer will examine the case and contact you within <strong>2 to 3 business days</strong>. An official confirmation email has been sent to <strong>{ackData.email}</strong>. Please keep this ticket number safe for all future updates.
                 </p>
               </div>
+
+              {ackData.email && (
+                <div
+                  style={{
+                    background: "#f0fdf4",
+                    border: "1px solid #bbf7d0",
+                    borderRadius: "8px",
+                    padding: "11px 16px",
+                    fontSize: "13px",
+                    color: "#166534",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "9px",
+                    margin: "14px 0 16px",
+                    fontWeight: 500,
+                  }}
+                >
+                  <Mail size={16} style={{ flexShrink: 0, color: "#16a34a" }} />
+                  <span>
+                    A formal confirmation receipt with Ticket No <strong>{ackData.complaintRef}</strong> has been emailed to <strong>{ackData.email}</strong>.
+                  </span>
+                </div>
+              )}
 
               {/* Verified Case Summary Grid */}
               <div className={styles.ackSummaryGrid}>
@@ -1225,6 +1311,12 @@ export default function ComplaintForm() {
                   <span className={styles.ackSummaryLabel}>Contact Phone</span>
                   <span className={styles.ackSummaryValue}>+91 {ackData.phone}</span>
                 </div>
+                {ackData.email && (
+                  <div className={styles.ackSummaryItem}>
+                    <span className={styles.ackSummaryLabel}>Registered Email</span>
+                    <span className={styles.ackSummaryValue}>{ackData.email}</span>
+                  </div>
+                )}
                 <div className={styles.ackSummaryItem}>
                   <span className={styles.ackSummaryLabel}>State / Jurisdiction</span>
                   <span className={styles.ackSummaryValue}>{ackData.state}</span>
@@ -1335,15 +1427,33 @@ export default function ComplaintForm() {
                         />
                       </div>
 
-                      <Link
-                        href={`/donation?amount=${donateAmount || 250}&name=${encodeURIComponent(
-                          ackData.fullName
-                        )}&phone=${encodeURIComponent(ackData.phone)}`}
+                      <button
+                        type="button"
+                        onClick={handleDonateNow}
+                        disabled={isDonating}
                         className={styles.ackDonateSubmitBtn}
+                        style={{
+                          cursor: isDonating ? "not-allowed" : "pointer",
+                          opacity: isDonating ? 0.75 : 1,
+                        }}
                       >
-                        <Heart size={14} fill="#031d38" /> Donate ₹{donateAmount || 250} Now
-                      </Link>
+                        {isDonating ? (
+                          <>
+                            <Loader2 size={14} className={styles.ackSpinner} /> Processing...
+                          </>
+                        ) : (
+                          <>
+                            <Heart size={14} fill="#031d38" /> Donate ₹{donateAmount || 250} Now
+                          </>
+                        )}
+                      </button>
                     </div>
+
+                    {donateError && (
+                      <div className={styles.ackDonateError} role="alert">
+                        <AlertCircle size={13} /> {donateError}
+                      </div>
+                    )}
                   </div>
 
                   {/* Option 2: Join as a Member */}

@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Human Rights & Social Justice Mission (HRSJM)",
+    name: "Human Rights and Social Justice Mission (HRSJM)",
     short_name: "HRSJM",
     description:
       "Working for human rights, dignity, equality, legal aid, and social justice across India.",

@@ -26,7 +26,7 @@ export default function ArticleDetailPage({ article }: { article: Article }) {
           <span className={styles.breadcrumbSeparator} aria-hidden="true">
             /
           </span>
-          <Link href="/news" className={styles.breadcrumbLink}>
+          <Link href="/blog" className={styles.breadcrumbLink}>
             News &amp; Blog
           </Link>
           <span className={styles.breadcrumbSeparator} aria-hidden="true">
@@ -49,6 +49,7 @@ export default function ArticleDetailPage({ article }: { article: Article }) {
               fill
               priority
               sizes="(max-width: 700px) 100vw, (max-width: 1023px) 55vw, 720px"
+              unoptimized={article.image?.startsWith("data:")}
               style={{
                 objectFit: "cover",
                 ...(article.imagePosition ? { objectPosition: article.imagePosition } : {}),
@@ -74,7 +75,7 @@ export default function ArticleDetailPage({ article }: { article: Article }) {
               <span className={shared.metaText}>
                 <span className={shared.author}>{article.author ?? "HRSJM Editorial Team"}</span>
                 <span className={shared.metaInfo}>
-                  {article.date} &bull; {article.readTime}
+                  {article.date}{article.readTime ? ` • ${article.readTime}` : ""}
                 </span>
               </span>
             </div>

@@ -23,9 +23,9 @@
 
 .header {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
-  gap: 40px;
+  grid-template-columns: minmax(0, 480px) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(24px, 4vw, 56px);
   margin-bottom: clamp(32px, 4vw, 52px);
 }
 
@@ -70,16 +70,17 @@
 
 /* Handwritten quote */
 .quote {
-  justify-self: end;
-  max-width: 300px;
-  transform: rotate(-2deg);
+  justify-self: start;
+  max-width: 460px;
+  padding-left: 0;
+  transform: rotate(-1.5deg);
 }
 
 .quoteMark {
   display: block;
   font-family: var(--font-display), Georgia, serif;
-  font-size: 56px;
-  line-height: 1;
+  font-size: 48px;
+  line-height: 0.85;
   color: var(--color-gold-dark);
 }
 
@@ -226,6 +227,7 @@
 
   .quote {
     justify-self: start;
+    padding-left: 0;
   }
 
   .grid {

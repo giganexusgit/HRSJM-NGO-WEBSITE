@@ -19,7 +19,7 @@ export default function HistoryCta() {
             <span className={styles.ctaEyebrow}>BE A PART OF OUR JOURNEY</span>
             <h2 className={styles.ctaTitle}>History is Created by People.</h2>
             <p className={styles.ctaSubtitle}>
-              Join the Human Rights &amp; Social Justice Mission (HRSJM) as a
+              Join the Human Rights And Social Justice Mission (HRSJM) as a
               member, activist or volunteer. Help raise awareness, support people
               in need and contribute towards a better tomorrow.
             </p>

@@ -12,11 +12,11 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://hrsjm.org";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "HRSJM | Human Rights & Social Justice Mission - Justice, Equality & Dignity for All",
+    default: "HRSJM - Human Rights and Social Justice Mission India",
     template: "%s | HRSJM",
   },
   description:
-    "Human Rights & Social Justice Mission (HRSJM) is a registered nationwide NGO in India advocating for constitutional rights, legal aid, social justice, women empowerment, and public welfare.",
+    "HRSJM is a registered nationwide NGO in India defending constitutional rights, legal aid, social justice, women empowerment, and citizen welfare.",
   keywords: [
     "Human Rights NGO India",
     "HRSJM",
@@ -28,8 +28,8 @@ export const metadata: Metadata = {
     "मानव अधिकार संगठन",
     "मानव अधिकार एवं सामाजिक न्याय मिशन",
   ],
-  authors: [{ name: "Human Rights & Social Justice Mission", url: siteUrl }],
-  creator: "Human Rights & Social Justice Mission",
+  authors: [{ name: "Human Rights and Social Justice Mission", url: siteUrl }],
+  creator: "Human Rights and Social Justice Mission",
   publisher: "HRSJM",
   formatDetection: {
     email: false,
@@ -43,25 +43,29 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_IN",
     url: siteUrl,
-    siteName: "HRSJM - Human Rights & Social Justice Mission",
-    title: "HRSJM | Human Rights & Social Justice Mission - Fighting for Justice, Equality & Dignity",
+    siteName: "HRSJM - Human Rights and Social Justice Mission",
+    title: "HRSJM - Human Rights and Social Justice Mission India",
     description:
-      "A nationwide non-governmental movement committed to protecting human rights, offering legal support, and uplifting communities across India.",
+      "Join HRSJM, India's leading human rights NGO. Defending constitutional rights, free legal justice, women empowerment and social justice.",
     images: [
       {
-        url: "/logo.png",
-        width: 1200,
-        height: 630,
-        alt: "Human Rights & Social Justice Mission Logo & Emblem",
+        url: `${siteUrl}/logo.png`,
+        secureUrl: `${siteUrl}/logo.png`,
+        width: 813,
+        height: 825,
+        type: "image/png",
+        alt: "HRSJM Official Logo",
       },
     ],
   },
   twitter: {
-    card: "summary_large_image",
-    title: "HRSJM | Human Rights & Social Justice Mission",
+    card: "summary",
+    site: "@hrsjm_president",
+    creator: "@hrsjm_president",
+    title: "HRSJM - Human Rights and Social Justice Mission India",
     description:
-      "Nationwide NGO fighting for fundamental rights, equality, legal aid, and social dignity for every citizen.",
-    images: ["/logo.png"],
+      "Join HRSJM, India's leading human rights NGO. Defending constitutional rights, free legal justice, women empowerment and social justice.",
+    images: [`${siteUrl}/logo.png`],
   },
   robots: {
     index: true,
@@ -87,7 +91,7 @@ export const metadata: Metadata = {
 const organizationSchema = {
   "@context": "https://schema.org",
   "@type": "NGO",
-  name: "Human Rights & Social Justice Mission",
+  name: "Human Rights and Social Justice Mission",
   alternateName: ["HRSJM", "मानव अधिकार एवं सामाजिक न्याय मिशन"],
   url: siteUrl,
   logo: `${siteUrl}/logo.png`,
@@ -96,9 +100,10 @@ const organizationSchema = {
     "https://www.facebook.com/HumanRightsSocialJusticeMissionNgo",
     "https://x.com/hrsjm_president",
     "https://www.instagram.com/humanrights_hrsjm/",
+    "https://www.youtube.com/@humanrightssocialjustice",
   ],
   description:
-    "Human Rights & Social Justice Mission is a nationwide organization working for human rights, dignity, equality, legal awareness, and social justice across India.",
+    "Human Rights and Social Justice Mission is a nationwide organization working for human rights, dignity, equality, legal awareness, and social justice across India.",
   address: {
     "@type": "PostalAddress",
     streetAddress: "Sir Mathuradas Vasanji Rd, Chimatpada, Marol Naka, Andheri East",
@@ -118,8 +123,21 @@ const organizationSchema = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en">
+    <html lang="en" data-scroll-behavior="smooth">
       <head>
+        {/* Preload critical LCP Hero image & preconnect fonts to accelerate rendering */}
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          rel="preload"
+          as="image"
+          href="/home-hero-bg.png"
+          type="image/png"
+          fetchPriority="high"
+        />
+        {/* Backward-compatibility image fallbacks for WhatsApp and legacy scrapers */}
+        <link rel="image_src" href={`${siteUrl}/logo.png`} />
+        <meta itemProp="image" content={`${siteUrl}/logo.png`} />
         <JsonLd schema={organizationSchema} />
       </head>
       <body suppressHydrationWarning>

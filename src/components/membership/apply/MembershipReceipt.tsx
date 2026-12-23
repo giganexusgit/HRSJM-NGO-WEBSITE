@@ -13,9 +13,12 @@ import {
   Mail,
   Globe,
   Printer,
+  Download,
+  Loader2,
   X,
   Clock,
 } from "lucide-react";
+import { downloadMembershipReceiptPdf } from "@/lib/membershipReceiptPdf";
 import styles from "./membershipReceipt.module.css";
 
 export interface MembershipReceiptProps {
@@ -37,7 +40,7 @@ export default function MembershipReceipt({
   applicationRef,
   applicantName,
   applicantEmail = "sahil.shaikh@example.com",
-  applicantPhone = "+91 70210578530",
+  applicantPhone = "+91 7021057853",
   applicantAddress = "Mumbai, Maharashtra, India",
   packageName,
   packageFee,
@@ -47,6 +50,42 @@ export default function MembershipReceipt({
   autoPrint = false,
   onClose,
 }: MembershipReceiptProps) {
+  const [downloading, setDownloading] = React.useState(false);
+
+  useEffect(() => {
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
+    };
+  }, []);
+
+  const handleDownload = async () => {
+    try {
+      setDownloading(true);
+      await downloadMembershipReceiptPdf({
+        applicationRef,
+        applicantName,
+        applicantEmail,
+        applicantPhone,
+        applicantAddress,
+        packageName,
+        packageFee,
+        submittedAt,
+        paymentStatus,
+        applicationStatus,
+      });
+    } catch (err) {
+      console.error("Failed to download receipt PDF:", err);
+      handlePrint();
+    } finally {
+      setDownloading(false);
+    }
+  };
+
   const handlePrint = () => {
     if (typeof window === "undefined") return;
 
@@ -439,8 +478,8 @@ export default function MembershipReceipt({
             <div class="header-flex">
               <img src="/logo.png" class="logo-img" alt="HRSJM Logo" />
               <div>
-                <h1 class="org-eng">Human Rights &amp; Social Justice Mission</h1>
-                <p class="org-hin">मानव अधिकार · सामाजिक न्याय</p>
+                <h1 class="org-eng">Human Rights And Social Justice Mission</h1>
+                <p class="org-hin">मानव अधिकार एवं सामाजिक न्याय मिशन</p>
               </div>
             </div>
 
@@ -453,7 +492,7 @@ export default function MembershipReceipt({
                 <span class="gold-text">RECEIPT</span>
               </h2>
               <p class="sub-title">
-                Thank you for applying to Human Rights &amp; Social Justice Mission (HRSJM).<br/>
+                Thank you for applying to Human Rights And Social Justice Mission (HRSJM).<br/>
                 Your application has been received and our team will get in touch with you soon.
               </p>
             </div>
@@ -568,8 +607,8 @@ export default function MembershipReceipt({
               <div class="brand-left">
                 <img src="/logo.png" class="footer-logo" alt="HRSJM Logo" />
                 <div>
-                  <div class="footer-org-eng">HUMAN RIGHTS &amp; SOCIAL JUSTICE MISSION</div>
-                  <div class="footer-org-hin">मानव अधिकार · सामाजिक न्याय</div>
+                  <div class="footer-org-eng">Human Rights And Social Justice Mission</div>
+                  <div class="footer-org-hin">मानव अधिकार एवं सामाजिक न्याय मिशन</div>
                 </div>
               </div>
               <div class="contacts-right">
@@ -656,6 +695,25 @@ export default function MembershipReceipt({
           <button
             type="button"
             className={styles.btnPrint}
+            onClick={handleDownload}
+            disabled={downloading}
+            title="Download PDF Receipt"
+          >
+            {downloading ? (
+              <>
+                <Loader2 size={15} className="animate-spin" />
+                <span>Downloading...</span>
+              </>
+            ) : (
+              <>
+                <Download size={15} />
+                <span>Download PDF</span>
+              </>
+            )}
+          </button>
+          <button
+            type="button"
+            className={styles.btnPrint}
             onClick={handlePrint}
             title="Print or Save as PDF"
           >
@@ -695,10 +753,10 @@ export default function MembershipReceipt({
           </div>
           <div className={styles.orgTitles}>
             <h1 className={styles.orgNameEnglish}>
-              Human Rights &amp; Social Justice Mission
+              Human Rights And Social Justice Mission
             </h1>
             <p className={styles.orgNameHindi}>
-              मानव अधिकार · सामाजिक न्याय
+              मानव अधिकार एवं सामाजिक न्याय मिशन
             </p>
           </div>
         </div>
@@ -713,7 +771,7 @@ export default function MembershipReceipt({
             <span className={styles.titleGold}>RECEIPT</span>
           </h2>
           <p className={styles.receiptSubtitle}>
-            Thank you for applying to Human Rights &amp; Social Justice Mission (HRSJM).
+            Thank you for applying to Human Rights And Social Justice Mission (HRSJM).
             <br />
             Your application has been received and our team will get in touch with you soon.
           </p>
@@ -881,10 +939,10 @@ export default function MembershipReceipt({
               />
               <div className={styles.footerOrgNames}>
                 <span className={styles.footerOrgEng}>
-                  HUMAN RIGHTS &amp; SOCIAL JUSTICE MISSION
+                  Human Rights And Social Justice Mission
                 </span>
                 <span className={styles.footerOrgHin}>
-                  मानव अधिकार · सामाजिक न्याय
+                  मानव अधिकार एवं सामाजिक न्याय मिशन
                 </span>
               </div>
             </div>

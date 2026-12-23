@@ -18,6 +18,8 @@ export interface Step2Data {
   address1: string;
   address2: string;
   city: string;
+  district: string;
+  districtUnit: string;
   state: string;
   pincode: string;
   country: string;
@@ -112,7 +114,7 @@ export default function Step2AddressDetails({
               autoComplete="address-line2"
             />
           </div>
-          <span className={styles.fieldHelper}>Area, landmark (Optional)</span>
+          <span className={styles.fieldHelper}>Area or landmark (optional)</span>
         </div>
 
         {/* City */}
@@ -180,6 +182,62 @@ export default function Step2AddressDetails({
               {errors.state}
             </p>
           )}
+        </div>
+
+        {/* District */}
+        <div className={styles.formField}>
+          <label htmlFor="app-district" className={styles.fieldLabel}>
+            District <span className={styles.fieldRequired}>*</span>
+          </label>
+          <div
+            className={`${styles.inputWrapper} ${
+              errors.district ? styles.inputWrapperError : ""
+            }`}
+          >
+            <span className={styles.inputIcon} aria-hidden="true">
+              <Building2 size={17} strokeWidth={2} />
+            </span>
+            <input
+              id="app-district"
+              type="text"
+              placeholder="Enter district name"
+              value={data.district}
+              onChange={(e) => onChange("district", e.target.value)}
+              className={styles.inputField}
+            />
+          </div>
+          <span className={styles.fieldHelper}>
+            District for your HRSJM appointment
+          </span>
+          {errors.district && (
+            <p className={styles.fieldError} role="alert">
+              <AlertCircle size={13} strokeWidth={2} />
+              {errors.district}
+            </p>
+          )}
+        </div>
+
+        {/* Applicable District Unit / Area */}
+        <div className={styles.formField}>
+          <label htmlFor="app-district-unit" className={styles.fieldLabel}>
+            Applicable District Unit / Area
+          </label>
+          <div className={styles.inputWrapper}>
+            <span className={styles.inputIcon} aria-hidden="true">
+              <MapPin size={17} strokeWidth={2} />
+            </span>
+            <input
+              id="app-district-unit"
+              type="text"
+              placeholder="e.g., Central District Unit / Taluka / Block"
+              value={data.districtUnit}
+              onChange={(e) => onChange("districtUnit", e.target.value)}
+              className={styles.inputField}
+            />
+          </div>
+          <span className={styles.fieldHelper}>
+            Specific unit, taluka, or zone within the district (optional)
+          </span>
         </div>
 
         {/* Pincode */}
@@ -259,7 +317,7 @@ export default function Step2AddressDetails({
             />
           </div>
           <span className={styles.fieldHelper}>
-            Nearest police station for jurisdiction and verification
+            Name of the nearest police station for jurisdictional reference and verification.
           </span>
           {errors.policeStation && (
             <p className={styles.fieldError} role="alert">

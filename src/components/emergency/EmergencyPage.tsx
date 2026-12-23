@@ -139,7 +139,7 @@ export default function EmergencyPage() {
     const params = new URLSearchParams(window.location.search);
     const catParam = params.get("category");
     if (catParam) {
-      setSelectedCategory(catParam);
+      queueMicrotask(() => setSelectedCategory(catParam));
     }
 
     const shouldScrollToCategory =

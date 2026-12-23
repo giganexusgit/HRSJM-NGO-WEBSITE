@@ -34,7 +34,7 @@ export default function HistoryBeginning() {
             </h2>
 
             <p className={styles.bodyCopy}>
-              The Human Rights &amp; Social Justice Mission (HRSJM) was established on{" "}
+              The Human Rights And Social Justice Mission (HRSJM) was established on{" "}
               <strong>26 November 2012</strong> with a clear purpose: to promote
               human rights, fight social injustice, protect human dignity and help build
               a society founded on <strong>equality</strong>, peace, brotherhood and

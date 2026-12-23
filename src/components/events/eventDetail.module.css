@@ -34,31 +34,41 @@
   font-weight: 600;
 }
 
-/* Card - white shell like the event cards, scaled up */
+/* Card - white shell with full image on top and content below */
 .card {
-  display: grid;
-  grid-template-columns: minmax(0, 48fr) minmax(0, 52fr);
-  gap: 0;
+  display: flex;
+  flex-direction: column;
   margin-top: 22px;
   overflow: hidden;
   border: 1px solid var(--color-border);
-  border-radius: 12px;
+  border-radius: 14px;
   background: var(--color-white);
+  box-shadow: 0 4px 20px rgba(3, 29, 56, 0.04);
 }
 
 .media {
   position: relative;
-  min-height: 320px;
+  width: 100%;
+  background: var(--color-cream, #f9f6ee);
+  border-bottom: 1px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
 }
 
-.media img {
-  object-fit: cover;
+.mediaImage {
+  width: 100%;
+  height: auto;
+  max-height: 620px;
+  object-fit: contain;
+  display: block;
 }
 
 .body {
   display: flex;
   flex-direction: column;
-  padding: 34px 36px 36px;
+  padding: 36px 44px 40px;
 }
 
 .metaRow {
@@ -97,6 +107,40 @@
   color: var(--color-gold-dark);
 }
 
+.donationBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--color-gold, #fad25c);
+  color: var(--color-navy-dark, #031d38);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.donationBadgeOverMedia {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: 9999px;
+  background: var(--color-gold, #fad25c);
+  color: var(--color-navy-dark, #031d38);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  box-shadow: 0 3px 10px rgba(3, 29, 56, 0.2);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
 .title {
   margin-top: 14px;
   font-family: var(--font-display), Georgia, serif;
@@ -128,9 +172,12 @@
   line-height: 1.65;
 }
 
-/* Facts list - thin bordered rows, same treatment as cards */
+/* Facts list - 2-column grid on desktop, single column on mobile */
 .facts {
-  margin-top: 20px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 36px;
+  margin-top: 24px;
   border-top: 1px solid var(--color-border);
 }
 
@@ -236,13 +283,16 @@
 }
 
 @media (max-width: 767px) {
-  .card {
-    grid-template-columns: minmax(0, 1fr);
+  .mediaImage {
+    max-height: 440px;
   }
 
-  .media {
-    min-height: 0;
-    aspect-ratio: 2.1 / 1;
+  .body {
+    padding: 22px 20px 26px;
+  }
+
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .title {

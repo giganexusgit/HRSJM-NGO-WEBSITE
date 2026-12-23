@@ -5,6 +5,8 @@
 .page {
   background-color: #f7f9fc;
   min-height: 100vh;
+  width: 100%;
+  overflow-x: hidden;
 }
 
 .container {
@@ -58,6 +60,7 @@
 .breadcrumb {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
   font-size: 13px;
   color: rgba(255, 255, 255, 0.75);
@@ -134,6 +137,56 @@
   border-radius: 14px;
   box-shadow: 0 4px 24px rgba(6, 42, 79, 0.06);
   padding: clamp(24px, 3vw, 40px);
+}
+
+.modeSwitcher {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+  padding: 6px;
+  background: #f1f5f9;
+  border-radius: 12px;
+}
+
+.modeTab {
+  flex: 1;
+  min-width: 200px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #475569;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
+}
+
+.modeTab:hover {
+  color: #082654;
+}
+
+.modeTabActive {
+  background: #082654;
+  color: #ffd54f;
+  box-shadow: 0 2px 8px rgba(8, 38, 84, 0.18);
+}
+
+.modeTabActive:hover {
+  color: #ffd54f;
+}
+
+@media print {
+  .modeSwitcher {
+    display: none;
+  }
 }
 
 /* --------------------------------------------------------------------------
@@ -389,6 +442,7 @@
 .formField {
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 
 .fieldLabel {
@@ -427,6 +481,8 @@
   position: relative;
   display: flex;
   align-items: center;
+  min-width: 0;
+  min-height: 44px;
   background: var(--color-white);
   border: 1px solid #dce4ec;
   border-radius: 8px;
@@ -621,9 +677,10 @@
   border-radius: 10px;
   padding: 16px 20px;
   display: grid;
-  grid-template-columns: 240px 1fr;
+  grid-template-columns: minmax(220px, 260px) minmax(0, 1fr);
   gap: 20px;
   align-items: center;
+  min-width: 0;
   transition: box-shadow 160ms ease;
 }
 
@@ -667,9 +724,36 @@
 
 .docSubtitle {
   font-size: 12px;
-  color: #64748b;
+  color: #475569;
+  font-weight: 600;
   margin-top: 2px;
   line-height: 1.35;
+}
+
+.docHintText {
+  font-size: 11.5px;
+  color: #64748b;
+  margin-top: 3px;
+  line-height: 1.4;
+}
+
+.docPrivacyNote {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: #f0f9ff;
+  border: 1px solid #bae6fd;
+  font-size: 11px;
+  color: #0369a1;
+  line-height: 1.38;
+}
+
+.docPrivacyNote svg {
+  flex-shrink: 0;
+  margin-top: 2px;
 }
 
 /* Right dashed box of Document Card */
@@ -685,9 +769,16 @@
   transition: all 160ms ease;
 }
 
-.docUploadBox:hover {
+.docUploadBox:hover,
+.docUploadBoxDragOver {
   border-color: var(--color-gold);
   background: #fffef9;
+}
+
+.docUploadBoxUploaded {
+  border-style: solid;
+  border-color: #a7f3d0;
+  background: #f0fdf4;
 }
 
 .docUploadPrompt {
@@ -761,29 +852,89 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
   width: 100%;
+  flex-wrap: wrap;
 }
 
 .docUploadedFile {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
+  min-width: 0;
+  flex: 1 1 200px;
+}
+
+.docPreviewThumb {
+  width: 48px;
+  height: 48px;
+  border-radius: 6px;
+  object-fit: cover;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  flex-shrink: 0;
+}
+
+.docPdfThumb {
+  width: 48px;
+  height: 48px;
+  border-radius: 6px;
+  border: 1px solid #fca5a5;
+  background: #fef2f2;
+  color: #b91c1c;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.docUploadedMeta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.docStatusRow {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 2px;
+}
+
+.docStatusBadge {
+  font-size: 11px;
+  font-weight: 700;
+  color: #047857;
 }
 
 .docCheckIcon {
   color: #10b981;
+  flex-shrink: 0;
 }
 
 .docUploadedFileName {
   font-size: 13px;
   font-weight: 600;
   color: var(--color-navy);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 240px;
 }
 
 .docUploadedFileSize {
   font-size: 11px;
   color: #64748b;
-  margin-left: 6px;
+}
+
+.docUploadedActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
 }
 
 /* --------------------------------------------------------------------------
@@ -975,6 +1126,7 @@
   place-items: center;
   z-index: 1000;
   padding: 20px;
+  overscroll-behavior: contain;
 }
 
 .successModal {
@@ -1104,6 +1256,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 16px;
   padding: 12px 16px;
   border: 1px solid #e2e8f0;
   border-radius: 8px;
@@ -1122,6 +1275,11 @@
   border-color: #86efac !important;
 }
 
+.packageOptionInfo {
+  flex: 1;
+  min-width: 0;
+}
+
 .packageOptionName {
   font-size: 14px;
   font-weight: 700;
@@ -1131,12 +1289,31 @@
 .packageOptionMeta {
   font-size: 12px;
   color: #64748b;
+  margin-top: 2px;
+}
+
+.packageOptionSubNote {
+  display: block;
+  font-size: 11px;
+  color: #64748b;
+  margin-top: 3px;
+  line-height: 1.35;
+}
+
+.summarySubNote {
+  display: block;
+  font-size: 11px;
+  color: #64748b;
+  margin-top: 2px;
 }
 
 .packageOptionFee {
   font-size: 14.5px;
   font-weight: 800;
   color: #0d7a57;
+  white-space: nowrap;
+  flex-shrink: 0;
+  text-align: right;
 }
 
 /* --------------------------------------------------------------------------
@@ -1204,5 +1381,333 @@
   .cardContainer {
     padding: 16px 12px;
     border-radius: 10px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Print Toolbar & Print Form Button
+   -------------------------------------------------------------------------- */
+.printToolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+  padding: 10px 14px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+.printToolbarNote {
+  font-size: 12.5px;
+  color: #475569;
+  font-weight: 500;
+  margin: 0;
+}
+
+.printFormBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 16px;
+  border-radius: 8px;
+  border: 1.5px solid #082654;
+  background: #082654;
+  color: #ffd54f;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 160ms ease, transform 160ms ease;
+}
+
+.printFormBtn:hover {
+  background: #0c336e;
+  transform: translateY(-1px);
+}
+
+@media (max-width: 639px) {
+  .printToolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .printFormBtn {
+    width: 100%;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Dedicated A4 Print Layout (Visible only in @media print)
+   -------------------------------------------------------------------------- */
+.printOnlySheet {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm 14mm;
+  }
+
+  .page {
+    background: #ffffff !important;
+    min-height: auto !important;
+    overflow: visible !important;
+  }
+
+  .hero,
+  .modeSwitcher,
+  .printToolbar,
+  .progressWrap,
+  .interactiveFormWrap {
+    display: none !important;
+  }
+
+  .mainContent {
+    padding: 0 !important;
+  }
+
+  .container {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .cardContainer {
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+  }
+
+  .printOnlySheet {
+    display: block !important;
+    visibility: visible !important;
+    width: 100%;
+    background: #ffffff;
+    color: #0f172a;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 11px;
+    line-height: 1.4;
+  }
+
+  .printOnlySheet * {
+    visibility: visible !important;
+  }
+
+  .printHeader {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-bottom: 10px;
+    border-bottom: 2.5px solid #082654;
+    margin-bottom: 12px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .printLogo {
+    width: 72px;
+    height: auto;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+
+  .printHeaderText {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .printOrgTitle {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 800;
+    color: #082654;
+    letter-spacing: 0.02em;
+  }
+
+  .printOrgHindi {
+    margin: 1px 0 3px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #082654;
+  }
+
+  .printOrgMeta {
+    margin: 0;
+    font-size: 10px;
+    color: #334155;
+  }
+
+  .printDocBanner {
+    background: #082654 !important;
+    color: #ffd54f !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    padding: 6px 12px;
+    border-radius: 4px;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+  }
+
+  .printSection {
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .printSectionTitle {
+    margin: 0 0 8px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 12px;
+    font-weight: 800;
+    color: #082654;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .printPersonalLayout {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+
+  .printGrid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px 14px;
+  }
+
+  .printFieldFull {
+    grid-column: 1 / -1;
+  }
+
+  .printField {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .printLabel {
+    font-size: 9.5px;
+    font-weight: 700;
+    color: #475569;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+
+  .printValue {
+    min-height: 20px;
+    border-bottom: 1px solid #94a3b8;
+    padding: 2px 2px 3px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #0f172a;
+    word-break: break-word;
+  }
+
+  .printBlankLine {
+    color: transparent;
+  }
+
+  .printPhotoBox {
+    width: 96px;
+    height: 116px;
+    border: 1.5px solid #082654;
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    flex-shrink: 0;
+    overflow: hidden;
+    padding: 3px;
+    font-size: 9.5px;
+    color: #475569;
+  }
+
+  .printPhotoImg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .printChecklist {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px 14px;
+  }
+
+  .printChecklistItem {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    font-size: 10.5px;
+    color: #0f172a;
+  }
+
+  .printCheckbox {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 13px;
+    height: 13px;
+    border: 1.2px solid #082654;
+    border-radius: 2px;
+    font-size: 9.5px;
+    font-weight: 800;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .printConsentList {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+
+  .printSignatureRow {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 20px;
+    padding-top: 16px;
+    border-top: 1px dashed #cbd5e1;
+  }
+
+  .printSigBlock {
+    width: 190px;
+    text-align: center;
+  }
+
+  .printSigLine {
+    border-bottom: 1px solid #082654;
+    height: 28px;
+    margin-bottom: 4px;
+  }
+
+  .printSigLabel {
+    font-size: 10px;
+    font-weight: 700;
+    color: #082654;
   }
 }

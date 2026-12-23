@@ -90,7 +90,7 @@ async function generateArticlePDF(articleData, outputFileName, customHelplines =
     });
 
     if (isFirst) {
-      targetPage.drawText("HUMAN RIGHTS & SOCIAL JUSTICE MISSION", {
+      targetPage.drawText("Human Rights and Social Justice Mission", {
         x: margin,
         y: height - 26,
         size: 8.5,
@@ -136,7 +136,7 @@ async function generateArticlePDF(articleData, outputFileName, customHelplines =
       thickness: 0.5,
       color: BORDER_COLOR,
     });
-    targetPage.drawText("Human Rights & Social Justice Mission • www.hrsjm.org • Free Public Legal Resource", {
+    targetPage.drawText("Human Rights and Social Justice Mission • www.hrsjm.org • Free Public Legal Resource", {
       x: margin,
       y: margin + 4,
       size: 7.5,

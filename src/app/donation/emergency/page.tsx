@@ -1,10 +1,11 @@
+import { createOpenGraph, createTwitter } from "@/lib/seo";
 import type { Metadata } from "next";
 import EmergencyPage from "@/components/emergency/EmergencyPage";
 
 export const metadata: Metadata = {
-  title: "Emergency & Humanitarian Assistance Relief Fund | HRSJM",
+  title: "Emergency & Humanitarian Relief Fund | HRSJM",
   description:
-    "Donate to the HRSJM Emergency Relief Fund. Support urgent medical crises, disaster-affected families, children education emergencies, and immediate legal defense with 100% transparent fund use.",
+    "Donate to the HRSJM Emergency Relief Fund. Support urgent medical crises, disaster-affected families, and immediate legal defense with 100% transparency.",
   keywords: [
     "Emergency Relief Fund NGO",
     "Humanitarian Assistance India",
@@ -15,12 +16,18 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/donation/emergency",
   },
-  openGraph: {
-    title: "Emergency & Humanitarian Assistance Fund | HRSJM",
-    description:
-      "Direct emergency assistance for citizens in severe distress. Transparent and verified humanitarian relief.",
-    url: "https://hrsjm.org/donation/emergency",
-  },
+  openGraph: createOpenGraph({
+    title: "Emergency & Humanitarian Relief Fund | HRSJM",
+    description: "Donate to the HRSJM Emergency Relief Fund. Support urgent medical crises, disaster-affected families, and immediate legal defense with 100% transparency.",
+    urlPath: "/donation/emergency",
+    image: "/donation-hero.png",
+    imageAlt: "Emergency & Humanitarian Relief Fund | HRSJM",
+  }),
+  twitter: createTwitter({
+    title: "Emergency & Humanitarian Relief Fund | HRSJM",
+    description: "Donate to the HRSJM Emergency Relief Fund. Support urgent medical crises, disaster-affected families, and immediate legal defense with 100% transparency.",
+    image: "/donation-hero.png",
+  }),
 };
 
 export default function Page() {

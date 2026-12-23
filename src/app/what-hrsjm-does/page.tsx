@@ -1,3 +1,4 @@
+import { createOpenGraph, createTwitter } from "@/lib/seo";
 import type { Metadata } from "next";
 import WhatHRSJMDoesHero from "@/components/what-hrsjm-does/WhatHRSJMDoesHero";
 import WhatHRSJMDoesWhatWeDo from "@/components/what-hrsjm-does/WhatHRSJMDoesWhatWeDo";
@@ -6,11 +7,12 @@ import WhatHRSJMDoesCoreAreas from "@/components/what-hrsjm-does/WhatHRSJMDoesCo
 import WhatHRSJMDoesHowWeWork from "@/components/what-hrsjm-does/WhatHRSJMDoesHowWeWork";
 import WhatHRSJMDoesImpact from "@/components/what-hrsjm-does/WhatHRSJMDoesImpact";
 import WhatHRSJMDoesFinalCta from "@/components/what-hrsjm-does/WhatHRSJMDoesFinalCta";
+import PostShareAndComments from "@/components/common/PostShareAndComments";
 
 export const metadata: Metadata = {
-  title: "What HRSJM Does - Programs, Legal Aid, Advocacy & Social Impact",
+  title: "What We Do - Legal Aid, Programs & Advocacy | HRSJM",
   description:
-    "Discover what the Human Rights & Social Justice Mission (HRSJM) does. From community legal aid clinics and survivor support to constitutional education and grassroots campaigns across India.",
+    "Discover what HRSJM does: grassroots legal aid clinics, emergency relief, survivor support, and nationwide constitutional rights advocacy programs.",
   keywords: [
     "What HRSJM Does",
     "Human Rights Programs India",
@@ -22,12 +24,18 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/what-hrsjm-does",
   },
-  openGraph: {
-    title: "What HRSJM Does - Direct Impact & Advocacy in Communities",
-    description:
-      "Explore the key intervention areas and grassroots legal defense programs executed by HRSJM nationwide.",
-    url: "https://hrsjm.org/what-hrsjm-does",
-  },
+  openGraph: createOpenGraph({
+    title: "What We Do - Legal Aid, Programs & Advocacy | HRSJM",
+    description: "Discover what HRSJM does: grassroots legal aid clinics, emergency relief, survivor support, and nationwide constitutional rights advocacy programs.",
+    urlPath: "/what-hrsjm-does",
+    image: "/WHD-hero-bg.png",
+    imageAlt: "What We Do - Legal Aid, Programs & Advocacy | HRSJM",
+  }),
+  twitter: createTwitter({
+    title: "What We Do - Legal Aid, Programs & Advocacy | HRSJM",
+    description: "Discover what HRSJM does: grassroots legal aid clinics, emergency relief, survivor support, and nationwide constitutional rights advocacy programs.",
+    image: "/WHD-hero-bg.png",
+  }),
 };
 
 export default function WhatHRSJMDoesPage() {
@@ -39,6 +47,15 @@ export default function WhatHRSJMDoesPage() {
       <WhatHRSJMDoesCoreAreas />
       <WhatHRSJMDoesHowWeWork />
       <WhatHRSJMDoesImpact />
+      <div style={{ maxWidth: "1120px", margin: "0 auto", padding: "0 20px 36px" }}>
+        <PostShareAndComments
+          moduleType="WHAT_HRSJM_DOES"
+          postId="what-hrsjm-does"
+          postTitle="What HRSJM Does - Legal Aid, Programs & Advocacy"
+          postDescription="Discover what HRSJM does: grassroots legal aid clinics, emergency relief, survivor support, and nationwide constitutional rights advocacy programs."
+          canonicalPath="/what-hrsjm-does"
+        />
+      </div>
       <WhatHRSJMDoesFinalCta />
     </>
   );

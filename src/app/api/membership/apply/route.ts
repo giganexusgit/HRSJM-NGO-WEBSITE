@@ -27,18 +27,34 @@ export async function POST(request: Request) {
       address1,
       address2,
       city,
+      district,
+      districtUnit,
       state,
       pincode,
       country,
       policeStation,
+      jurisdictionLevel,
+      designation,
       idProofName,
+      idProofSize,
       idProofUri,
       addressProofName,
+      addressProofSize,
       addressProofUri,
       qualificationName,
+      qualificationSize,
       qualificationUri,
       photoName,
       photoUri,
+      photographName,
+      photographSize,
+      photographUri,
+      signatureName,
+      signatureSize,
+      signatureUri,
+      paymentScreenshotName,
+      paymentScreenshotSize,
+      paymentScreenshotUri,
       avatarUrl,
       agreePrivacy,
       agreeTerms,
@@ -103,12 +119,138 @@ export async function POST(request: Request) {
       );
     }
 
-    if (!idProofName || !addressProofName || !qualificationName || !photoName) {
+    // 1a. District-Level Only Jurisdiction & Designation Validation
+    const ALLOWED_DISTRICT_DESIGNATIONS = [
+      "District President",
+      "District Vice President",
+      "District General Secretary",
+      "District Secretary",
+      "District Joint Secretary",
+      "District Treasurer",
+      "District Executive Member",
+      "District Coordinator",
+    ];
+
+    if (
+      jurisdictionLevel &&
+      String(jurisdictionLevel).trim().toLowerCase() !== "district level council"
+    ) {
       return NextResponse.json(
         {
           success: false,
-          error:
-            "All 4 required documents (Identity Proof, Address Proof, Qualification, Photograph) must be uploaded.",
+          error: "Only District Level Council appointments are permitted in this application.",
+        },
+        { status: 400 }
+      );
+    }
+
+    if (packageName && /\b(national|state)\b/i.test(String(packageName))) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "National and State-level posts are not permitted in this district-level application.",
+        },
+        { status: 400 }
+      );
+    }
+
+    if (
+      designation &&
+      !ALLOWED_DISTRICT_DESIGNATIONS.some(
+        (d) => d.toLowerCase() === String(designation).trim().toLowerCase()
+      )
+    ) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Invalid designation. Please select an approved district-level post.",
+        },
+        { status: 400 }
+      );
+    }
+
+    const resolvedDistrict = String(district || city).trim();
+    if (!resolvedDistrict) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "District is required for district-level membership applications.",
+        },
+        { status: 400 }
+      );
+    }
+
+    // 1b. Mandatory 4-Document Validation (Presence, Extension, MIME Type, and Size)
+    const missingDocuments: string[] = [];
+    if (!photographUri || !photographName) {
+      missingDocuments.push("Passport Size Photograph");
+    }
+    if (!signatureUri || !signatureName) {
+      missingDocuments.push("Applicant Signature");
+    }
+    if (!idProofUri || !idProofName) {
+      missingDocuments.push("Full Aadhaar Card");
+    }
+    if (!qualificationUri || !qualificationName) {
+      missingDocuments.push("Education Proof");
+    }
+
+    if (missingDocuments.length > 0) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: `Missing mandatory documents: ${missingDocuments.join(", ")}.`,
+        },
+        { status: 400 }
+      );
+    }
+
+    const validateDocPayload = (
+      label: string,
+      fileName: string,
+      uri: string,
+      imageOnly: boolean,
+      maxBytes: number,
+      maxLabel: string
+    ): string | null => {
+      const extValid = imageOnly
+        ? /\.(jpg|jpeg|png)$/i.test(fileName)
+        : /\.(jpg|jpeg|png|pdf)$/i.test(fileName);
+      if (!extValid) {
+        return `${label}: Invalid file extension. Allowed: ${imageOnly ? "JPG, JPEG, PNG" : "JPG, JPEG, PNG, PDF"}.`;
+      }
+
+      if (uri.startsWith("data:")) {
+        const match = uri.match(/^data:([a-zA-Z0-9]+\/[a-zA-Z0-9-.+]+);base64,(.+)$/);
+        if (!match) {
+          return `${label}: Invalid encoded document data.`;
+        }
+        const mime = match[1].toLowerCase();
+        const allowedMimes = imageOnly
+          ? ["image/jpeg", "image/jpg", "image/png"]
+          : ["image/jpeg", "image/jpg", "image/png", "application/pdf"];
+        if (!allowedMimes.includes(mime)) {
+          return `${label}: Invalid file MIME type (${mime}).`;
+        }
+        const decodedBytes = Math.floor((match[2].length * 3) / 4);
+        if (decodedBytes > maxBytes) {
+          return `${label}: File size exceeds maximum limit of ${maxLabel}.`;
+        }
+      }
+      return null;
+    };
+
+    const docValidationError =
+      validateDocPayload("Passport Size Photograph", photographName, photographUri, true, 2 * 1024 * 1024, "2 MB") ||
+      validateDocPayload("Applicant Signature", signatureName, signatureUri, false, 2 * 1024 * 1024, "2 MB") ||
+      validateDocPayload("Full Aadhaar Card", idProofName, idProofUri, false, 5 * 1024 * 1024, "5 MB") ||
+      validateDocPayload("Education Proof", qualificationName, qualificationUri, false, 5 * 1024 * 1024, "5 MB");
+
+    if (docValidationError) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: docValidationError,
         },
         { status: 400 }
       );
@@ -153,38 +295,52 @@ export async function POST(request: Request) {
     );
 
     // 3. Prepare structured documents array compatible with backend & admin portal
+    const estimateBytes = (uri?: string, explicitSize?: number): number => {
+      if (typeof explicitSize === "number" && explicitSize > 0) return explicitSize;
+      if (uri && uri.startsWith("data:") && uri.includes(";base64,")) {
+        const base64 = uri.split(";base64,")[1] || "";
+        return Math.floor((base64.length * 3) / 4);
+      }
+      return 0;
+    };
+
+    const docSubmittedAt = new Date().toISOString();
     const documents = [
-      {
-        id: "id-proof",
-        title: "Identity Proof (Aadhaar / Voter ID / Passport)",
-        fileName: idProofName,
-        fileSize: "1.5 MB",
-        type: "ID_PROOF",
-        uri: idProofUri || undefined,
-      },
-      {
-        id: "address-proof",
-        title: "Address Proof",
-        fileName: addressProofName,
-        fileSize: "1.8 MB",
-        type: "ADDRESS_PROOF",
-        uri: addressProofUri || undefined,
-      },
-      {
-        id: "qualification",
-        title: "Educational Qualification Certificate",
-        fileName: qualificationName,
-        fileSize: "1.2 MB",
-        type: "QUALIFICATION",
-        uri: qualificationUri || undefined,
-      },
       {
         id: "photograph",
         title: "Passport Size Photograph",
-        fileName: photoName,
-        fileSize: "850 KB",
+        fileName: photographName,
+        fileSize: estimateBytes(photographUri, photographSize),
         type: "PHOTOGRAPH",
-        uri: photoUri || avatarUrl || undefined,
+        uri: photographUri,
+        submittedAt: docSubmittedAt,
+      },
+      {
+        id: "signature",
+        title: "Applicant Signature",
+        fileName: signatureName,
+        fileSize: estimateBytes(signatureUri, signatureSize),
+        type: "SIGNATURE",
+        uri: signatureUri,
+        submittedAt: docSubmittedAt,
+      },
+      {
+        id: "aadhaar-card",
+        title: "Full Aadhaar Card",
+        fileName: idProofName,
+        fileSize: estimateBytes(idProofUri, idProofSize),
+        type: "AADHAAR_CARD",
+        uri: idProofUri,
+        submittedAt: docSubmittedAt,
+      },
+      {
+        id: "qualification",
+        title: "Education Proof",
+        fileName: qualificationName,
+        fileSize: estimateBytes(qualificationUri, qualificationSize),
+        type: "QUALIFICATION",
+        uri: qualificationUri,
+        submittedAt: docSubmittedAt,
       },
     ];
 
@@ -201,9 +357,13 @@ export async function POST(request: Request) {
       address_line1: String(address1).trim(),
       address_line2: address2 ? String(address2).trim() : undefined,
       city: String(city).trim(),
+      district: resolvedDistrict,
+      district_unit: districtUnit ? String(districtUnit).trim() : undefined,
       state: String(state).trim(),
       pincode: String(pincode).trim(),
       country: String(country || "India").trim(),
+      jurisdiction_level: "District Level Council",
+      designation: designation ? String(designation).trim() : "District Executive Member",
       avatar: avatarUrl || photoUri || undefined,
       avatar_url: avatarUrl || photoUri || undefined,
     };
@@ -264,9 +424,14 @@ export async function POST(request: Request) {
       address_line1: String(address1).trim(),
       address_line2: address2 ? String(address2).trim() : undefined,
       city: String(city).trim(),
+      district: resolvedDistrict,
+      district_unit: districtUnit ? String(districtUnit).trim() : undefined,
       state: String(state).trim(),
       pincode: String(pincode).trim(),
       country: String(country || "India").trim(),
+      jurisdiction_level: "District Level Council",
+      designation: designation ? String(designation).trim() : "District Executive Member",
+      application_flow: "district_only",
       avatar: avatarUrl || photoUri || undefined,
       avatar_url: avatarUrl || photoUri || undefined,
       avatarUrl: avatarUrl || photoUri || undefined,

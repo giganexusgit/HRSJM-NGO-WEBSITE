@@ -14,6 +14,7 @@ export type IconName =
   | "download"
   | "email"
   | "facebook"
+  | "fileEdit"
   | "fileText"
   | "graduationCap"
   | "hand"
@@ -34,6 +35,7 @@ export type IconName =
   | "users"
   | "usersRound"
   | "venus"
+  | "whatsapp"
   | "youtube"
   | "x";
 
@@ -82,6 +84,14 @@ export default function Icon({ name, ...props }: IconProps) {
       return <svg {...commonProps}><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg>;
     case "facebook":
       return <svg {...commonProps}><path d="M14 8h3V4h-3c-3.3 0-5 2-5 5v3H6v4h3v4h4v-4h3l1-4h-4V9c0-.7.3-1 1-1Z" fill="currentColor" stroke="none" /></svg>;
+    case "fileEdit":
+      return (
+        <svg {...commonProps}>
+          <path d="M12 20h9" />
+          <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6" />
+        </svg>
+      );
     case "fileText":
       return <svg {...commonProps}><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" /></svg>;
     case "graduationCap":
@@ -122,8 +132,20 @@ export default function Icon({ name, ...props }: IconProps) {
       return <svg {...commonProps}><path d="M18 21a8 8 0 0 0-16 0" /><circle cx="10" cy="8" r="5" /><path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3" /></svg>;
     case "venus":
       return <svg {...commonProps}><circle cx="12" cy="9" r="5" /><path d="M12 14v7" /><path d="M9 18.5h6" /></svg>;
+    case "whatsapp":
+      return (
+        <svg {...commonProps}>
+          <path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21" />
+          <path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1" />
+        </svg>
+      );
     case "youtube":
-      return <svg {...commonProps}><rect x="3" y="6" width="18" height="12" rx="3" /><path d="m10 9 5 3-5 3V9Z" fill="currentColor" stroke="none" /></svg>;
+      return (
+        <svg {...commonProps}>
+          <path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17" />
+          <polygon points="10 15 15 12 10 9 10 15" fill="currentColor" stroke="none" />
+        </svg>
+      );
     case "x":
       return <svg {...commonProps}><path d="M5 4 19 20" /><path d="M19 4 5 20" /></svg>;
   }

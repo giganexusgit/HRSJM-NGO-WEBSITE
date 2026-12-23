@@ -8,15 +8,15 @@ const supportChannels = [
   {
     icon: Phone,
     title: "Helpline",
-    value: "+91 98765 43210",
-    href: "tel:+9170210578530",
+    value: "+91 70210 57853",
+    href: "tel:+917021057853",
     sub: "Mon - Sat, 10:00 AM - 6:00 PM",
   },
   {
     icon: Mail,
     title: "Email Support",
-    value: "help@hrsjm.org",
-    href: "mailto:help@hrsjm.org",
+    value: "enquiry@hrsjm.org",
+    href: "mailto:enquiry@hrsjm.org",
     sub: "We usually respond within 24\u201348 hours",
   },
   {

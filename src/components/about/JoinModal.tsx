@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { X, Check, Shield, AlertCircle } from "lucide-react";
 import styles from "./about.module.css";
 
@@ -26,6 +26,25 @@ export default function JoinModal({ isOpen, onClose }: JoinModalProps) {
   const [city, setCity] = useState("");
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [apiError, setApiError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = originalOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -110,21 +129,60 @@ export default function JoinModal({ isOpen, onClose }: JoinModalProps) {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!validate()) {
       return;
     }
-    setSubmitted(true);
-    setTimeout(() => {
-      setSubmitted(false);
-      setName("");
-      setPhone("");
-      setEmail("");
-      setCity("");
-      setErrors({});
-      onClose();
-    }, 2500);
+    setSubmitting(true);
+    setApiError(null);
+
+    const roleLabel =
+      role === "member"
+        ? "General Member"
+        : role === "volunteer"
+        ? "Volunteer"
+        : "Legal Advocate";
+
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          formName: "Membership / Join Movement Enquiry",
+          name: name.trim(),
+          email: email.trim(),
+          phone: phone.trim(),
+          subject: `Membership Enquiry - ${roleLabel}`,
+          message: `Applicant requested to join HRSJM as ${roleLabel}.\nCity / State: ${city.trim()}`,
+          metadata: {
+            "Desired Role": roleLabel,
+            "City / State": city.trim(),
+          },
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || "Failed to submit request. Please try again.");
+      }
+
+      setSubmitted(true);
+      setTimeout(() => {
+        setSubmitted(false);
+        setName("");
+        setPhone("");
+        setEmail("");
+        setCity("");
+        setErrors({});
+        onClose();
+      }, 2500);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Failed to submit application. Please try again.";
+      setApiError(msg);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const roleTabs = [
@@ -227,7 +285,7 @@ export default function JoinModal({ isOpen, onClose }: JoinModalProps) {
                       type="tel"
                       inputMode="numeric"
                       maxLength={10}
-                      placeholder="98765 43210"
+                      placeholder="70210 57853"
                       value={phone}
                       onChange={handlePhoneChange}
                       className={styles.joinPhoneInput}
@@ -296,12 +354,18 @@ export default function JoinModal({ isOpen, onClose }: JoinModalProps) {
             </div>
 
             {/* Submit */}
+            {apiError && (
+              <div style={{ color: "#dc2626", fontSize: "13px", marginTop: "10px", display: "flex", alignItems: "center", gap: "6px" }} role="alert">
+                <AlertCircle size={15} />
+                <span>{apiError}</span>
+              </div>
+            )}
             <div className={styles.joinActions}>
-              <button type="button" onClick={handleClose} className={styles.joinCancel}>
+              <button type="button" onClick={handleClose} disabled={submitting} className={styles.joinCancel}>
                 Cancel
               </button>
-              <button type="submit" className={styles.joinSubmit}>
-                Submit Application →
+              <button type="submit" disabled={submitting} className={styles.joinSubmit}>
+                {submitting ? "Submitting..." : "Submit Application →"}
               </button>
             </div>
           </form>

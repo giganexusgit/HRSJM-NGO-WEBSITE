@@ -26,6 +26,7 @@ import {
   X
 } from "lucide-react";
 import type { RightsCategoryDetail } from "@/data/rightsDetailData";
+import PostShareAndComments from "@/components/common/PostShareAndComments";
 import styles from "./rightsDetail.module.css";
 
 interface Props {
@@ -604,7 +605,7 @@ export default function RightsDetailView({
         <div className={styles.ctaBg}>
           <Image
             src="/rights-final-cta-bg.png"
-            alt=""
+            alt="Know your rights and take action with HRSJM advocacy"
             fill
             sizes="100vw"
           />
@@ -628,6 +629,20 @@ export default function RightsDetailView({
           </div>
         </div>
       </section>
+
+      {!isHomeSection && (
+        <section className={`${styles.sectionWrap} ${styles.bgWhite}`} style={{ paddingTop: "12px", paddingBottom: "48px" }}>
+          <div className={styles.sectionInner}>
+            <PostShareAndComments
+              moduleType="KNOW_YOUR_RIGHTS"
+              postId={data.slug}
+              postTitle={data.title}
+              postDescription={data.heroSubtitle}
+              canonicalPath={`/rights/${data.slug}`}
+            />
+          </div>
+        </section>
+      )}
 
       {/* ================================================================= */}
       {/* MODAL: FULL OVERVIEW                                              */}

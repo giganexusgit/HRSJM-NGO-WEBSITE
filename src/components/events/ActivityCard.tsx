@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Calendar, MapPin, ArrowRight } from "lucide-react";
+import { Calendar, MapPin, ArrowRight, Heart } from "lucide-react";
 import styles from "./events.module.css";
 
 export type ActivityItem = {
@@ -12,6 +12,7 @@ export type ActivityItem = {
   category: string;
   image: string;
   href?: string;
+  isDonationEnabled?: boolean;
 };
 
 export default function ActivityCard({ activity }: { activity: ActivityItem }) {
@@ -26,8 +27,15 @@ export default function ActivityCard({ activity }: { activity: ActivityItem }) {
             alt={activity.title}
             fill
             sizes="(min-width: 1024px) 320px, (min-width: 640px) 50vw, 100vw"
+            unoptimized={activity.image?.startsWith("data:") || activity.image?.startsWith("/api/")}
             style={{ objectFit: "cover" }}
           />
+          {activity.isDonationEnabled && (
+            <span className={styles.donationBadgeOverMedia}>
+              <Heart size={11} fill="currentColor" aria-hidden="true" />
+              Featured for Donation
+            </span>
+          )}
         </div>
         <div className={styles.activityBody}>
           <h3 className={styles.activityTitle}>{activity.title}</h3>
@@ -45,7 +53,7 @@ export default function ActivityCard({ activity }: { activity: ActivityItem }) {
             </span>
           </div>
           <div className={styles.activityAction}>
-            <span>View Overview</span>
+            <span>View Event Overview</span>
             <ArrowRight size={13} aria-hidden="true" />
           </div>
         </div>

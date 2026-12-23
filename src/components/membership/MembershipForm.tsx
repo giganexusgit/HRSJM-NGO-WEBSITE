@@ -28,10 +28,10 @@ const membershipTypeGroups = [
     ],
   },
   {
-    group: "Letter Pad Post",
+    group: "Excecutive Membership",
     options: [
       "Lion of State",
-      "Counselor of State",
+      "Counselor   of State",
       "Ambassador of State",
       "Hon'ble State Director",
     ],
@@ -183,8 +183,10 @@ export default function MembershipForm() {
       const params = new URLSearchParams(window.location.search);
       const postParam = params.get("post");
       if (postParam && allMembershipTypes.includes(postParam)) {
-        setValues((current) => ({ ...current, membershipType: postParam }));
-        setErrors((current) => ({ ...current, membershipType: undefined }));
+        queueMicrotask(() => {
+          setValues((current) => ({ ...current, membershipType: postParam }));
+          setErrors((current) => ({ ...current, membershipType: undefined }));
+        });
       }
     }
 

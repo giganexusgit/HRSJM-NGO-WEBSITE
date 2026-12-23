@@ -6,11 +6,12 @@ import RightsResources from "@/components/rights/RightsResources";
 import RightsImpact from "@/components/rights/RightsImpact";
 import RightsFAQ from "@/components/rights/RightsFAQ";
 import RightsFinalCTA from "@/components/rights/RightsFinalCTA";
+import { createOpenGraph, createTwitter } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Know Your Rights - Fundamental Rights & Legal Awareness Guide | HRSJM",
+  title: "Know Your Rights - Legal Awareness Guide | HRSJM",
   description:
-    "Comprehensive legal rights guide by HRSJM. Understand your constitutional rights, right to education, child protection, women rights, consumer rights, and senior citizen laws in India.",
+    "Understand your constitutional and legal rights in India. Practical guides covering women's safety, child protection, RTE, and consumer protection.",
   keywords: [
     "Know Your Rights India",
     "Fundamental Rights Constitution of India",
@@ -23,12 +24,19 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/rights",
   },
-  openGraph: {
-    title: "Know Your Rights - Human Rights & Social Justice Mission",
+  openGraph: createOpenGraph({
+    title: "Know Your Rights - Human Rights and Social Justice Mission",
     description:
       "Empowering citizens with legal literacy and practical knowledge to defend their constitutional and fundamental human rights.",
-    url: "https://hrsjm.org/rights",
-  },
+    urlPath: "/rights",
+    image: "/rights-hero-bg.png",
+    imageAlt: "Know Your Rights - Legal Guide by HRSJM",
+  }),
+  twitter: createTwitter({
+    title: "Know Your Rights - Human Rights and Social Justice Mission",
+    description: "Empowering citizens with legal literacy and practical knowledge to defend their constitutional and fundamental human rights.",
+    image: "/rights-hero-bg.png",
+  }),
 };
 
 export default function RightsPage() {

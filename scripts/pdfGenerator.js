@@ -46,7 +46,7 @@ async function createGuidePDF({ title, category, subtitle, sections, callouts, h
     });
 
     if (isFirst) {
-      targetPage.drawText("HUMAN RIGHTS & SOCIAL JUSTICE MISSION", {
+      targetPage.drawText("Human Rights and Social Justice Mission", {
         x: margin,
         y: height - 28,
         size: 9,
@@ -92,7 +92,7 @@ async function createGuidePDF({ title, category, subtitle, sections, callouts, h
       thickness: 0.5,
       color: BORDER_COLOR,
     });
-    targetPage.drawText("Published for free public legal literacy by Human Rights & Social Justice Mission • www.hrsjm.org", {
+    targetPage.drawText("Published for free public legal literacy by Human Rights and Social Justice Mission • www.hrsjm.org", {
       x: margin,
       y: margin + 4,
       size: 7.5,
