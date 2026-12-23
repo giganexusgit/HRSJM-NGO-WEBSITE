@@ -10,6 +10,11 @@ const nextConfig: NextConfig = {
         destination: "/success-stories",
         permanent: true,
       },
+      {
+        source: "/petition",
+        destination: "/petitions",
+        permanent: true,
+      },
     ];
   },
 };

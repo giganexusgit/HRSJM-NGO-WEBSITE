@@ -20,6 +20,7 @@ export const quickLinks: FooterLink[] = [
   { label: "About HRSJM", href: "/about" },
   { label: "Aims & Objectives", href: "/aims-and-objectives" },
   { label: "Know Your Rights", href: "/rights" },
+  { label: "Petitions", href: "/petitions" },
   { label: "What We Do", href: "/what-hrsjm-does" },
   { label: "Membership", href: "/membership" },
   { label: "Donation", href: "/donation" },
