@@ -109,9 +109,15 @@ export async function generateMetadata({
   // 1. Check central database first
   try {
         const dbEvent = await fetchEventById(slug);
-        if (dbEvent) {
-          const desc = dbEvent.short_information || dbEvent.description || "Human rights community events and activities by HRSJM.";
-          const title = `${dbEvent.title} | HRSJM Events`;
+        if (dbEvent && dbEvent.status !== "DRAFT") {
+          const rawDesc =
+            dbEvent.seo_description ||
+            dbEvent.short_information ||
+            dbEvent.description ||
+            "Human rights community events and activities by HRSJM.";
+          const desc = rawDesc.slice(0, 155);
+          const ogTitle = (dbEvent.seo_title || dbEvent.title).trim();
+          const title = `${ogTitle} | HRSJM Events`;
           const canonicalPath = `/events/${slug}`;
           const eventImage = resolveEventCoverImage(
             dbEvent.cover_image_url,
@@ -120,20 +126,21 @@ export async function generateMetadata({
           );
           return {
             title,
-            description: desc.slice(0, 155),
+            description: desc,
             alternates: {
               canonical: canonicalPath,
             },
             openGraph: createOpenGraph({
-              title,
-              description: desc.slice(0, 155),
+              title: ogTitle,
+              description: desc,
               urlPath: canonicalPath,
               image: eventImage,
-              imageAlt: dbEvent.title,
+              imageAlt: ogTitle,
+              type: "website",
             }),
             twitter: createTwitter({
-              title,
-              description: desc.slice(0, 155),
+              title: ogTitle,
+              description: desc,
               image: eventImage,
               card: "summary_large_image",
             }),
@@ -144,13 +151,28 @@ export async function generateMetadata({
   // 2. Check static data
   const staticEvent = events.find((item) => item.id === slug);
   if (staticEvent) {
-    const desc = staticEvent.description || "HRSJM community activities and events in action.";
+    const desc = (staticEvent.description || "HRSJM community activities and events in action.").slice(0, 155);
+    const canonicalPath = `/events/${slug}`;
     return {
       title: `${staticEvent.title} | HRSJM Events`,
-      description: desc.slice(0, 155),
+      description: desc,
       alternates: {
-        canonical: `/events/${slug}`,
+        canonical: canonicalPath,
       },
+      openGraph: createOpenGraph({
+        title: staticEvent.title,
+        description: desc,
+        urlPath: canonicalPath,
+        image: staticEvent.image,
+        imageAlt: staticEvent.title,
+        type: "website",
+      }),
+      twitter: createTwitter({
+        title: staticEvent.title,
+        description: desc,
+        image: staticEvent.image,
+        card: "summary_large_image",
+      }),
     };
   }
 

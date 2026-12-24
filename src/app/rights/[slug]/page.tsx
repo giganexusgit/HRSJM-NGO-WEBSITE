@@ -30,18 +30,29 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
 
   const desc = data.heroSubtitle ? data.heroSubtitle.slice(0, 155) : "Know your rights with HRSJM.";
+  const title = `${data.title} | Know Your Rights`;
+  const canonicalPath = `/rights/${slug}`;
 
   return {
-    title: `${data.title} | Know Your Rights`,
+    title,
     description: desc,
     alternates: {
-      canonical: `/rights/${slug}`,
+      canonical: canonicalPath,
     },
-    openGraph: {
+    openGraph: createOpenGraph({
       title: `${data.title} | Human Rights and Social Justice Mission`,
       description: desc,
-      images: [data.heroImage],
-    },
+      urlPath: canonicalPath,
+      image: data.heroImage,
+      imageAlt: data.title,
+      type: "article",
+    }),
+    twitter: createTwitter({
+      title: `${data.title} | Human Rights and Social Justice Mission`,
+      description: desc,
+      image: data.heroImage,
+      card: "summary_large_image",
+    }),
   };
 }
 

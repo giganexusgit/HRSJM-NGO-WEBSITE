@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -85,8 +85,11 @@ export default function NewsArticleDetailView({ data }: Props) {
     }
   };
 
-  // Social share URLs
-  const currentUrl = typeof window !== "undefined" ? window.location.href : "";
+  // Social share URLs (resolved in useEffect to avoid SSR hydration mismatch)
+  const [currentUrl, setCurrentUrl] = useState<string>("");
+  useEffect(() => {
+    setCurrentUrl(window.location.href);
+  }, []);
   const shareTitle = encodeURIComponent(data.title);
   const twitterUrl = `https://twitter.com/intent/tweet?url=${encodeURIComponent(currentUrl)}&text=${shareTitle}`;
   const facebookUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(currentUrl)}`;

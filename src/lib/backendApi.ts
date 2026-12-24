@@ -1131,6 +1131,8 @@ export interface BackendEvent {
   status: "UPCOMING" | "COMPLETED" | "CANCELLED" | "DRAFT";
   is_donation_enabled?: boolean;
   donation_message?: string | null;
+  seo_title?: string | null;
+  seo_description?: string | null;
   created_at?: string;
   updated_at?: string;
 }
@@ -1378,6 +1380,8 @@ export interface BackendNews {
   tags?: string[] | null;
   highlights?: string[] | null;
   gallery?: string[] | null;
+  seo_title?: string | null;
+  seo_description?: string | null;
   created_at?: string;
   updated_at?: string;
 }
@@ -1582,6 +1586,8 @@ export interface BackendBlog {
   thumbnail_url?: string | null;
   author?: string | null;
   tags?: string[] | null;
+  seo_title?: string | null;
+  seo_description?: string | null;
   created_at?: string;
   updated_at?: string;
 }
@@ -1855,6 +1861,41 @@ export async function fetchPublishedSuccessStoryById(
     }
   } catch (err: any) {
     console.warn("fetchPublishedSuccessStoryById warning:", err.message);
+  }
+  return null;
+}
+
+export interface BackendPetition {
+  id: string;
+  title: string;
+  slug?: string | null;
+  reference_number: string;
+  category: string;
+  description: string;
+  featured_image_url?: string | null;
+  status: string;
+}
+
+export async function fetchPetitionByIdOrSlug(
+  idOrSlug: string
+): Promise<BackendPetition | null> {
+  if (!idOrSlug) return null;
+  try {
+    const res = await backendFetch(
+      `/petitions/public/${encodeURIComponent(idOrSlug)}`,
+      {
+        method: "GET",
+        headers: { "Content-Type": "application/json" },
+        cache: "no-store",
+      }
+    );
+    if (res.ok) {
+      const json = await res.json();
+      const data = json?.data || json;
+      if (data?.id && data?.status === "PUBLISHED") return data;
+    }
+  } catch (err: any) {
+    console.warn("fetchPetitionByIdOrSlug warning:", err.message);
   }
   return null;
 }

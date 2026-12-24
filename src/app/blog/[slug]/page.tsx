@@ -92,30 +92,33 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const blog = await fetchBlogByIdOrSlug(slug);
-  if (!blog) {
+  if (!blog || blog.status !== "PUBLISHED") {
     return {
       title: "Blog Not Found | HRSJM",
       alternates: { canonical: `/blog/${slug}` },
     };
   }
-  const desc = (blog.excerpt || blog.content || blog.title).slice(0, 155);
-  const canonicalPath = `/blog/${slug}`;
+  const ogTitle = (blog.seo_title || blog.title).trim();
+  const desc = (blog.seo_description || blog.excerpt || blog.content || blog.title).slice(0, 155);
+  const canonicalPath = `/blog/${blog.slug || slug}`;
   const img = resolveNewsThumbnail(blog.thumbnail_url, blog.category, blog.id, "blog");
   return {
-    title: `${blog.title} | HRSJM Blog`,
+    title: `${ogTitle} | HRSJM Blog`,
     description: desc,
     alternates: { canonical: canonicalPath },
     openGraph: createOpenGraph({
-      title: blog.title,
+      title: ogTitle,
       description: desc,
       urlPath: canonicalPath,
       image: img,
+      imageAlt: ogTitle,
       type: "article",
     }),
     twitter: createTwitter({
-      title: blog.title,
+      title: ogTitle,
       description: desc,
       image: img,
+      card: "summary_large_image",
     }),
   };
 }

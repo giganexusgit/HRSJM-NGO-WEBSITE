@@ -1,4 +1,4 @@
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://hrsjm.org";
+const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://hrsjm.org").replace(/\/+$/, "");
 const defaultSocialImage = `${siteUrl}/logo.png`;
 
 export interface PageSocialProps {
@@ -10,22 +10,27 @@ export interface PageSocialProps {
   type?: "website" | "article";
 }
 
+export function toAbsoluteImageUrl(image?: string | null): string {
+  if (!image || !image.trim()) return defaultSocialImage;
+  const trimmed = image.trim();
+  if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
+    return trimmed;
+  }
+  return `${siteUrl}${trimmed.startsWith("/") ? trimmed : `/${trimmed}`}`;
+}
+
 export function createOpenGraph({
   title,
   description,
   urlPath = "",
   image,
-  imageAlt = "HRSJM Official Logo",
+  imageAlt = "HRSJM",
   type = "website",
 }: PageSocialProps) {
   const fullUrl = urlPath
     ? `${siteUrl}${urlPath.startsWith("/") ? urlPath : `/${urlPath}`}`
     : siteUrl;
-  const imageUrl = image
-    ? image.startsWith("http")
-      ? image
-      : `${siteUrl}${image.startsWith("/") ? image : `/${image}`}`
-    : defaultSocialImage;
+  const imageUrl = toAbsoluteImageUrl(image);
 
   const isSquare = !image || image.includes("logo") || image.includes("social-preview");
   const imgWidth = isSquare ? 813 : 1200;
@@ -41,7 +46,7 @@ export function createOpenGraph({
     type,
     locale: "en_IN",
     url: fullUrl,
-    siteName: "HRSJM - Human Rights and Social Justice Mission",
+    siteName: "HRSJM",
     title,
     description,
     images: [
@@ -61,18 +66,14 @@ export function createTwitter({
   title,
   description,
   image,
-  card = "summary",
+  card = "summary_large_image",
 }: {
   title: string;
   description: string;
   image?: string;
   card?: "summary" | "summary_large_image";
 }) {
-  const imageUrl = image
-    ? image.startsWith("http")
-      ? image
-      : `${siteUrl}${image.startsWith("/") ? image : `/${image}`}`
-    : defaultSocialImage;
+  const imageUrl = toAbsoluteImageUrl(image);
 
   return {
     card,
@@ -92,8 +93,19 @@ export function createPageMetadata({
   imageAlt,
   type = "website",
 }: PageSocialProps) {
+  const canonicalPath = urlPath
+    ? urlPath.startsWith("/")
+      ? urlPath
+      : `/${urlPath}`
+    : "/";
+
   return {
-    openGraph: createOpenGraph({ title, description, urlPath, image, imageAlt, type }),
-    twitter: createTwitter({ title, description, image }),
+    title,
+    description,
+    alternates: {
+      canonical: canonicalPath,
+    },
+    openGraph: createOpenGraph({ title, description, urlPath: canonicalPath, image, imageAlt, type }),
+    twitter: createTwitter({ title, description, image, card: "summary_large_image" }),
   };
 }

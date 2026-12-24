@@ -100,54 +100,59 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;  // 1. Check central database first
   const dbNews = await fetchNewsByIdOrSlug(slug);
-  if (dbNews) {
-    const desc = dbNews.summary || dbNews.content?.slice(0, 155) || "Human rights news and updates from HRSJM.";
-    const title = `${dbNews.title} | HRSJM News`;
+  if (dbNews && dbNews.status === "PUBLISHED") {
+    const desc = (dbNews.seo_description || dbNews.summary || dbNews.content || "Human rights news and updates from HRSJM.").slice(0, 155);
+    const ogTitle = (dbNews.seo_title || dbNews.title).trim();
+    const title = `${ogTitle} | HRSJM News`;
     const canonicalPath = `/news/${dbNews.slug || dbNews.id}`;
-    const img = dbNews.thumbnail_url ? resolveNewsThumbnail(dbNews.thumbnail_url) : undefined;
+    const img = resolveNewsThumbnail(dbNews.thumbnail_url, dbNews.category, dbNews.id, "news");
     return {
       title,
-      description: desc.slice(0, 155),
+      description: desc,
       alternates: {
         canonical: canonicalPath,
       },
       openGraph: createOpenGraph({
-        title,
-        description: desc.slice(0, 155),
+        title: ogTitle,
+        description: desc,
         urlPath: canonicalPath,
         image: img,
+        imageAlt: ogTitle,
         type: "article",
       }),
       twitter: createTwitter({
-        title,
-        description: desc.slice(0, 155),
+        title: ogTitle,
+        description: desc,
         image: img,
+        card: "summary_large_image",
       }),
     };
   }  // 2. Legacy fallback
   const richArticle = newsArticlesData[slug];
   if (richArticle) {
-    const desc = richArticle.subtitle || richArticle.title;
+    const desc = (richArticle.subtitle || richArticle.title).slice(0, 155);
     const title = richArticle.title;
     const canonicalPath = `/news/${slug}`;
     const img = richArticle.bannerImage || richArticle.cardImage || undefined;
     return {
       title,
-      description: desc.slice(0, 155),
+      description: desc,
       alternates: {
         canonical: canonicalPath,
       },
       openGraph: createOpenGraph({
         title,
-        description: desc.slice(0, 155),
+        description: desc,
         urlPath: canonicalPath,
         image: img,
+        imageAlt: title,
         type: "article",
       }),
       twitter: createTwitter({
         title,
-        description: desc.slice(0, 155),
+        description: desc,
         image: img,
+        card: "summary_large_image",
       }),
     };
   }

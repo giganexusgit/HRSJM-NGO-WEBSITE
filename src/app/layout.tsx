@@ -43,7 +43,7 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_IN",
     url: siteUrl,
-    siteName: "HRSJM - Human Rights and Social Justice Mission",
+    siteName: "HRSJM",
     title: "HRSJM - Human Rights and Social Justice Mission India",
     description:
       "Join HRSJM, India's leading human rights NGO. Defending constitutional rights, free legal justice, women empowerment and social justice.",
@@ -59,7 +59,7 @@ export const metadata: Metadata = {
     ],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     site: "@hrsjm_president",
     creator: "@hrsjm_president",
     title: "HRSJM - Human Rights and Social Justice Mission India",
