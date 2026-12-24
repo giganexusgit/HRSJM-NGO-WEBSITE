@@ -11,9 +11,12 @@ import {
   Download,
   ExternalLink,
   FileText,
+  Image as ImageIcon,
   Loader2,
   MessageCircle,
   MessageSquare,
+  X,
+  ZoomIn,
 } from "lucide-react";
 import styles from "./petitions.module.css";
 import PdfViewerModal from "./PdfViewerModal";
@@ -38,6 +41,10 @@ export default function PetitionDetailClient({ idOrSlug }: PetitionDetailClientP
     downloadUrl: string;
     title: string;
     pageCount?: number;
+  } | null>(null);
+  const [activeImage, setActiveImage] = useState<{
+    url: string;
+    title: string;
   } | null>(null);
 
   useEffect(() => {
@@ -115,6 +122,7 @@ export default function PetitionDetailClient({ idOrSlug }: PetitionDetailClientP
       d.document_kind === "SUPPORTING_DOC"
   );
   const replyDocs = docs.filter((d) => d.document_kind === "DEPARTMENT_REPLY");
+  const relatedImages = docs.filter((d) => d.document_kind === "RELATED_IMAGE").slice(0, 3);
   const imageUrl = petition ? resolvePetitionImageUrl(petition) : null;
   const pageCount = petition ? resolveOfficialLetterPageCount(petition) : 0;
 
@@ -356,6 +364,51 @@ export default function PetitionDetailClient({ idOrSlug }: PetitionDetailClientP
                 </div>
               )}
             </section>
+
+            {/* Related Evidence & Case Images (Up to 3) */}
+            <section className={styles.docsSection}>
+              <h2 className={styles.docsHeading}>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+                  <ImageIcon size={20} />
+                  Related Evidence &amp; Case Images ({relatedImages.length})
+                </span>
+              </h2>
+
+              {relatedImages.length === 0 ? (
+                <p style={{ fontSize: 13.5, color: "#7b8794" }}>
+                  No related evidence images uploaded yet.
+                </p>
+              ) : (
+                <div className={styles.relatedImagesGrid}>
+                  {relatedImages.map((imgDoc, idx) => {
+                    const imgSrc = `/api/petitions/documents/${encodeURIComponent(imgDoc.id)}`;
+                    const imgTitle = imgDoc.title || `Related Image ${idx + 1}`;
+                    return (
+                      <button
+                        key={imgDoc.id}
+                        type="button"
+                        onClick={() => setActiveImage({ url: imgSrc, title: imgTitle })}
+                        className={styles.relatedImageCard}
+                      >
+                        <div className={styles.relatedImageWrap}>
+                          <img
+                            src={imgSrc}
+                            alt={imgTitle}
+                            className={styles.relatedImageThumb}
+                            loading="lazy"
+                          />
+                          <span className={styles.relatedImageZoomPill}>
+                            <ZoomIn size={12} />
+                            <span>View Full Image</span>
+                          </span>
+                        </div>
+                        <div className={styles.relatedImageCaption}>{imgTitle}</div>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </section>
           </>
         )}
       </div>
@@ -368,6 +421,30 @@ export default function PetitionDetailClient({ idOrSlug }: PetitionDetailClientP
           pageCount={activePdf.pageCount}
           onClose={() => setActivePdf(null)}
         />
+      )}
+
+      {activeImage && (
+        <div
+          className={styles.lightboxOverlay}
+          onClick={() => setActiveImage(null)}
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className={styles.lightboxCard} onClick={(e) => e.stopPropagation()}>
+            <div className={styles.lightboxHeader}>
+              <span>{activeImage.title}</span>
+              <button
+                type="button"
+                onClick={() => setActiveImage(null)}
+                className={styles.lightboxCloseBtn}
+                aria-label="Close image preview"
+              >
+                <X size={16} />
+              </button>
+            </div>
+            <img src={activeImage.url} alt={activeImage.title} className={styles.lightboxImg} />
+          </div>
+        </div>
       )}
     </div>
   );

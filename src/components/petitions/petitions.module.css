@@ -922,3 +922,126 @@
     padding: 10px;
   }
 }
+
+/* Related Evidence & Case Images (3-column grid + Lightbox) */
+.relatedImagesGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.relatedImageCard {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  background: var(--color-white);
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  overflow: hidden;
+  padding: 0;
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.relatedImageCard:hover {
+  transform: translateY(-2px);
+  border-color: #ffd54f;
+  box-shadow: 0 8px 20px rgba(6, 42, 79, 0.08);
+}
+
+.relatedImageWrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  background: #0f172a;
+  overflow: hidden;
+}
+
+.relatedImageThumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.relatedImageZoomPill {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(6, 42, 79, 0.88);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.relatedImageCaption {
+  padding: 10px 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #062a4f;
+  line-height: 1.35;
+}
+
+.lightboxOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(6, 20, 42, 0.82);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.lightboxCard {
+  background: #ffffff;
+  border-radius: 16px;
+  max-width: 900px;
+  width: 100%;
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+}
+
+.lightboxHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid #e2e8f0;
+  color: #062a4f;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.lightboxCloseBtn {
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #062a4f;
+  border-radius: 8px;
+  padding: 6px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lightboxImg {
+  display: block;
+  width: 100%;
+  max-height: 76vh;
+  object-fit: contain;
+  background: #0f172a;
+}
+
+@media (max-width: 768px) {
+  .relatedImagesGrid {
+    grid-template-columns: 1fr;
+  }
+}
