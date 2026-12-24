@@ -37,9 +37,7 @@ export async function generateMetadata(context: {
   const desc = (petition.description || petition.title).slice(0, 155);
   const rawImg = petition.featured_image_url?.trim();
   const img = rawImg
-    ? rawImg.startsWith("/uploads/petitions/")
-      ? `/api/petitions/media?path=${encodeURIComponent(rawImg)}`
-      : rawImg
+    ? `/api/petitions/${encodeURIComponent(petition.id)}/image`
     : "/images/petitions/petitions-hero-1.jpg";
 
   return {
