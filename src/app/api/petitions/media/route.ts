@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getBackendApiUrl } from "@/lib/backendApi";
 
-const PROD_ORIGIN = "http://194.164.151.17:3000";
+const LIVE_ORIGIN = "https://app.hrsjm.org";
 
 function getOriginFromApiUrl(apiUrl: string): string {
   try {
@@ -9,6 +9,18 @@ function getOriginFromApiUrl(apiUrl: string): string {
     return u.origin;
   } catch {
     return "http://localhost:3000";
+  }
+}
+
+async function tryFetchMedia(url: string): Promise<Response | null> {
+  try {
+    const res = await fetch(url, { cache: "no-store" });
+    if (!res.ok) return null;
+    const contentType = (res.headers.get("content-type") || "").toLowerCase();
+    if (contentType.includes("text/html")) return null;
+    return res;
+  } catch {
+    return null;
   }
 }
 
@@ -20,21 +32,19 @@ export async function GET(request: NextRequest) {
   }
 
   const primaryOrigin = getOriginFromApiUrl(getBackendApiUrl());
-  let res: Response | null = null;
+  const candidates = [
+    `${primaryOrigin}/api/v1${mediaPath}`,
+    `${primaryOrigin}${mediaPath}`,
+    `${LIVE_ORIGIN}/api/v1${mediaPath}`,
+  ];
 
-  try {
-    res = await fetch(`${primaryOrigin}${mediaPath}`, { cache: "no-store" });
-  } catch {
-    if (primaryOrigin.includes("localhost") || primaryOrigin.includes("127.0.0.1")) {
-      try {
-        res = await fetch(`${PROD_ORIGIN}${mediaPath}`, { cache: "no-store" });
-      } catch {
-        res = null;
-      }
-    }
+  let res: Response | null = null;
+  for (const candidate of candidates) {
+    res = await tryFetchMedia(candidate);
+    if (res) break;
   }
 
-  if (!res || !res.ok) {
+  if (!res) {
     return new NextResponse("Media not found", { status: 404 });
   }
 
@@ -45,7 +55,7 @@ export async function GET(request: NextRequest) {
     status: 200,
     headers: {
       "Content-Type": contentType,
-      "Cache-Control": "public, max-age=3600",
+      "Cache-Control": "public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800",
     },
   });
 }
