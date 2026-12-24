@@ -1,19 +1,17 @@
 import type { Metadata } from "next";
 import PetitionsListingClient from "@/components/petitions/PetitionsListingClient";
+import { createPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Petitions & Public Campaigns - Human Rights & Social Justice Mission",
-  description:
-    "Official complaints, representations, and petitions launched by HRSJM on behalf of communities across India.",
-  alternates: {
-    canonical: "/petitions",
-  },
-  openGraph: {
+  ...createPageMetadata({
     title: "Petitions & Public Campaigns | HRSJM",
     description:
-      "Browse official complaints, representations, and petitions launched by Human Rights & Social Justice Mission.",
-    url: "https://hrsjm.org/petitions",
-  },
+      "Official complaints, representations, and petitions launched by HRSJM on behalf of communities across India.",
+    urlPath: "/petitions",
+    image: "/images/petitions/petitions-hero-1.jpg",
+    imageAlt: "HRSJM Petitions & Public Campaigns",
+    type: "website",
+  }),
 };
 
 export default function PetitionsPage() {

@@ -35,7 +35,12 @@ export async function generateMetadata(context: {
 
   const ogTitle = petition.title;
   const desc = (petition.description || petition.title).slice(0, 155);
-  const img = petition.featured_image_url || "/images/petitions/petitions-hero-1.jpg";
+  const rawImg = petition.featured_image_url?.trim();
+  const img = rawImg
+    ? rawImg.startsWith("/uploads/petitions/")
+      ? `/api/petitions/media?path=${encodeURIComponent(rawImg)}`
+      : rawImg
+    : "/images/petitions/petitions-hero-1.jpg";
 
   return {
     title: `${ogTitle} | HRSJM Petitions`,
