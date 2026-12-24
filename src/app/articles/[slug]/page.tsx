@@ -16,28 +16,31 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;  const dbNews = await fetchNewsByIdOrSlug(slug);
-  if (dbNews) {
-    const desc = dbNews.summary || "HRSJM legal and human rights article.";
-    const title = `${dbNews.title} | HRSJM Articles`;
-    const canonicalPath = `/articles/${slug}`;
-    const img = dbNews.thumbnail_url ? resolveNewsThumbnail(dbNews.thumbnail_url) : undefined;
+  if (dbNews && dbNews.status === "PUBLISHED") {
+    const desc = (dbNews.seo_description || dbNews.summary || "HRSJM legal and human rights article.").slice(0, 155);
+    const ogTitle = (dbNews.seo_title || dbNews.title).trim();
+    const title = `${ogTitle} | HRSJM Articles`;
+    const canonicalPath = `/articles/${dbNews.slug || slug}`;
+    const img = resolveNewsThumbnail(dbNews.thumbnail_url, dbNews.category, dbNews.id, "news");
     return {
       title,
-      description: desc.slice(0, 155),
+      description: desc,
       alternates: {
         canonical: canonicalPath,
       },
       openGraph: createOpenGraph({
-        title,
-        description: desc.slice(0, 155),
+        title: ogTitle,
+        description: desc,
         urlPath: canonicalPath,
         image: img,
+        imageAlt: ogTitle,
         type: "article",
       }),
       twitter: createTwitter({
-        title,
-        description: desc.slice(0, 155),
+        title: ogTitle,
+        description: desc,
         image: img,
+        card: "summary_large_image",
       }),
     };
   }  const richArticle = newsArticlesData[slug];

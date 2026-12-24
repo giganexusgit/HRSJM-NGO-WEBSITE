@@ -13,6 +13,9 @@ export interface PageSocialProps {
 export function toAbsoluteImageUrl(image?: string | null): string {
   if (!image || !image.trim()) return defaultSocialImage;
   const trimmed = image.trim();
+  if (trimmed.startsWith("data:")) {
+    return defaultSocialImage;
+  }
   if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
     return trimmed;
   }
