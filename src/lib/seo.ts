@@ -43,7 +43,14 @@ export function createOpenGraph({
   const isJpg = cleanUrl.endsWith(".jpg") || cleanUrl.endsWith(".jpeg");
   const isPng = cleanUrl.endsWith(".png");
   const isWebp = cleanUrl.endsWith(".webp");
-  const mimeType = isJpg ? "image/jpeg" : isPng ? "image/png" : isWebp ? "image/webp" : undefined;
+  const isApiImage = cleanUrl.includes("/api/") && cleanUrl.endsWith("/image");
+  const mimeType = isJpg || isApiImage
+    ? "image/jpeg"
+    : isPng
+    ? "image/png"
+    : isWebp
+    ? "image/webp"
+    : undefined;
 
   return {
     type,

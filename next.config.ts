@@ -132,6 +132,14 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  async rewrites() {
+    return [
+      {
+        source: "/og/petitions/:id.jpg",
+        destination: "/api/petitions/:id/image",
+      },
+    ];
+  },
   /* The old Success Stories category listing is retired from the active
      flow - anyone landing on it is sent to the dedicated page instead. */
   async redirects() {
