@@ -96,6 +96,10 @@ export const legalLinks: FooterLink[] = [
   { label: "Privacy Policy", href: "/privacy" },
   { label: "Terms & Conditions", href: "/terms" },
   { label: "Refund & Cancellation Policy", href: "/refund-and-cancellation-policy/" },
+<<<<<<< Updated upstream
   { label: "Delete Account", href: "/delete-account" },
+=======
+  { label: "Child Safety Standards", href: "/child-safety-standards" },
+>>>>>>> Stashed changes
 ];
 

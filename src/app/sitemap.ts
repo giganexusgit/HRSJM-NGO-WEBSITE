@@ -43,6 +43,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/delete-account", priority: 0.4, changeFrequency: "yearly" as const },
     { path: "/terms", priority: 0.4, changeFrequency: "yearly" as const },
     { path: "/refund-and-cancellation-policy", priority: 0.4, changeFrequency: "yearly" as const },
+    { path: "/child-safety-standards", priority: 0.5, changeFrequency: "yearly" as const },
   ];
 
   const staticEntries: MetadataRoute.Sitemap = staticRoutes.map((r) => ({
