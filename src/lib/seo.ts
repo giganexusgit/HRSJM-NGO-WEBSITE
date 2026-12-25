@@ -19,7 +19,9 @@ export function toAbsoluteImageUrl(image?: string | null): string {
   if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
     return trimmed;
   }
-  const ogApiMatch = trimmed.match(/^\/api\/(petitions|events|news|blogs)\/([^/?#]+)\/image$/);
+  const ogApiMatch = trimmed.match(
+    /^\/api\/(petitions|events|news|blogs|success-stories)\/([^/?#]+)\/image$/
+  );
   if (ogApiMatch) {
     return `${siteUrl}/og/${ogApiMatch[1]}/${ogApiMatch[2]}.jpg`;
   }

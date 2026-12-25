@@ -20,14 +20,14 @@ export const metadata: Metadata = {
     description:
       "Official Whistleblower Desk of Human Rights and Social Justice Mission (HRSJM) featuring published letters, advisories, and public communications.",
     urlPath: "/whistleblower-desk",
-    image: "/logo.png",
+    image: "/images/petitions/petitions-hero-1.jpg",
     imageAlt: "Whistleblower Desk | HRSJM",
   }),
   twitter: createTwitter({
     title: "Whistleblower Desk & Public Communications | HRSJM",
     description:
       "Official Whistleblower Desk of Human Rights and Social Justice Mission (HRSJM) featuring published letters and public communications.",
-    image: "/logo.png",
+    image: "/images/petitions/petitions-hero-1.jpg",
   }),
 };
 

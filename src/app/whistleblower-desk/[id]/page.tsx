@@ -19,20 +19,25 @@ export async function generateMetadata({
   if (!letter) {
     return { title: "Letter Not Found | HRSJM Whistleblower Desk" };
   }
+  const canonicalPath = `/whistleblower-desk/${encodeURIComponent(letter.slug || letter.id)}`;
+  const desc = (letter.short_description || letter.title).slice(0, 155);
   return {
     title: `${letter.title} | HRSJM Whistleblower Desk`,
-    description: letter.short_description,
+    description: desc,
+    alternates: { canonical: canonicalPath },
     openGraph: createOpenGraph({
       title: letter.title,
-      description: letter.short_description,
-      urlPath: `/whistleblower-desk/${encodeURIComponent(letter.slug || letter.id)}`,
-      image: "/logo.png",
+      description: desc,
+      urlPath: canonicalPath,
+      image: "/images/petitions/petitions-hero-1.jpg",
       imageAlt: letter.title,
+      type: "article",
     }),
     twitter: createTwitter({
       title: letter.title,
-      description: letter.short_description,
-      image: "/logo.png",
+      description: desc,
+      image: "/images/petitions/petitions-hero-1.jpg",
+      card: "summary_large_image",
     }),
   };
 }

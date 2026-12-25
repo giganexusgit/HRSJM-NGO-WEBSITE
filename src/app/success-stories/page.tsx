@@ -12,35 +12,47 @@ import { successStories as fallbackStories, type SuccessStory } from "@/data/suc
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Success Stories & Human Impact Case Studies | HRSJM",
-  description:
-    "Read real impact stories and case studies of citizens and families who secured justice and restored dignity through HRSJM legal and social support.",
-  keywords: [
-    "HRSJM Success Stories",
-    "Human Rights Impact Case Studies",
-    "Legal Aid Success Stories India",
-    "NGO Impact Reports India",
-    "Citizen Rights Victories",
-  ],
-  alternates: {
-    canonical: "/success-stories",
-  },
-  openGraph: createOpenGraph({
-    title: "Success Stories & Human Impact Case Studies | HRSJM",
-    description:
-      "Read real impact stories and case studies of citizens and families who secured justice and restored dignity through HRSJM legal and social support.",
-    urlPath: "/success-stories",
-    image: "/logo.png",
-    imageAlt: "Success Stories & Human Impact Case Studies | HRSJM",
-  }),
-  twitter: createTwitter({
-    title: "Success Stories & Human Impact Case Studies | HRSJM",
-    description:
-      "Read real impact stories and case studies of citizens and families who secured justice and restored dignity through HRSJM legal and social support.",
-    image: "/logo.png",
-  }),
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const apiStories = await fetchPublishedSuccessStories();
+  const featured =
+    apiStories.find((s) => s.is_featured && s.photograph_url) ||
+    apiStories.find((s) => s.photograph_url) ||
+    apiStories[0];
+  const img = featured
+    ? resolveSuccessStoryImage(featured.photograph_url, featured.id)
+    : "/images/story-1.png";
+  const title = "Success Stories & Human Impact Case Studies | HRSJM";
+  const desc =
+    "Read real impact stories and case studies of citizens and families who secured justice and restored dignity through HRSJM legal and social support.";
+
+  return {
+    title,
+    description: desc,
+    keywords: [
+      "HRSJM Success Stories",
+      "Human Rights Impact Case Studies",
+      "Legal Aid Success Stories India",
+      "NGO Impact Reports India",
+      "Citizen Rights Victories",
+    ],
+    alternates: {
+      canonical: "/success-stories",
+    },
+    openGraph: createOpenGraph({
+      title,
+      description: desc,
+      urlPath: "/success-stories",
+      image: img,
+      imageAlt: title,
+    }),
+    twitter: createTwitter({
+      title,
+      description: desc,
+      image: img,
+      card: "summary_large_image",
+    }),
+  };
+}
 
 export default async function SuccessStoriesPage() {
   const apiStories = await fetchPublishedSuccessStories();

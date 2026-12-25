@@ -152,6 +152,10 @@ const nextConfig: NextConfig = {
         source: "/og/blogs/:id.jpg",
         destination: "/api/blogs/:id/image",
       },
+      {
+        source: "/og/success-stories/:id.jpg",
+        destination: "/api/success-stories/:id/image",
+      },
     ];
   },
   /* The old Success Stories category listing is retired from the active
