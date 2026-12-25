@@ -39,14 +39,14 @@ export const metadata: Metadata = {
     description:
       "Participate in nationwide legal awareness workshops, human rights rallies, charity drives, and grassroots community conferences organized by HRSJM across India.",
     urlPath: "/events",
-    image: "/logo.png",
+    image: "/home-hero-bg.png",
     imageAlt: "Events & Community Activities | HRSJM",
   }),
   twitter: createTwitter({
     title: "Events & Community Activities | HRSJM",
     description:
       "Participate in nationwide legal awareness workshops, human rights rallies, charity drives, and grassroots community conferences organized by HRSJM across India.",
-    image: "/logo.png",
+    image: "/home-hero-bg.png",
   }),
 };
 

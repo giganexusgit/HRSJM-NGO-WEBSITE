@@ -14,14 +14,14 @@ export const metadata: Metadata = {
     description:
       "Request permanent deletion of your HRSJM account and personal data.",
     urlPath: "/delete-account",
-    image: "/logo.png",
+    image: "/home-hero-bg.png",
     imageAlt: "Delete Account | HRSJM Official Website",
   }),
   twitter: createTwitter({
     title: "Delete Account & Data | HRSJM Official Website",
     description:
       "Request permanent deletion of your HRSJM account and personal data.",
-    image: "/logo.png",
+    image: "/home-hero-bg.png",
   }),
 };
 

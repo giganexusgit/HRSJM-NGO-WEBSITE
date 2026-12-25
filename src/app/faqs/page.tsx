@@ -22,13 +22,13 @@ export const metadata: Metadata = {
     title: "Frequently Asked Questions (FAQs) | HRSJM",
     description: "Find answers to frequently asked questions about HRSJM membership, filing human rights complaints, free legal aid, and 80G tax-exempt donations.",
     urlPath: "/faqs",
-    image: "/logo.png",
+    image: "/home-hero-bg.png",
     imageAlt: "Frequently Asked Questions (FAQs) | HRSJM",
   }),
   twitter: createTwitter({
     title: "Frequently Asked Questions (FAQs) | HRSJM",
     description: "Find answers to frequently asked questions about HRSJM membership, filing human rights complaints, free legal aid, and 80G tax-exempt donations.",
-    image: "/logo.png",
+    image: "/home-hero-bg.png",
   }),
 };
 

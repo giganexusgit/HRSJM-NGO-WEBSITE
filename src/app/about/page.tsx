@@ -23,13 +23,13 @@ export const metadata: Metadata = {
     description:
       "Discover the founding history, core leadership, and nationwide mission of HRSJM, defending dignity and equality for every citizen.",
     urlPath: "/about",
-    image: "/logo.png",
+    image: "/home-hero-bg.png",
     imageAlt: "About HRSJM - Human Rights and Social Justice Mission",
   }),
   twitter: createTwitter({
     title: "About Us | Human Rights and Social Justice Mission",
     description: "Discover the founding history, core leadership, and nationwide mission of HRSJM, defending dignity and equality for every citizen.",
-    image: "/logo.png",
+    image: "/home-hero-bg.png",
   }),
 };
 

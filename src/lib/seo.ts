@@ -1,5 +1,5 @@
 const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://hrsjm.org").replace(/\/+$/, "");
-const defaultSocialImage = `${siteUrl}/logo.png`;
+const defaultSocialImage = `${siteUrl}/home-hero-bg.png`;
 
 export interface PageSocialProps {
   title: string;
@@ -41,7 +41,7 @@ export function createOpenGraph({
     : siteUrl;
   const imageUrl = toAbsoluteImageUrl(image);
 
-  const isSquare = !image || image.includes("logo") || image.includes("social-preview");
+  const isSquare = Boolean(image && (image.includes("logo") || image.includes("social-preview")));
   const imgWidth = isSquare ? 813 : 1200;
   const imgHeight = isSquare ? 825 : 630;
 

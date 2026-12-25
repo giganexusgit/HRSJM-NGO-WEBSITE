@@ -20,13 +20,13 @@ export const metadata: Metadata = {
     title: "Articles & Research Publications | HRSJM India",
     description: "Read in-depth research articles, legal explainers, human rights analyses, and policy commentaries authored by advocates and leaders at HRSJM.",
     urlPath: "/articles",
-    image: "/logo.png",
+    image: "/home-hero-bg.png",
     imageAlt: "Articles & Research Publications | HRSJM India",
   }),
   twitter: createTwitter({
     title: "Articles & Research Publications | HRSJM India",
     description: "Read in-depth research articles, legal explainers, human rights analyses, and policy commentaries authored by advocates and leaders at HRSJM.",
-    image: "/logo.png",
+    image: "/home-hero-bg.png",
   }),
 };
 

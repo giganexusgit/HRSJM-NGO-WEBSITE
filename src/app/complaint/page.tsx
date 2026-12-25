@@ -28,13 +28,13 @@ export const metadata: Metadata = {
     title: "File Human Rights Complaint Online | HRSJM",
     description: "File a confidential human rights complaint with HRSJM. Get free legal advice, citizen support, and constitutional advocacy for violations across India.",
     urlPath: "/complaint",
-    image: "/logo.png",
+    image: "/home-hero-bg.png",
     imageAlt: "File Human Rights Complaint Online | HRSJM",
   }),
   twitter: createTwitter({
     title: "File Human Rights Complaint Online | HRSJM",
     description: "File a confidential human rights complaint with HRSJM. Get free legal advice, citizen support, and constitutional advocacy for violations across India.",
-    image: "/logo.png",
+    image: "/home-hero-bg.png",
   }),
 };
 

@@ -49,12 +49,12 @@ export const metadata: Metadata = {
       "Join HRSJM, India's leading human rights NGO. Defending constitutional rights, free legal justice, women empowerment and social justice.",
     images: [
       {
-        url: `${siteUrl}/logo.png`,
-        secureUrl: `${siteUrl}/logo.png`,
-        width: 813,
-        height: 825,
+        url: `${siteUrl}/home-hero-bg.png`,
+        secureUrl: `${siteUrl}/home-hero-bg.png`,
+        width: 1200,
+        height: 630,
         type: "image/png",
-        alt: "HRSJM Official Logo",
+        alt: "HRSJM - Human Rights and Social Justice Mission India",
       },
     ],
   },
@@ -65,7 +65,7 @@ export const metadata: Metadata = {
     title: "HRSJM - Human Rights and Social Justice Mission India",
     description:
       "Join HRSJM, India's leading human rights NGO. Defending constitutional rights, free legal justice, women empowerment and social justice.",
-    images: [`${siteUrl}/logo.png`],
+    images: [`${siteUrl}/home-hero-bg.png`],
   },
   robots: {
     index: true,

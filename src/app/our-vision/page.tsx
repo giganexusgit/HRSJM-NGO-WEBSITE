@@ -20,13 +20,13 @@ export const metadata: Metadata = {
     title: "Our Vision - Peace, Equality & Human Dignity | HRSJM",
     description: "HRSJM envisions transforming discrimination into equality, conflict into harmony, and protecting fundamental constitutional dignity for every citizen.",
     urlPath: "/our-vision",
-    image: "/logo.png",
+    image: "/home-hero-bg.png",
     imageAlt: "Our Vision - Peace, Equality & Human Dignity | HRSJM",
   }),
   twitter: createTwitter({
     title: "Our Vision - Peace, Equality & Human Dignity | HRSJM",
     description: "HRSJM envisions transforming discrimination into equality, conflict into harmony, and protecting fundamental constitutional dignity for every citizen.",
-    image: "/logo.png",
+    image: "/home-hero-bg.png",
   }),
 };
 

@@ -20,13 +20,13 @@ export const metadata: Metadata = {
     title: "Privacy Policy | HRSJM Official Website",
     description: "Learn how HRSJM protects your personal information, member records, and donation data under India",
     urlPath: "/privacy",
-    image: "/logo.png",
+    image: "/home-hero-bg.png",
     imageAlt: "Privacy Policy | HRSJM Official Website",
   }),
   twitter: createTwitter({
     title: "Privacy Policy | HRSJM Official Website",
     description: "Learn how HRSJM protects your personal information, member records, and donation data under India",
-    image: "/logo.png",
+    image: "/home-hero-bg.png",
   }),
 };
 

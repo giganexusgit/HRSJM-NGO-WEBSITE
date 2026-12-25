@@ -30,14 +30,14 @@ export const metadata: Metadata = {
     description:
       "Latest human rights news, legal updates, grassroots campaign reports, and constitutional justice articles from HRSJM leaders across India.",
     urlPath: "/blog",
-    image: "/logo.png",
+    image: "/home-hero-bg.png",
     imageAlt: "Human Rights News & Legal Blog | HRSJM India",
   }),
   twitter: createTwitter({
     title: "Human Rights News & Legal Blog | HRSJM India",
     description:
       "Latest human rights news, legal updates, grassroots campaign reports, and constitutional justice articles from HRSJM leaders across India.",
-    image: "/logo.png",
+    image: "/home-hero-bg.png",
   }),
 };
 
