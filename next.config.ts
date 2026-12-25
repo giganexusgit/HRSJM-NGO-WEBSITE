@@ -65,6 +65,8 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Always render full OG/Twitter metadata inside <head> for all user-agents (prevents X/Twitter & WhatsApp Desktop from seeing an empty <head>)
+  htmlLimitedBots: /.*/,
   // Compress assets using gzip/brotli
   compress: true,
   // Optimize package imports for smaller bundles & faster execution
@@ -137,6 +139,18 @@ const nextConfig: NextConfig = {
       {
         source: "/og/petitions/:id.jpg",
         destination: "/api/petitions/:id/image",
+      },
+      {
+        source: "/og/events/:id.jpg",
+        destination: "/api/events/:id/image",
+      },
+      {
+        source: "/og/news/:id.jpg",
+        destination: "/api/news/:id/image",
+      },
+      {
+        source: "/og/blogs/:id.jpg",
+        destination: "/api/blogs/:id/image",
       },
     ];
   },
