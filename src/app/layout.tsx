@@ -135,9 +135,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           type="image/png"
           fetchPriority="high"
         />
-        {/* Backward-compatibility image fallbacks for WhatsApp and legacy scrapers */}
-        <link rel="image_src" href={`${siteUrl}/logo.png`} />
-        <meta itemProp="image" content={`${siteUrl}/logo.png`} />
         <JsonLd schema={organizationSchema} />
       </head>
       <body suppressHydrationWarning>
