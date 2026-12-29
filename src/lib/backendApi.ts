@@ -1900,4 +1900,194 @@ export async function fetchPetitionByIdOrSlug(
   return null;
 }
 
+// ============================================================================
+// PUBLIC ID CARD / MEMBER VERIFICATION (/verify/[memberId])
+// ============================================================================
+
+export type PublicVerificationStatus =
+  | "ACTIVE"
+  | "EXPIRED"
+  | "REVOKED"
+  | "NOT_FOUND"
+  | "ERROR";
+
+export interface PublicMemberVerificationResult {
+  found: boolean;
+  verified: boolean;
+  status: PublicVerificationStatus;
+  memberId: string;
+  name: string;
+  photo: string | null;
+  role: string;
+  designation: string;
+  expiry: string | null;
+  isLifetime: boolean;
+  joinedOn: string | null;
+  state: string | null;
+  district: string | null;
+  checkedAt: string;
+  message: string;
+}
+
+export async function verifyMemberPublic(
+  memberIdOrToken: string
+): Promise<PublicMemberVerificationResult> {
+  const clean = decodeURIComponent(String(memberIdOrToken || "")).trim();
+  const checkedAt = new Date().toISOString();
+
+  if (!clean) {
+    return {
+      found: false,
+      verified: false,
+      status: "NOT_FOUND",
+      memberId: "",
+      name: "",
+      photo: null,
+      role: "",
+      designation: "",
+      expiry: null,
+      isLifetime: false,
+      joinedOn: null,
+      state: null,
+      district: null,
+      checkedAt,
+      message: "Please provide a valid Member ID to verify.",
+    };
+  }
+
+  const encoded = encodeURIComponent(clean);
+
+  try {
+    // 1. Primary public verification endpoint: GET /api/v1/verify/:tokenOrId
+    const res = await backendFetch(`/verify/${encoded}`, {
+      method: "GET",
+      headers: { Accept: "application/json" },
+      cache: "no-store",
+    });
+
+    if (res.ok) {
+      const json = await res.json();
+      const data = json?.data || json;
+      if (data && data.status) {
+        const rawStatus = String(data.status).toUpperCase();
+        const status: PublicVerificationStatus =
+          rawStatus === "ACTIVE"
+            ? "ACTIVE"
+            : rawStatus === "EXPIRED"
+              ? "EXPIRED"
+              : "REVOKED";
+
+        return {
+          found: true,
+          verified: status === "ACTIVE",
+          status,
+          memberId: data.id || clean,
+          name: data.name || "HRSJM Member",
+          photo: data.photo || null,
+          role: data.role || "Member",
+          designation: data.designation || data.role || "Member",
+          expiry: data.expiry || null,
+          isLifetime: Boolean(data.isLifetime ?? !data.expiry),
+          joinedOn: data.joinedOn || null,
+          state: data.state || null,
+          district: data.district || null,
+          checkedAt,
+          message:
+            status === "ACTIVE"
+              ? "This ID card belongs to an officially verified and active HRSJM member."
+              : status === "EXPIRED"
+                ? "This membership record exists in the HRSJM registry, but its validity has expired."
+                : "This membership has been revoked or suspended and is no longer active.",
+        };
+      }
+    }
+
+    // 2. Fallback to legacy validation endpoint: GET /api/v1/membership-id/:membershipNumber/validate
+    if (res.status === 404 || res.status >= 500) {
+      const resValidate = await backendFetch(`/membership-id/${encoded}/validate`, {
+        method: "GET",
+        headers: { Accept: "application/json" },
+        cache: "no-store",
+      });
+
+      if (resValidate.ok) {
+        const vJson = await resValidate.json();
+        const vData = vJson?.data || vJson;
+        if (vData && (vData.memberName || vData.status)) {
+          const rawStatus = String(vData.status || "").toUpperCase();
+          const isExpired =
+            rawStatus === "EXPIRED" ||
+            (vData.expiryDate ? new Date(vData.expiryDate) < new Date() : false);
+          const status: PublicVerificationStatus =
+            vData.valid === true || (rawStatus === "ACTIVE" && !isExpired)
+              ? "ACTIVE"
+              : isExpired
+                ? "EXPIRED"
+                : "REVOKED";
+
+          return {
+            found: true,
+            verified: status === "ACTIVE",
+            status,
+            memberId: clean,
+            name: vData.memberName || "HRSJM Member",
+            photo: null,
+            role: vData.category || "Member",
+            designation: vData.category || "Member",
+            expiry: vData.expiryDate || null,
+            isLifetime: Boolean(vData.isLifetime ?? !vData.expiryDate),
+            joinedOn: null,
+            state: null,
+            district: null,
+            checkedAt: vData.checkedAt || checkedAt,
+            message:
+              status === "ACTIVE"
+                ? "This ID card belongs to an officially verified and active HRSJM member."
+                : status === "EXPIRED"
+                  ? "This membership record exists in the HRSJM registry, but its validity has expired."
+                  : "This membership has been revoked or suspended and is no longer active.",
+          };
+        }
+      }
+    }
+
+    return {
+      found: false,
+      verified: false,
+      status: "NOT_FOUND",
+      memberId: clean,
+      name: "",
+      photo: null,
+      role: "",
+      designation: "",
+      expiry: null,
+      isLifetime: false,
+      joinedOn: null,
+      state: null,
+      district: null,
+      checkedAt,
+      message: `No official member record matching "${clean}" was found in the HRSJM Central Registry.`,
+    };
+  } catch (err: any) {
+    console.warn("verifyMemberPublic warning:", err?.message || err);
+    return {
+      found: false,
+      verified: false,
+      status: "ERROR",
+      memberId: clean,
+      name: "",
+      photo: null,
+      role: "",
+      designation: "",
+      expiry: null,
+      isLifetime: false,
+      joinedOn: null,
+      state: null,
+      district: null,
+      checkedAt,
+      message: "Unable to connect to the HRSJM verification registry. Please try again in a moment.",
+    };
+  }
+}
+
 
